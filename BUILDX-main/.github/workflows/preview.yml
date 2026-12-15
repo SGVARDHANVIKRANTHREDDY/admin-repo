@@ -1,0 +1,28 @@
+name: Preview checks
+
+# Vercel's Git integration builds a preview per app per PR (web, portal, admin).
+# This workflow smoke-tests the deployed web preview once Vercel reports success.
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    if: github.event.deployment_status.state == 'success' && contains(github.event.deployment.environment, 'Preview')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Smoke test the preview URL
+        env:
+          E2E_WEB_URL: ${{ github.event.deployment_status.environment_url }}
+        run: pnpm exec playwright test --project=web e2e/web/smoke.spec.ts

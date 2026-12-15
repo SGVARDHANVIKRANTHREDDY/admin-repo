@@ -1,0 +1,5 @@
+{
+  "extends": "@buildx/config/tsconfig/library.json",
+  "compilerOptions": { "types": ["@cloudflare/workers-types"], "lib": ["ES2023"], "noEmit": true },
+  "include": ["src"]
+}

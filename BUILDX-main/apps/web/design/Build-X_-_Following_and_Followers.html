@@ -1,0 +1,960 @@
+<!doctype html>
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <meta content="web_dashboard" name="shell-type" />
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Plus+Jakarta+Sans:wght@100..900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      @layer base {
+        html,
+        body {
+          margin: 0;
+          padding: 0;
+        }
+        body {
+          overscroll-behavior: none;
+        }
+        main > :first-child {
+          margin-top: 0 !important;
+        }
+        main > :last-child {
+          margin-bottom: 0 !important;
+        }
+      }
+      ::-webkit-scrollbar {
+        display: none;
+      }
+    </style>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "surface-container": "#e7eeff",
+              "tertiary-fixed-dim": "#d2bbff",
+              "inverse-surface": "#263143",
+              "surface-tint": "#004fe5",
+              primary: "#0041bf",
+              "surface-dim": "#cfdaf2",
+              "on-secondary-fixed": "#001e2d",
+              "on-error-container": "#93000a",
+              background: "#f9f9ff",
+              "on-surface-variant": "#434656",
+              "surface-bright": "#f9f9ff",
+              "on-primary-container": "#dee2ff",
+              "outline-variant": "#c3c5d9",
+              "on-tertiary-container": "#ebdeff",
+              "secondary-fixed-dim": "#83cfff",
+              "on-tertiary": "#ffffff",
+              "inverse-primary": "#b6c4ff",
+              "on-background": "#111c2d",
+              "surface-container-high": "#dee8ff",
+              "surface-variant": "#d8e3fb",
+              "surface-container-highest": "#d8e3fb",
+              "inverse-on-surface": "#ecf1ff",
+              secondary: "#00658d",
+              "primary-container": "#0055f5",
+              "surface-container-low": "#f0f3ff",
+              "on-error": "#ffffff",
+              "on-secondary-fixed-variant": "#004c6b",
+              outline: "#737687",
+              "tertiary-container": "#7b38ec",
+              "error-container": "#ffdad6",
+              "primary-fixed-dim": "#b6c4ff",
+              "surface-container-lowest": "#ffffff",
+              "on-secondary-container": "#004a69",
+              "on-tertiary-fixed": "#25005a",
+              "on-surface": "#111c2d",
+              tertiary: "#620ad3",
+              "tertiary-fixed": "#eaddff",
+              "on-tertiary-fixed-variant": "#5a00c6",
+              "secondary-container": "#3dbeff",
+              "on-primary-fixed-variant": "#003bb0",
+              "on-primary": "#ffffff",
+              "on-primary-fixed": "#00164f",
+              "secondary-fixed": "#c6e7ff",
+              "primary-fixed": "#dce1ff",
+              error: "#ba1a1a",
+              "on-secondary": "#ffffff",
+              surface: "#f9f9ff",
+            },
+            borderRadius: { DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px" },
+            spacing: {
+              "space-sm": "0.5rem",
+              gutter: "1.5rem",
+              "space-xl": "2.25rem",
+              margin: "2rem",
+              "space-md": "1rem",
+              "space-lg": "1.5rem",
+              "space-xs": "0.25rem",
+            },
+            fontFamily: {
+              "body-md": ["Inter"],
+              caption: ["Inter"],
+              "display-hero": ["Plus Jakarta Sans"],
+              "headline-lg-mobile": ["Plus Jakarta Sans"],
+              "headline-sm": ["Plus Jakarta Sans"],
+              "label-sm": ["Plus Jakarta Sans"],
+              "headline-md": ["Plus Jakarta Sans"],
+              "body-sm": ["Inter"],
+              "label-md": ["Plus Jakarta Sans"],
+              "body-lg": ["Inter"],
+              "headline-lg": ["Plus Jakarta Sans"],
+              "display-hero-mobile": ["Plus Jakarta Sans"],
+            },
+            fontSize: {
+              "body-md": ["14px", { lineHeight: "22px", fontWeight: "400" }],
+              caption: ["11px", { lineHeight: "14px", fontWeight: "500" }],
+              "display-hero": [
+                "44px",
+                { lineHeight: "54px", letterSpacing: "-0.03em", fontWeight: "800" },
+              ],
+              "headline-lg-mobile": [
+                "24px",
+                { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "700" },
+              ],
+              "headline-sm": [
+                "18px",
+                { lineHeight: "26px", letterSpacing: "0em", fontWeight: "600" },
+              ],
+              "label-sm": ["12px", { lineHeight: "16px", fontWeight: "600" }],
+              "headline-md": [
+                "22px",
+                { lineHeight: "30px", letterSpacing: "-0.01em", fontWeight: "700" },
+              ],
+              "body-sm": ["13px", { lineHeight: "18px", fontWeight: "400" }],
+              "label-md": ["14px", { lineHeight: "20px", fontWeight: "600" }],
+              "body-lg": ["16px", { lineHeight: "26px", fontWeight: "400" }],
+              "headline-lg": [
+                "32px",
+                { lineHeight: "40px", letterSpacing: "-0.02em", fontWeight: "700" },
+              ],
+              "display-hero-mobile": [
+                "30px",
+                { lineHeight: "38px", letterSpacing: "-0.02em", fontWeight: "800" },
+              ],
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body class="bg-surface font-body-md text-on-surface antialiased">
+    <header
+      class="bg-surface-container-lowest/90 fixed top-0 right-0 left-0 z-50 shadow-[0_1px_8px_rgba(0,0,0,0.04)] backdrop-blur-xl"
+    >
+      <div class="px-gutter gap-space-md flex h-16 w-full items-center justify-between">
+        <div class="gap-space-lg flex items-center">
+          <a class="gap-space-sm flex items-center" data-path="home" href="#"
+            ><div
+              class="bg-primary-container text-on-primary flex h-9 w-9 items-center justify-center rounded-xl shadow-[0_2px_8px_-2px_rgba(0,85,245,0.4)]"
+            >
+              <span class="material-symbols-outlined text-[22px]">rocket_launch</span>
+            </div>
+            <div class="flex flex-col">
+              <span
+                class="font-headline-sm text-headline-sm text-on-surface leading-none tracking-tight"
+                >Build<span class="text-primary-container">-X</span></span
+              ><span
+                class="font-caption text-caption text-on-surface-variant tracking-wider uppercase"
+                >Campus Tech</span
+              >
+            </div></a
+          >
+          <nav
+            class="gap-space-xs hidden items-center xl:flex"
+            data-active-classes="bg-surface-container-high text-primary font-bold"
+          >
+            <a
+              class="px-space-md py-space-sm text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low hover:text-on-surface rounded-lg transition-colors"
+              data-path="home"
+              href="#"
+              >Home</a
+            ><a
+              class="px-space-md py-space-sm text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low hover:text-on-surface rounded-lg transition-colors"
+              data-path="projects"
+              href="#"
+              >Projects</a
+            ><a
+              class="px-space-md py-space-sm text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low hover:text-on-surface rounded-lg transition-colors"
+              data-path="upload-project"
+              href="#"
+              >Upload Project</a
+            ><a
+              class="px-space-md py-space-sm text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low hover:text-on-surface rounded-lg transition-colors"
+              data-path="explore"
+              href="#"
+              >Explore</a
+            ><a
+              class="px-space-md py-space-sm text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low hover:text-on-surface rounded-lg transition-colors"
+              data-path="contact"
+              href="#"
+              >Contact</a
+            >
+          </nav>
+        </div>
+        <div class="gap-space-md flex items-center">
+          <div class="relative">
+            <button
+              aria-label="Notifications"
+              class="text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface flex h-10 w-10 items-center justify-center rounded-full transition-colors"
+              type="button"
+            >
+              <span class="material-symbols-outlined text-[22px]">notifications</span
+              ><span
+                class="bg-error ring-surface-container-lowest absolute top-2 right-2 h-2 w-2 rounded-full ring-2"
+              ></span>
+            </button>
+          </div>
+          <div
+            class="gap-space-sm pl-space-sm pr-space-md bg-surface-container-low hover:bg-surface-container-high flex cursor-pointer items-center rounded-full py-1 transition-colors"
+          >
+            <div class="bg-primary flex h-8 w-8 items-center justify-center rounded-full">
+              <span class="material-symbols-outlined text-on-primary text-[18px]">person</span>
+            </div>
+            <span class="font-label-md text-label-md text-on-surface hidden sm:inline"
+              >K. Nikhil</span
+            ><span class="material-symbols-outlined text-on-surface-variant text-[18px]"
+              >expand_more</span
+            >
+          </div>
+        </div>
+      </div>
+    </header>
+    <aside
+      class="bg-surface-container-lowest pt-space-md pb-space-lg fixed top-16 bottom-0 left-0 z-40 flex w-64 flex-col justify-between overflow-y-auto shadow-[0_1px_8px_rgba(0,0,0,0.04)]"
+    >
+      <div class="px-space-md">
+        <div class="px-space-md mb-space-sm">
+          <span class="font-caption text-caption text-on-surface-variant tracking-wider uppercase"
+            >Student Space</span
+          >
+        </div>
+        <nav
+          class="flex flex-col gap-1"
+          data-active-classes="bg-primary-container text-on-primary font-bold"
+        >
+          <a
+            class="gap-space-sm px-space-md text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low hover:text-on-surface flex items-center rounded-lg py-2.5 transition-colors"
+            data-path="profile"
+            href="#"
+            ><span class="material-symbols-outlined text-[20px]">badge</span>Profile</a
+          ><a
+            class="gap-space-sm px-space-md text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low hover:text-on-surface flex items-center rounded-lg py-2.5 transition-colors"
+            data-path="my-projects"
+            href="#"
+            ><span class="material-symbols-outlined text-[20px]">folder_special</span>My Projects</a
+          ><a
+            class="px-space-md text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low hover:text-on-surface flex items-center justify-between rounded-lg py-2.5 transition-colors"
+            data-path="guidance-requests"
+            href="#"
+            ><div class="gap-space-sm flex items-center">
+              <span class="material-symbols-outlined text-[20px]">supervisor_account</span>Guidance
+              Requests
+            </div>
+            <span
+              class="bg-surface-container-high text-primary font-caption text-caption rounded-full px-2 py-0.5"
+              >2</span
+            ></a
+          ><a
+            aria-current="page"
+            class="gap-space-sm px-space-md bg-primary-container text-on-primary flex items-center rounded-lg py-2.5 font-bold transition-colors"
+            data-path="following"
+            href="#"
+            ><span class="material-symbols-outlined text-[20px]">group_add</span>Following</a
+          ><a
+            class="gap-space-sm px-space-md text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low hover:text-on-surface flex items-center rounded-lg py-2.5 transition-colors"
+            data-path="followers"
+            href="#"
+            ><span class="material-symbols-outlined text-[20px]">groups</span>Followers</a
+          >
+        </nav>
+        <div class="px-space-md mt-space-lg mb-space-sm">
+          <span class="font-caption text-caption text-on-surface-variant tracking-wider uppercase"
+            >Account</span
+          >
+        </div>
+        <nav
+          class="flex flex-col gap-1"
+          data-active-classes="bg-primary-container text-on-primary font-bold"
+        >
+          <a
+            class="gap-space-sm px-space-md text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low hover:text-on-surface flex items-center rounded-lg py-2.5 transition-colors"
+            data-path="edit-profile"
+            href="#"
+            ><span class="material-symbols-outlined text-[20px]">manage_accounts</span>Edit
+            Profile</a
+          ><a
+            class="gap-space-sm px-space-md text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low hover:text-on-surface flex items-center rounded-lg py-2.5 transition-colors"
+            data-path="change-password"
+            href="#"
+            ><span class="material-symbols-outlined text-[20px]">lock_reset</span>Change Password</a
+          >
+        </nav>
+      </div>
+      <div class="px-space-md pt-space-md">
+        <a
+          class="gap-space-sm px-space-md text-error hover:bg-error-container hover:text-on-error-container font-label-md text-label-md flex items-center rounded-lg py-2.5 transition-colors"
+          data-path="logout"
+          href="#"
+          ><span class="material-symbols-outlined text-[20px]">logout</span>Logout</a
+        >
+      </div>
+    </aside>
+    <div class="pl-64">
+      <main class="bg-surface min-h-screen w-full pt-16">
+        <div class="flex w-full flex-col">
+          <div
+            class="px-margin py-space-lg gap-space-lg mx-auto flex w-full max-w-[1240px] flex-col"
+          >
+            <!-- Top Student Profile Banner Card -->
+            <div
+              class="bg-surface-container-lowest relative flex w-full flex-col items-stretch overflow-hidden rounded-2xl shadow-sm md:flex-row"
+            >
+              <!-- Right/Background Illustrated Campus Landscape -->
+              <div
+                class="pointer-events-none absolute top-0 right-0 bottom-0 w-full bg-cover bg-center opacity-90 md:w-3/5"
+                data-alt="Digital illustration of a modern sunny university campus architecture with lush green trees, blue sky, modern glass buildings, academic innovation park in vibrant clean vector style with soft cyan and ultramarine accents."
+                style="
+                  background-image: url(&quot;https://lh3.googleusercontent.com/aida-public/AB6AXuCzuu3BHmWb1aa1sfhk6gUMn_21agza46-LJKYf_AUCoXjcZrgQ8INPYEVKEBH1K4Ph9b6q-lV5EpRjppbktfCMPQfWmXwKZSPDfd1TE-Pxef9Hy7bEgbE2I8O3S2PB-axAgC-PhPK-NrnDNxqhW7T9RAWkJc3J-H1GpdOEMexQIaXK5fyCmlXZlpgRJhicPKi5hq9p_Zij2Ozrx_0sZEbcISstKU1Wt67_1b22vrXj&quot;);
+                "
+              >
+                <div
+                  class="from-surface-container-lowest via-surface-container-lowest/80 h-full w-full bg-gradient-to-r to-transparent"
+                ></div>
+              </div>
+              <!-- Profile Details Left Area -->
+              <div
+                class="p-space-lg md:p-space-xl gap-space-lg relative z-10 flex flex-col items-start sm:flex-row sm:items-center"
+              >
+                <!-- Avatar Container -->
+                <div class="relative shrink-0">
+                  <div
+                    class="bg-surface-container flex h-20 w-20 items-center justify-center overflow-hidden rounded-full shadow-inner sm:h-24 sm:w-24"
+                  >
+                    <img
+                      class="h-full w-full object-cover"
+                      data-alt="Modern stylized illustrated vector avatar of an Indian male college tech student with black hair, cheerful confident expression, wearing a stylish navy blue shirt against a soft blue backdrop."
+                      src="https://lh3.googleusercontent.com/aida-public/AB6AXuALQqKM7LULWA3mkCnZGePW0rcauWwkflwxSrghf-3Kd2GGC0Du9GYRfUu5MQ8ZcndbeSvt3ibj2CfD8eLOuSlxg44G7TsLrDfm3Knp_64cnLi-Nj5VRzr-HE8Jy1CekAjxH9Z-zc0N7Jb1AP785Kb8KzmXVgT1E4J3SKwz2hYeUUuUk3sMUgPW8hEI5D6AldD_VJwIs0K2VfFBfGx4TgI8jhKpZwkk3z-4qPz7TQqu"
+                    />
+                  </div>
+                  <!-- Verified Shield Pill/Badge on Avatar -->
+                  <span
+                    class="bg-primary-container text-on-primary absolute right-0 bottom-0 flex h-6 w-6 items-center justify-center rounded-full shadow-md"
+                  >
+                    <span
+                      class="material-symbols-outlined text-[15px]"
+                      style="font-variation-settings: &quot;FILL&quot; 1"
+                      >verified</span
+                    >
+                  </span>
+                </div>
+                <!-- Student Meta -->
+                <div class="flex flex-col gap-1">
+                  <div class="gap-space-xs flex items-center">
+                    <h1
+                      class="font-headline-md text-headline-md text-on-surface leading-tight font-bold"
+                    >
+                      K. Nikhil
+                    </h1>
+                    <span
+                      class="material-symbols-outlined text-primary-container text-[20px]"
+                      style="font-variation-settings: &quot;FILL&quot; 1"
+                      >check_circle</span
+                    >
+                  </div>
+                  <div
+                    class="font-body-sm text-body-sm text-on-surface-variant flex flex-wrap items-center gap-x-2 gap-y-1"
+                  >
+                    <span class="font-label-md text-label-md text-primary font-semibold">CSE</span>
+                    <span class="text-outline-variant font-bold">•</span>
+                    <span>3rd Year</span>
+                  </div>
+                  <div
+                    class="font-caption text-caption text-on-surface-variant mt-1 flex flex-wrap items-center gap-x-4 gap-y-1"
+                  >
+                    <div class="flex items-center gap-1">
+                      <span class="material-symbols-outlined text-primary text-[16px]">mail</span>
+                      <span>nikhil@college.edu.in</span>
+                    </div>
+                    <div class="flex items-center gap-1">
+                      <span class="material-symbols-outlined text-primary text-[16px]">badge</span>
+                      <span class="font-mono">24CSE046</span>
+                    </div>
+                  </div>
+                  <p class="font-body-sm text-body-sm text-on-surface-variant mt-1.5 max-w-xl">
+                    Passionate about building real-world solutions with technology.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <!-- Segmented Filter Tabs: Following / Followers -->
+            <div class="gap-space-sm flex items-center">
+              <button
+                class="tab-btn gap-space-sm px-space-md font-label-md text-label-md bg-surface-container-high text-primary flex items-center rounded-xl py-2 font-semibold shadow-sm transition-all"
+                id="tab-following"
+                onclick="switchTab('following')"
+              >
+                <span class="material-symbols-outlined text-[20px]">group_add</span>
+                <span>Following</span>
+                <span
+                  class="bg-primary-container text-on-primary font-caption text-caption rounded-full px-2 py-0.5 leading-none"
+                  >12</span
+                >
+              </button>
+              <button
+                class="tab-btn gap-space-sm px-space-md font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-low flex items-center rounded-xl py-2 transition-all"
+                id="tab-followers"
+                onclick="switchTab('followers')"
+              >
+                <span class="material-symbols-outlined text-[20px]">groups</span>
+                <span>Followers</span>
+                <span
+                  class="bg-surface-container text-on-surface-variant font-caption text-caption rounded-full px-2 py-0.5 leading-none"
+                  >8</span
+                >
+              </button>
+            </div>
+            <!-- Main Card Shell for Peer Connections -->
+            <div
+              class="bg-surface-container-lowest p-space-lg gap-space-md flex w-full flex-col rounded-2xl shadow-sm"
+            >
+              <!-- Network Header & Search Bar -->
+              <div
+                class="gap-space-md pb-space-xs flex flex-col items-stretch justify-between sm:flex-row sm:items-center"
+              >
+                <div class="gap-space-sm flex items-center">
+                  <h2
+                    class="font-headline-sm text-headline-sm text-on-surface font-bold"
+                    id="section-heading"
+                  >
+                    Following (12)
+                  </h2>
+                  <span
+                    class="bg-surface-container text-primary text-caption font-caption hidden rounded-full px-2.5 py-0.5 font-semibold sm:inline-block"
+                    >Campus Peers</span
+                  >
+                </div>
+                <!-- Search Input with icon -->
+                <div class="relative min-w-[280px] sm:min-w-[320px]">
+                  <span
+                    class="material-symbols-outlined text-on-surface-variant pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[19px]"
+                  >
+                    search
+                  </span>
+                  <input
+                    class="bg-surface-container-low text-on-surface placeholder:text-outline font-body-sm text-body-sm focus:bg-surface-container-lowest w-full rounded-xl py-2.5 pr-4 pl-10 transition-all focus:shadow-[0_0_0_2px_#0055f5] focus:outline-none"
+                    id="networkSearch"
+                    onkeyup="filterPeers()"
+                    placeholder="Search by name or username..."
+                    type="text"
+                  />
+                </div>
+              </div>
+              <!-- Peer Cards Listing (Following) -->
+              <div class="gap-space-sm flex flex-col" id="followingList">
+                <!-- Peer 1: P. Harsha -->
+                <div
+                  class="peer-row group p-space-sm sm:p-space-md hover:bg-surface-container-low flex items-center justify-between rounded-xl transition-all"
+                >
+                  <div class="gap-space-md flex min-w-0 items-center">
+                    <div class="relative shrink-0">
+                      <div
+                        class="bg-surface-container flex h-12 w-12 items-center justify-center overflow-hidden rounded-full"
+                      >
+                        <img
+                          class="h-full w-full object-cover"
+                          data-alt="Digital vector avatar portrait of P. Harsha, an Indian engineering male student with short hair, smart expression, casual round neck tech tee, vibrant minimal campus art style."
+                          src="https://lh3.googleusercontent.com/aida-public/AB6AXuCz_SeXdVZRWkZ5owNpYAelHWPBI-n7thh-No0t5YsEcQ6uyIkWnPlcDVnfcAuGdvmNzrkA24IJluiM9eAABUfXirq0IF80FpBtzZQSyl2SVEn-sg6C3s-Ne3e1SAZOXASEGXE8KQyKVJysIk6QZzug_7o_WsWf6_DjDDirZQPsdFotSxEt-ITB2N420gaeoslA4CE70ycrx3Xb9OOLwJXuSea1FkFTl1ZSnbs4_FQW"
+                        />
+                      </div>
+                      <span
+                        class="ring-surface-container-lowest absolute -right-0.5 -bottom-0.5 h-3.5 w-3.5 rounded-full bg-[#16A34A] ring-2"
+                      ></span>
+                    </div>
+                    <div class="flex min-w-0 flex-col">
+                      <div class="flex items-center gap-1.5">
+                        <span
+                          class="font-label-md text-label-md text-on-surface truncate font-semibold"
+                          >P. Harsha</span
+                        >
+                        <span
+                          class="py-0.2 bg-surface-container-high text-primary font-caption text-caption rounded px-1.5 text-[10px]"
+                          >ECE</span
+                        >
+                      </div>
+                      <p class="font-body-sm text-body-sm text-on-surface-variant truncate">
+                        @pharsha <span class="text-outline-variant font-bold">•</span> ECE
+                        <span class="text-outline-variant font-bold">•</span> 3rd Year
+                      </p>
+                    </div>
+                  </div>
+                  <div class="gap-space-sm flex shrink-0 items-center">
+                    <button
+                      class="follow-btn px-space-md bg-surface-container-high text-primary hover:bg-primary-container hover:text-on-primary font-label-sm text-label-sm flex items-center gap-1.5 rounded-lg py-1.5 font-semibold transition-all"
+                      onclick="toggleFollowState(this)"
+                      type="button"
+                    >
+                      <span class="material-symbols-outlined text-[16px]">check</span>
+                      <span>Following</span>
+                    </button>
+                    <button
+                      class="text-on-surface-variant hover:bg-surface-container hover:text-on-surface flex h-8 w-8 items-center justify-center rounded-lg transition-colors"
+                      type="button"
+                    >
+                      <span class="material-symbols-outlined text-[20px]">more_vert</span>
+                    </button>
+                  </div>
+                </div>
+                <!-- Peer 2: M. Charan -->
+                <div
+                  class="peer-row group p-space-sm sm:p-space-md hover:bg-surface-container-low flex items-center justify-between rounded-xl transition-all"
+                >
+                  <div class="gap-space-md flex min-w-0 items-center">
+                    <div class="relative shrink-0">
+                      <div
+                        class="bg-surface-container flex h-12 w-12 items-center justify-center overflow-hidden rounded-full"
+                      >
+                        <img
+                          class="h-full w-full object-cover"
+                          data-alt="Vector art avatar of M. Charan, a friendly young engineering guy with glasses and neat hairstyle wearing dark blue hoodie, vibrant color palette."
+                          src="https://lh3.googleusercontent.com/aida-public/AB6AXuDLleE5Y-v2xq6AvQVNz3OZq9gax2pFqzFF4Yrz1X56_1UiJI2FL2L5RInxmzZEA89kcR7d0ZQJEq7MlQy0QE3u7qOOy8ik1hYr9mk4obdwXW3lTZUK1J1UUSI9AF8xBs_h3ENJuVt1sT3pBd19p4LVTcAVEZja9aEI8y6wVgyXZW5mZVc_bcg-OHVeTIXD6qj4TuXIPdxyzUfhDmCd6ZtKMTfFVnp8YpbAX3-vUFDb"
+                        />
+                      </div>
+                      <span
+                        class="ring-surface-container-lowest absolute -right-0.5 -bottom-0.5 h-3.5 w-3.5 rounded-full bg-[#16A34A] ring-2"
+                      ></span>
+                    </div>
+                    <div class="flex min-w-0 flex-col">
+                      <div class="flex items-center gap-1.5">
+                        <span
+                          class="font-label-md text-label-md text-on-surface truncate font-semibold"
+                          >M. Charan</span
+                        >
+                        <span
+                          class="py-0.2 bg-surface-container-high text-primary font-caption text-caption rounded px-1.5 text-[10px]"
+                          >IT</span
+                        >
+                      </div>
+                      <p class="font-body-sm text-body-sm text-on-surface-variant truncate">
+                        @mcharan <span class="text-outline-variant font-bold">•</span> IT
+                        <span class="text-outline-variant font-bold">•</span> 3rd Year
+                      </p>
+                    </div>
+                  </div>
+                  <div class="gap-space-sm flex shrink-0 items-center">
+                    <button
+                      class="follow-btn px-space-md bg-surface-container-high text-primary hover:bg-primary-container hover:text-on-primary font-label-sm text-label-sm flex items-center gap-1.5 rounded-lg py-1.5 font-semibold transition-all"
+                      onclick="toggleFollowState(this)"
+                      type="button"
+                    >
+                      <span class="material-symbols-outlined text-[16px]">check</span>
+                      <span>Following</span>
+                    </button>
+                    <button
+                      class="text-on-surface-variant hover:bg-surface-container hover:text-on-surface flex h-8 w-8 items-center justify-center rounded-lg transition-colors"
+                      type="button"
+                    >
+                      <span class="material-symbols-outlined text-[20px]">more_vert</span>
+                    </button>
+                  </div>
+                </div>
+                <!-- Peer 3: S. Divya -->
+                <div
+                  class="peer-row group p-space-sm sm:p-space-md hover:bg-surface-container-low flex items-center justify-between rounded-xl transition-all"
+                >
+                  <div class="gap-space-md flex min-w-0 items-center">
+                    <div class="relative shrink-0">
+                      <div
+                        class="bg-surface-container flex h-12 w-12 items-center justify-center overflow-hidden rounded-full"
+                      >
+                        <img
+                          class="h-full w-full object-cover"
+                          data-alt="Digital graphic art portrait avatar of S. Divya, an Indian woman developer with tied dark hair, smiling confident face, modern tech student aesthetic in soft turquoise tones."
+                          src="https://lh3.googleusercontent.com/aida-public/AB6AXuBqQoGODm8YXM2TSBytLG573Ae2nWq31kRzU2Pt1HsmHc9_lmoRlD_cFaZvxf-6zbZE67ajDiOxtqegQpN5-LBXOKziNGYLmNsbU3Ei7b_Q9pw8QmRuZ0vtoAdo0ZIymicjBYyblrzb0CqM50-kJYHdncRFA7YYBpGx83zgQyYFsES1obXfXVWiSIKclU1hbq0xmuYIIA2PfhOeS4R_2-cr28W8N5ZE7b1vYJ86hIOO"
+                        />
+                      </div>
+                      <span
+                        class="bg-outline-variant ring-surface-container-lowest absolute -right-0.5 -bottom-0.5 h-3.5 w-3.5 rounded-full ring-2"
+                      ></span>
+                    </div>
+                    <div class="flex min-w-0 flex-col">
+                      <div class="flex items-center gap-1.5">
+                        <span
+                          class="font-label-md text-label-md text-on-surface truncate font-semibold"
+                          >S. Divya</span
+                        >
+                        <span
+                          class="py-0.2 bg-surface-container-high text-primary font-caption text-caption rounded px-1.5 text-[10px]"
+                          >CSE</span
+                        >
+                      </div>
+                      <p class="font-body-sm text-body-sm text-on-surface-variant truncate">
+                        @sdivya <span class="text-outline-variant font-bold">•</span> CSE
+                        <span class="text-outline-variant font-bold">•</span> 3rd Year
+                      </p>
+                    </div>
+                  </div>
+                  <div class="gap-space-sm flex shrink-0 items-center">
+                    <button
+                      class="follow-btn px-space-md bg-surface-container-high text-primary hover:bg-primary-container hover:text-on-primary font-label-sm text-label-sm flex items-center gap-1.5 rounded-lg py-1.5 font-semibold transition-all"
+                      onclick="toggleFollowState(this)"
+                      type="button"
+                    >
+                      <span class="material-symbols-outlined text-[16px]">check</span>
+                      <span>Following</span>
+                    </button>
+                    <button
+                      class="text-on-surface-variant hover:bg-surface-container hover:text-on-surface flex h-8 w-8 items-center justify-center rounded-lg transition-colors"
+                      type="button"
+                    >
+                      <span class="material-symbols-outlined text-[20px]">more_vert</span>
+                    </button>
+                  </div>
+                </div>
+                <!-- Peer 4: R. Karthik -->
+                <div
+                  class="peer-row group p-space-sm sm:p-space-md hover:bg-surface-container-low flex items-center justify-between rounded-xl transition-all"
+                >
+                  <div class="gap-space-md flex min-w-0 items-center">
+                    <div class="relative shrink-0">
+                      <div
+                        class="bg-surface-container flex h-12 w-12 items-center justify-center overflow-hidden rounded-full"
+                      >
+                        <img
+                          class="h-full w-full object-cover"
+                          data-alt="Stylized portrait avatar of R. Karthik, an electrical engineering student with focused smart eyes, modern undercut hair, polo collar, digital vector campus art."
+                          src="https://lh3.googleusercontent.com/aida-public/AB6AXuBN2uth0ZQdXUNOPo_jkeVQftlnmvwy6ovPuI7XM51pVpxQOmUGrQsWtfCUeqeuyi_3sKQ4lz76DmhJW8g_wysYLnwgGTpob9I0CuR_uIL_FyCG1H4hmMpozQOm20LskGq0r2H7VuAhnMlryIpyeOYO3ZTg4xskgZbVg-fRPbJBR9qvBw7vLv2kQBNv45eWjTKBE7LuxEulDWonMeawAKRclB9SNbsZi3NFdGxFZa_n"
+                        />
+                      </div>
+                      <span
+                        class="ring-surface-container-lowest absolute -right-0.5 -bottom-0.5 h-3.5 w-3.5 rounded-full bg-[#16A34A] ring-2"
+                      ></span>
+                    </div>
+                    <div class="flex min-w-0 flex-col">
+                      <div class="flex items-center gap-1.5">
+                        <span
+                          class="font-label-md text-label-md text-on-surface truncate font-semibold"
+                          >R. Karthik</span
+                        >
+                        <span
+                          class="py-0.2 bg-surface-container-high text-primary font-caption text-caption rounded px-1.5 text-[10px]"
+                          >EEE</span
+                        >
+                      </div>
+                      <p class="font-body-sm text-body-sm text-on-surface-variant truncate">
+                        @rkarthik <span class="text-outline-variant font-bold">•</span> EEE
+                        <span class="text-outline-variant font-bold">•</span> 3rd Year
+                      </p>
+                    </div>
+                  </div>
+                  <div class="gap-space-sm flex shrink-0 items-center">
+                    <button
+                      class="follow-btn px-space-md bg-surface-container-high text-primary hover:bg-primary-container hover:text-on-primary font-label-sm text-label-sm flex items-center gap-1.5 rounded-lg py-1.5 font-semibold transition-all"
+                      onclick="toggleFollowState(this)"
+                      type="button"
+                    >
+                      <span class="material-symbols-outlined text-[16px]">check</span>
+                      <span>Following</span>
+                    </button>
+                    <button
+                      class="text-on-surface-variant hover:bg-surface-container hover:text-on-surface flex h-8 w-8 items-center justify-center rounded-lg transition-colors"
+                      type="button"
+                    >
+                      <span class="material-symbols-outlined text-[20px]">more_vert</span>
+                    </button>
+                  </div>
+                </div>
+                <!-- Peer 5: A. Meghana -->
+                <div
+                  class="peer-row group p-space-sm sm:p-space-md hover:bg-surface-container-low flex items-center justify-between rounded-xl transition-all"
+                >
+                  <div class="gap-space-md flex min-w-0 items-center">
+                    <div class="relative shrink-0">
+                      <div
+                        class="bg-surface-container flex h-12 w-12 items-center justify-center overflow-hidden rounded-full"
+                      >
+                        <img
+                          class="h-full w-full object-cover"
+                          data-alt="Digital 2D vector art avatar of A. Meghana, a college girl in Design and Computer Science with shoulder length black hair and yellow sweater, bright cheerful aesthetic."
+                          src="https://lh3.googleusercontent.com/aida-public/AB6AXuDqRo8RL-7R7lQVwQAp7AUrsvdFooKg0n-wvjktLEfNbC3jouHk7A6tUg9FKattyKvdyNXcVJwKANgZ-nwoeQISvzQ4JsZIb0860-inJXZ8LwhhJE4bq5S-1vI1vIFxlss_9JdHbLVsyvD3drXs30SG6ilvVYI1c47p9HOdOIKL8KdPlq2kYU8NB4_st0XqNL7FsgFqdm4nytIras7QfZ-Z56HkxzpK5o4JF-8NmKGz"
+                        />
+                      </div>
+                      <span
+                        class="ring-surface-container-lowest absolute -right-0.5 -bottom-0.5 h-3.5 w-3.5 rounded-full bg-[#16A34A] ring-2"
+                      ></span>
+                    </div>
+                    <div class="flex min-w-0 flex-col">
+                      <div class="flex items-center gap-1.5">
+                        <span
+                          class="font-label-md text-label-md text-on-surface truncate font-semibold"
+                          >A. Meghana</span
+                        >
+                        <span
+                          class="py-0.2 bg-surface-container-high text-primary font-caption text-caption rounded px-1.5 text-[10px]"
+                          >CSD</span
+                        >
+                      </div>
+                      <p class="font-body-sm text-body-sm text-on-surface-variant truncate">
+                        @ameghana <span class="text-outline-variant font-bold">•</span> CSD
+                        <span class="text-outline-variant font-bold">•</span> 2nd Year
+                      </p>
+                    </div>
+                  </div>
+                  <div class="gap-space-sm flex shrink-0 items-center">
+                    <button
+                      class="follow-btn px-space-md bg-surface-container-high text-primary hover:bg-primary-container hover:text-on-primary font-label-sm text-label-sm flex items-center gap-1.5 rounded-lg py-1.5 font-semibold transition-all"
+                      onclick="toggleFollowState(this)"
+                      type="button"
+                    >
+                      <span class="material-symbols-outlined text-[16px]">check</span>
+                      <span>Following</span>
+                    </button>
+                    <button
+                      class="text-on-surface-variant hover:bg-surface-container hover:text-on-surface flex h-8 w-8 items-center justify-center rounded-lg transition-colors"
+                      type="button"
+                    >
+                      <span class="material-symbols-outlined text-[20px]">more_vert</span>
+                    </button>
+                  </div>
+                </div>
+                <!-- Peer 6: V. Lokesh -->
+                <div
+                  class="peer-row group p-space-sm sm:p-space-md hover:bg-surface-container-low flex items-center justify-between rounded-xl transition-all"
+                >
+                  <div class="gap-space-md flex min-w-0 items-center">
+                    <div class="relative shrink-0">
+                      <div
+                        class="bg-surface-container flex h-12 w-12 items-center justify-center overflow-hidden rounded-full"
+                      >
+                        <img
+                          class="h-full w-full object-cover"
+                          data-alt="Digital vector avatar of V. Lokesh, mechanical engineering undergrad student, energetic athletic build, green tech shirt, cartoon anime inspired style."
+                          src="https://lh3.googleusercontent.com/aida-public/AB6AXuANavXt6Ar2-pN-_ImPY60LrC2LCHX3qEL88geBbvOlEkfI8ILBbohemJCEC9eefkH0hqmOeWDmPPTGMPo7uufc1__pP76OD6Dy-iDtjkUYBBdEbQS2LUV6XbSL8PkyZIArz_A1tUUxRe-uMYYA0PF42oOF11-VzdwmcixNrio2VEBM3Z-s_M4Jbnn7PBAYtphdgZjeuR0glXvUoxc8Sa05EanAi7Wo2d3acSz-uQ8f"
+                        />
+                      </div>
+                      <span
+                        class="bg-outline-variant ring-surface-container-lowest absolute -right-0.5 -bottom-0.5 h-3.5 w-3.5 rounded-full ring-2"
+                      ></span>
+                    </div>
+                    <div class="flex min-w-0 flex-col">
+                      <div class="flex items-center gap-1.5">
+                        <span
+                          class="font-label-md text-label-md text-on-surface truncate font-semibold"
+                          >V. Lokesh</span
+                        >
+                        <span
+                          class="py-0.2 bg-surface-container-high text-primary font-caption text-caption rounded px-1.5 text-[10px]"
+                          >MECH</span
+                        >
+                      </div>
+                      <p class="font-body-sm text-body-sm text-on-surface-variant truncate">
+                        @vlokesh <span class="text-outline-variant font-bold">•</span> MECH
+                        <span class="text-outline-variant font-bold">•</span> 3rd Year
+                      </p>
+                    </div>
+                  </div>
+                  <div class="gap-space-sm flex shrink-0 items-center">
+                    <button
+                      class="follow-btn px-space-md bg-surface-container-high text-primary hover:bg-primary-container hover:text-on-primary font-label-sm text-label-sm flex items-center gap-1.5 rounded-lg py-1.5 font-semibold transition-all"
+                      onclick="toggleFollowState(this)"
+                      type="button"
+                    >
+                      <span class="material-symbols-outlined text-[16px]">check</span>
+                      <span>Following</span>
+                    </button>
+                    <button
+                      class="text-on-surface-variant hover:bg-surface-container hover:text-on-surface flex h-8 w-8 items-center justify-center rounded-lg transition-colors"
+                      type="button"
+                    >
+                      <span class="material-symbols-outlined text-[20px]">more_vert</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <!-- Empty Filter State (Hidden by default) -->
+              <div
+                class="py-space-xl flex hidden flex-col items-center justify-center text-center"
+                id="noResults"
+              >
+                <div
+                  class="bg-surface-container mb-space-sm text-on-surface-variant flex h-14 w-14 items-center justify-center rounded-full"
+                >
+                  <span class="material-symbols-outlined text-[28px]">person_search</span>
+                </div>
+                <h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold">
+                  No students found
+                </h3>
+                <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                  Try refining your search keyword or username.
+                </p>
+              </div>
+              <!-- Pagination / Footer Info -->
+              <div
+                class="pt-space-md gap-space-sm flex flex-col items-center justify-between sm:flex-row"
+              >
+                <p class="font-caption text-caption text-on-surface-variant">
+                  Showing <span class="text-on-surface font-semibold">6 of 12</span> connected
+                  campus innovators
+                </p>
+                <div class="flex items-center gap-1.5">
+                  <button
+                    class="bg-surface-container-low text-on-surface-variant hover:bg-surface-container flex h-8 w-8 items-center justify-center rounded-lg disabled:opacity-40"
+                    disabled=""
+                  >
+                    <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+                  </button>
+                  <button
+                    class="bg-primary-container text-on-primary font-label-sm text-label-sm flex h-8 w-8 items-center justify-center rounded-lg font-bold shadow-sm"
+                  >
+                    1
+                  </button>
+                  <button
+                    class="bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm hover:bg-surface-container flex h-8 w-8 items-center justify-center rounded-lg"
+                  >
+                    2
+                  </button>
+                  <button
+                    class="bg-surface-container-low text-on-surface-variant hover:bg-surface-container flex h-8 w-8 items-center justify-center rounded-lg"
+                  >
+                    <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <!-- Suggested Collaborators Bento Hint -->
+            <div class="gap-space-md grid grid-cols-1 md:grid-cols-3">
+              <div
+                class="p-space-md bg-surface-container-low gap-space-md flex items-start rounded-2xl"
+              >
+                <div
+                  class="bg-surface-container-high text-primary flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+                >
+                  <span class="material-symbols-outlined text-[22px]">auto_awesome</span>
+                </div>
+                <div class="flex flex-col">
+                  <span class="font-label-md text-label-md text-on-surface font-semibold"
+                    >Smart Match</span
+                  >
+                  <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+                    3 students from your batch are working on IoT & Machine Learning capstones.
+                  </p>
+                </div>
+              </div>
+              <div
+                class="p-space-md bg-surface-container-low gap-space-md flex items-start rounded-2xl"
+              >
+                <div
+                  class="bg-surface-container-high text-primary flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+                >
+                  <span class="material-symbols-outlined text-[22px]">forum</span>
+                </div>
+                <div class="flex flex-col">
+                  <span class="font-label-md text-label-md text-on-surface font-semibold"
+                    >Campus Channels</span
+                  >
+                  <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+                    Join the weekly peer code review every Wednesday in Lab 304.
+                  </p>
+                </div>
+              </div>
+              <div
+                class="p-space-md bg-surface-container-low gap-space-md flex items-start rounded-2xl"
+              >
+                <div
+                  class="bg-surface-container-high text-primary flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+                >
+                  <span class="material-symbols-outlined text-[22px]">verified_user</span>
+                </div>
+                <div class="flex flex-col">
+                  <span class="font-label-md text-label-md text-on-surface font-semibold"
+                    >Faculty Endorsements</span
+                  >
+                  <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+                    4 of your followed peers have verified research projects on Build-X.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <script>
+          function switchTab(type) {
+            const tabFollowing = document.getElementById("tab-following");
+            const tabFollowers = document.getElementById("tab-followers");
+            const heading = document.getElementById("section-heading");
+
+            if (type === "following") {
+              tabFollowing.className =
+                "tab-btn flex items-center gap-space-sm px-space-md py-2 rounded-xl font-label-md text-label-md bg-surface-container-high text-primary shadow-sm font-semibold transition-all";
+              tabFollowers.className =
+                "tab-btn flex items-center gap-space-sm px-space-md py-2 rounded-xl font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-low transition-all";
+              heading.textContent = "Following (12)";
+            } else {
+              tabFollowers.className =
+                "tab-btn flex items-center gap-space-sm px-space-md py-2 rounded-xl font-label-md text-label-md bg-surface-container-high text-primary shadow-sm font-semibold transition-all";
+              tabFollowing.className =
+                "tab-btn flex items-center gap-space-sm px-space-md py-2 rounded-xl font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-low transition-all";
+              heading.textContent = "Followers (8)";
+            }
+          }
+
+          function filterPeers() {
+            const query = document.getElementById("networkSearch").value.toLowerCase().trim();
+            const rows = document.querySelectorAll(".peer-row");
+            let visibleCount = 0;
+
+            rows.forEach((row) => {
+              const text = row.textContent.toLowerCase();
+              if (text.includes(query)) {
+                row.classList.remove("hidden");
+                visibleCount++;
+              } else {
+                row.classList.add("hidden");
+              }
+            });
+
+            const noResults = document.getElementById("noResults");
+            if (visibleCount === 0) {
+              noResults.classList.remove("hidden");
+            } else {
+              noResults.classList.add("hidden");
+            }
+          }
+
+          function toggleFollowState(button) {
+            const isFollowing = button.textContent.includes("Following");
+            if (isFollowing) {
+              button.innerHTML =
+                '<span class="material-symbols-outlined text-[16px]">person_add</span><span>Follow</span>';
+              button.className =
+                "follow-btn flex items-center gap-1.5 px-space-md py-1.5 rounded-lg bg-primary-container text-on-primary hover:bg-primary font-label-sm text-label-sm font-semibold transition-all";
+            } else {
+              button.innerHTML =
+                '<span class="material-symbols-outlined text-[16px]">check</span><span>Following</span>';
+              button.className =
+                "follow-btn flex items-center gap-1.5 px-space-md py-1.5 rounded-lg bg-surface-container-high text-primary hover:bg-primary-container hover:text-on-primary font-label-sm text-label-sm font-semibold transition-all";
+            }
+          }
+        </script>
+      </main>
+    </div>
+  </body>
+</html>

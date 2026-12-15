@@ -1,0 +1,27 @@
+{
+  "name": "@buildx/analytics",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/events.ts",
+    "./client": "./src/client.tsx"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "posthog-js": "1.457.10"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@buildx/config": "workspace:*",
+    "@types/react": "19.3.3",
+    "eslint": "9.39.5",
+    "react": "19.3.1",
+    "typescript": "5.9.3"
+  }
+}

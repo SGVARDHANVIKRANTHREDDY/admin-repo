@@ -1,0 +1,13 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 10
+    groups:
+      next-react: { patterns: ["next", "react", "react-dom", "@next/*", "eslint-config-next"] }
+      supabase: { patterns: ["@supabase/*", "supabase"] }
+      tooling: { patterns: ["eslint*", "typescript*", "prettier*", "@types/*", "vitest", "turbo"] }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }

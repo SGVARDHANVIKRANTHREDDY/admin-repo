@@ -1,0 +1,6 @@
+{
+  "name": "BuildX Admin Console",
+  "description": "Institutional SaaS platform for managing student accounts, academic departments, project approvals, audit trails, email campaigns, analytics, and role-based access control.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "@buildx/notifications",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/catalog.ts",
+    "./server": "./src/server.ts",
+    "./client": "./src/client.tsx"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@buildx/db": "workspace:*",
+    "@buildx/ui": "workspace:*",
+    "server-only": "0.0.1"
+  },
+  "peerDependencies": {
+    "next": "^16.0.0",
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@buildx/config": "workspace:*",
+    "@types/react": "19.3.3",
+    "eslint": "9.39.5",
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "typescript": "5.9.3"
+  }
+}

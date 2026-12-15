@@ -1,0 +1,62 @@
+# Supabase-only migration plan
+
+## Audit snapshot
+
+The repository is a pnpm/Turborepo monorepo with `apps/web` (Vite/React), `apps/portal` (Next.js student application), `apps/admin` (Next.js admin application), shared packages, background jobs, Supabase migrations, and a preserved `backup/app-backup` tree.
+
+The route-by-route admin and portal handler inventory is in [supabase-api-inventory.md](supabase-api-inventory.md).
+
+The database/auth implementation is mixed rather than absent:
+
+- Supabase migrations `20261201000001` through `20261201000010` establish identity, departments, role assignments and permissions, projects/teams/reviews, network/events/content, notifications/email, CRM operations, RLS, queues and reference data.
+- `packages/auth` verifies Supabase users with `auth.getUser()`, reads database-managed access with `get_my_access`, and has page guards. The service-role audit writer is server-only.
+- Portal sign-in, onboarding and project pages/actions already call Supabase, but `apps/portal/src/lib/student-store.tsx` remains a large localStorage implementation, `seed-data.ts` is present, and route duplicates/backups remain in the app tree.
+- `apps/web/src/services/discussionService.ts` persists discussions in localStorage. Other localStorage uses include UI preferences and analytics persistence; these need classification so application records move to PostgreSQL without unnecessarily removing browser preferences/analytics.
+- `apps/admin/lib/db.ts`, `server-store.ts`, `auth.ts`, API handlers, events/tickets/import/certificate helpers, and `node:sqlite` declarations implement SQLite persistence and custom `buildx_session` password authentication. The admin app also has Supabase-backed console pages, so it has two competing backends.
+- `.env.example` includes Supabase publishable/secret keys, domain configuration, a dev auth bypass, and legacy password-login flags. The requested domain is `@svce.edu.in`; migration `20261211000012` adds exact matching to the Auth hook and profile trigger, but remains unapplied and untested against a local database.
+- SQLite data is claimed in the task to contain about 67 user records plus tickets/events/certificates. No live SQLite file has been located or classified yet. No remote Supabase credentials or project target have been supplied through repository configuration, and no production data operation is authorized.
+- Existing migrations define `profiles`, `user_roles`, `departments`, `events`, `event_registrations`, `certificates`, `notifications`, `support_tickets` (not `tickets`), `audit_logs`, project comments/upvotes/collections, and related tables. No `student_registry`, `education_details`, `project_change_requests`, or `project_change_responses` table appears in the migration set. New schema must reconcile with existing profile/project/review models.
+- `apps/admin/src/app` has a Supabase-backed console and staff permission checks; legacy `apps/admin/app` contains the root app, SQLite API routes, and custom auth. Both route trees coexist, and the current Next.js build uses the root app tree, so the Supabase console is not a verified replacement.
+- Shared Supabase RLS policies and SQL tests exist, but legacy API handlers use cookie role checks. The current shared guard rejects the `student` role but does not enforce per-operation database permissions or scope.
+- Portal typecheck passes after adding its existing Next.js `@next/env` dependency. Build compilation and typecheck pass but page collection fails because server Supabase and R2 environment values are absent.
+
+## Route and authorization inventory
+
+| Surface              | Routes / operations                                                                                                                                                                                                  | Required authorization after migration                                                                                                                                                                                                                                                            |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Public web           | Public pages, project directory/details, discussion reads                                                                                                                                                            | Anonymous; only approved projects and public profiles, enforced by RLS/views                                                                                                                                                                                                                      |
+| Portal auth          | `/auth/*`, login actions, onboarding, callbacks                                                                                                                                                                      | Supabase Auth only; verified institutional domain enforced server-side; role assigned by DB, never client metadata                                                                                                                                                                                |
+| Portal student       | `(app)` pages, profile, notifications, projects, invites, certificates, upvotes and server actions                                                                                                                   | Verified authenticated user; ownership/member checks in server action and RLS; project submission additionally requires verified roll number                                                                                                                                                      |
+| Admin auth           | `/api/auth/*` and admin sign-in pages                                                                                                                                                                                | Replace custom password/session endpoints with Supabase Auth; invitations restricted to authorized staff; no public role grant                                                                                                                                                                    |
+| Admin console        | dashboard, approvals, inbox, students, certificates, settings and server actions                                                                                                                                     | `requirePermission` per operation, scoped permissions from `get_my_access`; audit actor is verified Supabase user                                                                                                                                                                                 |
+| Admin APIs           | `/api/projects`, `/students`, `/departments`, `/principals`, `/events`, `/tickets`, `/certificates`, `/mail`, `/email`, `/imports`, `/settings`, `/logs`, `/reports`, `/state`, `/notifications`, `/verify`, `/cron` | Inventory every handler before conversion; user-facing mutations require verified staff permission and audit log; public verification/webhooks require narrow signed/token validation; cron requires server secret; remove state reset endpoint or make local-only and inaccessible in production |
+| Jobs / inbound email | `services/jobs`, `services/email-inbound-worker`                                                                                                                                                                     | Service credentials only in trusted runtimes; validate cron/webhook signatures; preserve Resend and Cloudflare integrations                                                                                                                                                                       |
+
+## Staged execution
+
+1. **Baseline and data inventory (this stage):** preserve this audit, inspect all existing migrations/RLS/functions/triggers and enumerate legacy persistence. Locate database files without opening or modifying production data; produce a read-only SQLite classification/backup procedure.
+2. **Auth boundary:** align verified student domain policy, remove production bypasses and password auth, replace admin cookie verification with Supabase Auth and DB-managed role checks, implement staff invitations/provisioning, and test escalation denial.
+3. **Schema and RLS:** add only additive migrations for missing portal/admin entities; reconcile existing `events`, `tickets`, certificates and profile/project models before adding tables; cover exposed tables with owner/staff/public policies and auditing.
+4. **Portal and public data:** migrate each localStorage record workflow to server-side Supabase queries/actions, with privacy-filtered public queries and verified roll numbers. Keep non-record UI preferences local.
+5. **Admin operations:** migrate each SQLite-backed API/UI feature to PostgreSQL in feature groups; add permission checks and actor audit records to every mutation; retain working mail/storage providers.
+6. **Data migration:** create and verify a backup before reading/exporting live SQLite; classify all users and related records, exclude demos explicitly, reconcile identities, import idempotently, and compare source/target counts and sampled relationships. Do not delete SQLite until verification is signed off and backup is retained.
+7. **Removal and verification:** remove legacy SQLite/auth code only after all consumers and data paths are migrated. Run requested lint, typecheck, unit, format and build checks; add focused security tests including RLS and unauthorized route coverage. Document manual Supabase dashboard, domain, OAuth, secrets, migration and deployment steps.
+
+## Safety gates
+
+- No `supabase db reset`, destructive SQL, production deployment, remote data mutation, or SQLite deletion.
+- Never print secret values. Treat `.env*` files other than examples as sensitive.
+- No database schema additions until existing definitions and policies for the entity are reconciled.
+- The task mandates `@svce.edu.in`; current deployment and architecture references use that domain, and migration `20261211000012` adds exact database-side validation. Apply and verify the migration in a confirmed local environment before release; do not treat source changes alone as proof that the deployed policy is enforced.
+- Removing SQLite is gated on a verified backup and verified migration of all legitimate data; no authorization to discard or delete user records is implied.
+
+## Checks run during audit
+
+- `pnpm lint`: passed, with existing warnings.
+- `pnpm typecheck`: passed after adding the portal's direct `@next/env` dependency at the same version as its installed Next.js package.
+- `pnpm test`: passed for the eight configured workspace tasks. Admin and web tests are not included in the workspace test task.
+- Portal tests: 3 passed using its existing Vitest suite.
+- Admin tests: 34 passed when run directly through `tsx` with the admin tsconfig. These include temporary SQLite-backed test fixtures; they do not migrate or inspect any production data.
+- `pnpm format:check`: failed because 67 pre-existing files are unformatted, mainly the new `apps/web` UI tree and portal changes. The two audit documents were formatted; broad formatting was avoided to preserve the existing uncommitted work.
+- `pnpm build`: web and admin builds completed, and portal compiled/typechecked, but portal page collection failed because required runtime Supabase and R2 environment values are unavailable in this workspace.
+- Supabase pgTAP tests were not run because there is no confirmed local or remote database target. No migration was applied, no production data was read or modified, and no SQLite database file was found under `apps/admin`, `apps/portal`, or `apps/web`.

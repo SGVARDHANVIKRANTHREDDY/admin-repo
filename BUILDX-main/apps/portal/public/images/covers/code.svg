@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="cdBg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1e293b"/>
+      <stop offset="1" stop-color="#1d4ed8"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#cdBg)"/>
+  <rect x="150" y="90" width="500" height="270" rx="18" fill="#0f172a" stroke="#60a5fa" stroke-opacity="0.55" stroke-width="3"/>
+  <circle cx="185" cy="120" r="6" fill="#f87171"/>
+  <circle cx="207" cy="120" r="6" fill="#fbbf24"/>
+  <circle cx="229" cy="120" r="6" fill="#34d399"/>
+  <text x="400" y="250" text-anchor="middle" fill="#93c5fd" font-family="ui-monospace, monospace" font-size="68" font-weight="700">&lt;/&gt;</text>
+</svg>

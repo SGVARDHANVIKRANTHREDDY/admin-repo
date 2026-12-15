@@ -1,0 +1,126 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@buildx/ui/globals.css";
+
+/* Scan shared UI package for class names. */
+@source "../../../../packages/ui/src";
+
+:root {
+  --font-display: var(--font-plus-jakarta), var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: var(--font-dm-sans), var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --bx-accent: #1a73e8;
+  --bx-accent-hover: #1557b0;
+  --bx-accent-soft: #e6f0ff;
+  --bx-accent-soft-text: #1d4ed8;
+  --bx-accent-border: #bfdbfe;
+  --bx-surface-tint: #eef5ff;
+
+  --background: #f4f7fc;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: var(--bx-accent);
+  --primary-foreground: #ffffff;
+  --secondary: #eef4ff;
+  --secondary-foreground: #0f172a;
+  --muted: #f1f5f9;
+  --muted-foreground: #475569;
+  --accent: var(--bx-accent-soft);
+  --accent-foreground: var(--bx-accent-soft-text);
+  --destructive: #dc2626;
+  --border: #e2e8f0;
+  --input: #cbd5e1;
+  --ring: var(--bx-accent);
+  --radius: 0.75rem;
+}
+
+/* Unified Build-X institutional light-blue palette across every module */
+[data-page] {
+  --bx-accent: #1a73e8;
+  --bx-accent-hover: #1557b0;
+  --bx-accent-soft: #e6f0ff;
+  --bx-accent-soft-text: #1d4ed8;
+  --bx-accent-border: #bfdbfe;
+  --bx-surface-tint: #eef5ff;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    font-family: var(--font-sans);
+  }
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--background);
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.bx-page-banner {
+  background: linear-gradient(110deg, var(--bx-surface-tint) 0%, #ffffff 72%);
+  border-color: var(--bx-accent-border);
+}
+
+.bx-accent-badge {
+  background-color: var(--bx-accent-soft);
+  color: var(--bx-accent-soft-text);
+  border-color: var(--bx-accent-border);
+}
+
+.bx-accent-icon {
+  background-color: var(--bx-accent-soft);
+  color: var(--bx-accent-soft-text);
+  border-color: var(--bx-accent-border);
+}
+
+.bx-accent-btn {
+  background-color: var(--bx-accent);
+  color: #ffffff;
+}
+.bx-accent-btn:hover {
+  background-color: var(--bx-accent-hover);
+}
+
+.bx-accent-outline-btn {
+  border-color: var(--bx-accent-border);
+  background-color: #ffffff;
+  color: var(--bx-accent-soft-text);
+}
+.bx-accent-outline-btn:hover {
+  background-color: var(--bx-accent-soft);
+}
+
+.bx-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.bx-no-scrollbar::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

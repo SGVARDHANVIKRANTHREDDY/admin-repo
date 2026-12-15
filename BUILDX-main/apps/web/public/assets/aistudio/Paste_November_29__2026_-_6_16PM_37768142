@@ -1,0 +1,1137 @@
+# BUILD-X — ADD MEET OUR TEAM AND PROJECT DISCUSSION FEATURES
+
+Modify the existing Build-X web application by integrating the following two new features:
+
+1. Meet Our Team section on the public landing page.
+2. Interactive Comments and Discussion section on the project details page.
+
+IMPORTANT: The existing application design has already been finalized and approved. Do not rebuild the application from scratch or redesign unrelated pages.
+
+Preserve the existing:
+
+- UI design and page layouts.
+- Technology stack.
+- Build-X branding.
+- Color palette.
+- Typography.
+- Student illustrations.
+- Original image assets.
+- Navigation structure.
+- Authentication functionality.
+- Project discovery functionality.
+- Existing components.
+- Responsive behavior.
+- Application state and data.
+
+Both new features must look like native parts of the existing Build-X application rather than externally added components.
+
+---
+
+# FEATURE 1 — MEET OUR TEAM
+
+## 1.1 Section placement
+
+Add a new section titled "Meet Our Team" to the public landing page.
+
+Place this section after the existing Explore Projects section and before the Contact section and footer.
+
+The updated landing page structure should be:
+
+1. Header and Navigation.
+2. Hero Section.
+3. About / How Build-X Works.
+4. Featured Projects.
+5. Explore Projects.
+6. Meet Our Team.
+7. Contact.
+8. Footer.
+
+Do not modify the design or functionality of the existing sections.
+
+## 1.2 Section objective
+
+The Meet Our Team section should introduce the actual people responsible for developing and coordinating the Build-X platform.
+
+The section must contain exactly nine unique profiles:
+
+- One Faculty Coordinator.
+- One Student Team Lead.
+- Seven Student Team Members.
+
+The Faculty Coordinator and Team Lead must receive greater visual prominence than the remaining seven team members.
+
+## 1.3 Section heading and description
+
+Use a centered section heading.
+
+Small introductory label:
+
+"THE PEOPLE BEHIND BUILD-X"
+
+Main heading:
+
+"Meet Our Team"
+
+Highlight the word "Team" using the existing Build-X primary blue color.
+
+Supporting description:
+
+"Meet the passionate minds behind Build-X, working together to empower student innovation, collaboration and creativity."
+
+Maintain the existing landing page heading typography, spacing and visual hierarchy.
+
+## 1.4 Overall layout
+
+Divide the section into two parts.
+
+### Part A — Faculty Coordinator and Team Lead
+
+Display two prominent profile cards side by side, centered horizontally within the section.
+
+Left card:
+
+Faculty Coordinator.
+
+Right card:
+
+Team Lead.
+
+Both cards must remain stationary.
+
+They must not participate in the horizontal scrolling animation.
+
+Maintain balanced spacing between the cards and equal visual proportions.
+
+The two cards should be slightly larger than the seven team member cards displayed below.
+
+### Part B — Student Team Members
+
+Below the Faculty Coordinator and Team Lead cards, add a centered subheading:
+
+"Our Team Members"
+
+Display all seven student team member profiles in a horizontally scrolling carousel.
+
+The carousel must automatically and continuously scroll at a slow speed.
+
+Do not display the seven team members in a static multi-row grid on desktop.
+
+## 1.5 Faculty Coordinator card
+
+Include:
+
+- Original faculty coordinator photograph.
+- Full name.
+- Faculty Coordinator role badge.
+- Academic designation.
+- Department or branch.
+
+Use a professional and respectful profile presentation.
+
+The photograph should be clearly visible and properly cropped without distorting the person's appearance.
+
+Use a subtle blue border or role badge to distinguish the coordinator card.
+
+Do not display a student academic year for the faculty coordinator.
+
+## 1.6 Team Lead card
+
+Include:
+
+- Original team lead photograph.
+- Full name.
+- Team Lead role badge.
+- Academic year.
+- Branch or department.
+
+Give the Team Lead card the same visual prominence and dimensions as the Faculty Coordinator card.
+
+Use the existing Build-X primary blue color for the role badge.
+
+## 1.7 Student team member cards
+
+Create seven individual student profile cards.
+
+Each card must contain:
+
+- Original student photograph.
+- Full name.
+- Team Member role label.
+- Academic year.
+- Branch or department.
+
+All seven cards must have consistent:
+
+- Width.
+- Height.
+- Photograph dimensions.
+- Typography.
+- Internal padding.
+- Border radius.
+- Shadow.
+- Alignment.
+
+Use actual photographs when provided.
+
+Do not generate artificial faces or substitute unrelated stock photographs.
+
+If actual photographs or details are not yet available, use clearly identifiable placeholders that can be easily replaced later.
+
+Do not invent actual team member names or academic information.
+
+## 1.8 Horizontal automatic scrolling animation
+
+Implement a smooth, continuous, infinite horizontal scrolling animation for the seven student team member cards.
+
+Animation requirements:
+
+- Scroll from right to left.
+- Maintain a slow and comfortable movement speed.
+- Use approximately 25–35 pixels per second as the initial speed.
+- Maintain constant linear movement.
+- Loop continuously.
+- Avoid sudden jumps.
+- Avoid visible blank gaps between animation cycles.
+- Avoid abrupt resets.
+- Avoid fast slideshow transitions.
+- Maintain equal spacing between cards.
+- Pause automatically when the user hovers over the carousel.
+- Pause when keyboard focus enters the carousel.
+- Resume smoothly after interaction.
+- Support manual horizontal swiping on mobile devices.
+- Provide a subtle pause and play control.
+- Respect reduced-motion accessibility preferences.
+
+Use a seamless marquee-style carousel rather than a conventional slide-by-slide carousel.
+
+If duplicating cards internally is necessary to create the infinite animation, ensure duplicate cards are hidden from assistive technologies and do not create duplicate keyboard focus targets.
+
+There must still be exactly seven unique team member profiles.
+
+The Faculty Coordinator and Team Lead cards must remain fixed in their centered positions throughout the animation.
+
+Do not use position: fixed or position: sticky for these cards. They should scroll normally with the webpage while remaining stationary relative to the carousel.
+
+## 1.9 Visual design requirements
+
+Follow the existing Build-X illustrated academic design system.
+
+Use:
+
+- White and soft sky-blue backgrounds.
+- Existing primary royal blue.
+- Dark navy headings.
+- Rounded white profile cards.
+- Subtle blue-gray borders.
+- Soft shadows.
+- Professional circular or softly rounded profile photographs.
+- Consistent typography.
+- Balanced white space.
+- Subtle campus-themed decorative elements where appropriate.
+
+Avoid:
+
+- Dark backgrounds inconsistent with the existing design.
+- Excessive gradients.
+- Oversized profile cards.
+- Excessive animations.
+- Generic corporate team templates.
+- Unnecessary social media buttons.
+- Artificially generated team photographs.
+- Unrelated decorative elements.
+
+The section should be visually attractive without becoming excessively tall.
+
+## 1.10 Responsive behavior
+
+Desktop:
+
+- Faculty Coordinator and Team Lead displayed side by side at the center.
+- Multiple student team member cards visible simultaneously.
+- Slow continuous horizontal scrolling.
+
+Tablet:
+
+- Preserve the centered leadership cards where space permits.
+- Reduce the number of visible scrolling member cards.
+- Maintain consistent spacing.
+
+Mobile:
+
+- Display the Faculty Coordinator and Team Lead in a responsive two-column layout or stack them when necessary.
+- Display the student team members in a horizontally swipeable carousel.
+- Preserve readable names, academic years and branch information.
+- Prevent horizontal overflow of the entire webpage.
+
+## 1.11 Team data management
+
+Create a centralized reusable team data configuration.
+
+Each profile should support:
+
+- Unique ID.
+- Full name.
+- Role.
+- Photograph path.
+- Academic year, where applicable.
+- Branch or department.
+- Designation, where applicable.
+- Display order.
+
+Organize the data into:
+
+- Faculty Coordinator.
+- Team Lead.
+- Seven Team Members.
+
+Do not hardcode the same profile information in multiple components.
+
+Make it easy to replace photographs, names, academic years and branches without modifying the section layout.
+
+Suggested asset organization:
+
+/assets/team/faculty-coordinator.webp
+
+/assets/team/team-lead.webp
+
+/assets/team/member-01.webp
+
+/assets/team/member-02.webp
+
+/assets/team/member-03.webp
+
+/assets/team/member-04.webp
+
+/assets/team/member-05.webp
+
+/assets/team/member-06.webp
+
+/assets/team/member-07.webp
+
+Use the existing project asset directory structure if it differs from the suggested structure.
+
+## 1.12 Important faculty coordinator restriction
+
+Previously, faculty and mentor-related functionality was removed from Build-X.
+
+The Faculty Coordinator profile introduced in this section is an exception exclusively for acknowledging the person coordinating the development of Build-X.
+
+This is a public informational profile only.
+
+Do not introduce or restore:
+
+- Faculty login.
+- Faculty registration.
+- Faculty dashboard.
+- Faculty user role.
+- Faculty project supervision.
+- Faculty project verification.
+- Faculty guidance assignments.
+- Mentor profiles.
+- Mentorship functionality.
+
+All existing project verification and guidance workflows must continue to be managed exclusively by the Build-X administrator team.
+
+---
+
+# FEATURE 2 — PROJECT COMMENTS AND DISCUSSION
+
+## 2.1 Feature objective
+
+Add an interactive discussion feature to the existing Project Details page.
+
+The purpose of this feature is to allow authenticated students to:
+
+- Express their opinions about projects.
+- Appreciate student innovations.
+- Provide constructive feedback.
+- Suggest project improvements.
+- Ask technical questions.
+- Discuss implementation approaches.
+- Interact with project creators.
+- Reply to other students.
+- Like useful comments and replies.
+
+The functionality should be inspired by the comment systems used in YouTube and Instagram, while maintaining the professional academic environment of Build-X.
+
+Do not copy the visual design of YouTube or Instagram.
+
+Use the existing Build-X visual identity.
+
+## 2.2 Placement within Project Details
+
+Preserve the existing Project Details page, including:
+
+- Project image gallery.
+- Project title.
+- Verification badge.
+- Project description.
+- Team information.
+- Bookmark functionality.
+- Follow functionality.
+- Overview tab.
+- Demo tab.
+- Team tab.
+- Problem Statement.
+- Abstract.
+- Technologies Used.
+- Project resource links.
+
+Add the new discussion section below the existing project overview content, after the Technologies Used section.
+
+The discussion section should be part of the same Project Details page.
+
+Do not create a separate comments page.
+
+Do not replace the existing Overview, Demo or Team tabs.
+
+Add a small comment icon and comment count near the existing project interaction controls, where appropriate.
+
+Clicking this comment count should activate the Overview tab if necessary and smoothly scroll to the discussion section.
+
+## 2.3 Discussion section heading
+
+Use the heading:
+
+"Project Discussion"
+
+Display the total number of comments and replies beside the heading.
+
+Example:
+
+"Project Discussion (12)"
+
+Supporting description:
+
+"Share your thoughts, appreciate the work and suggest improvements to help fellow students innovate."
+
+Use a blue outlined discussion or message icon beside the heading.
+
+The discussion section must visually integrate with the existing project details cards.
+
+## 2.4 Authentication requirements
+
+Only authenticated students should be able to:
+
+- View the discussion section.
+- Post comments.
+- Reply to comments.
+- Like comments.
+- Like replies.
+- Edit their own comments.
+- Delete their own comments.
+- Report inappropriate comments.
+
+Preserve the existing authentication restrictions for complete project details.
+
+Public visitors must continue to see the existing Login or Sign Up popup when attempting to access complete project details.
+
+Do not expose the comment section or student roll numbers on the public Projects or Explore pages.
+
+Do not modify the existing project-specific post-login redirect behavior.
+
+## 2.5 Student comment identity format
+
+This requirement is mandatory.
+
+Do not display a student's username or email address as their comment identity.
+
+Instead, display the student's registered full name combined with their registered roll number.
+
+Required format:
+
+Student_name_x_roll_number
+
+Use underscores between the words of the student's name, followed by the literal separator "_x_", followed by the student's roll number.
+
+Example:
+
+Registered Name: K Nikhil
+
+Roll Number: 23XX1A0501
+
+Displayed Comment Identity:
+
+K_Nikhil_x_23XX1A0501
+
+Additional examples:
+
+P_Harsha_x_23XX1A0401
+
+S_Divya_x_23XX1A0502
+
+M_Charan_x_23XX1A1201
+
+These are demonstration examples only.
+
+Retrieve the actual name and roll number from the authenticated student's registered profile.
+
+The display identity must be automatically generated.
+
+Do not allow students to manually enter or modify their comment identity while posting a comment.
+
+Use the same identity format for:
+
+- Main comments.
+- Replies.
+- Project creator comments.
+- Project creator replies.
+- Comment-related discussion interfaces.
+
+Preserve the original registered name and roll number in the student data.
+
+Do not change the student's actual profile name into the underscore-based comment identity.
+
+Display the student's profile photograph or initials-based avatar beside their comment identity.
+
+Inform students that their registered name and roll number will be visible to other authenticated students when they participate in project discussions.
+
+## 2.6 Comment input area
+
+At the top of the discussion section, display a comment composer.
+
+Include:
+
+- Authenticated student's profile photograph.
+- Automatically generated student comment identity.
+- Multi-line text input.
+- Character counter.
+- Cancel button.
+- Post Comment button.
+
+Placeholder text:
+
+"Share your thoughts, appreciation or suggestions about this project..."
+
+Use the existing Build-X input field styling.
+
+The text area should expand appropriately as the student types.
+
+Use a maximum limit of 1,000 characters per comment.
+
+Disable the Post Comment button when:
+
+- The comment is empty.
+- The comment contains only whitespace.
+- The character limit is exceeded.
+- The submission is already in progress.
+
+After successful submission:
+
+- Display the new comment immediately.
+- Clear the input field.
+- Update the comment count.
+- Display a subtle success notification.
+- Preserve the current project page and scroll position.
+
+Do not reload the entire page when posting a comment.
+
+## 2.7 Comment card design
+
+Each comment should display:
+
+- Student profile photograph or initials.
+- Student name and roll number identity.
+- Comment timestamp.
+- Comment text.
+- Like icon.
+- Like count.
+- Reply button.
+- More options menu.
+
+Example:
+
+K_Nikhil_x_23XX1A0501
+
+2 hours ago
+
+"Great project! Adding offline functionality could make this application even more useful."
+
+Like · 12
+
+Reply
+
+View 2 replies
+
+Use:
+
+- Clean white backgrounds.
+- Subtle separators between comments.
+- Dark navy text.
+- Muted gray timestamps.
+- Blue interaction highlights.
+- Consistent spacing.
+
+Avoid heavy borders around every individual comment.
+
+The comment list should feel clean, lightweight and easy to read.
+
+## 2.8 Reply functionality
+
+Allow authenticated students to reply to existing comments.
+
+When the Reply button is clicked:
+
+- Display an inline reply input below the selected comment.
+- Display the replying student's avatar.
+- Display the replying student's name and roll number identity.
+- Display Cancel and Reply buttons.
+- Display the character counter.
+
+Placeholder:
+
+"Write a reply..."
+
+After submission:
+
+- Display the reply beneath its parent comment.
+- Update the reply count.
+- Update the total discussion count.
+- Clear the reply input.
+- Preserve the current page position.
+
+Use a threaded reply layout similar to YouTube comments.
+
+Indent replies slightly beneath the parent comment.
+
+Use a subtle vertical connecting line to indicate the conversation relationship.
+
+Support replying to an existing reply without creating excessively deep visual indentation.
+
+Keep reply conversations grouped under the original parent comment.
+
+Include:
+
+- View replies.
+- Hide replies.
+- Reply count.
+- Expand and collapse functionality.
+
+Example:
+
+"View 3 replies"
+
+When clicked, expand the reply thread.
+
+When clicked again, collapse the thread.
+
+## 2.9 Like and unlike functionality
+
+Allow authenticated students to like both main comments and individual replies.
+
+Use a simple outlined thumbs-up icon.
+
+Default state:
+
+- Gray outlined icon.
+- Existing like count.
+
+Liked state:
+
+- Build-X primary blue icon.
+- Updated like count.
+
+When a student likes a comment:
+
+- Increase the like count by one.
+- Highlight the like icon.
+
+When the same student clicks again:
+
+- Remove the like.
+- Decrease the count by one.
+- Restore the default icon appearance.
+
+A student must not be able to like the same comment multiple times simultaneously.
+
+Apply the same behavior to replies.
+
+Maintain independent like counts for every comment and reply.
+
+Update the UI without refreshing the page.
+
+## 2.10 Project creator identification
+
+When the creator or an authorized team member of the current project participates in the discussion, display an appropriate badge beside their identity.
+
+For the project creator:
+
+"Project Creator"
+
+For other project team members, where applicable:
+
+"Project Team"
+
+Use a subtle light-blue badge.
+
+Example:
+
+K_Nikhil_x_23XX1A0501 — Project Creator
+
+"Thank you for the suggestion! We are planning to include this functionality in the next version."
+
+Determine creator and team membership from the actual project data.
+
+Do not allow students to manually assign these badges to themselves.
+
+## 2.11 Comment editing and deletion
+
+Allow students to edit or delete their own comments and replies.
+
+Include a three-dot menu beside each comment.
+
+For the comment owner, display:
+
+- Edit Comment.
+- Delete Comment.
+
+For other students, display:
+
+- Report Comment.
+
+When editing:
+
+- Open the existing comment text in an inline editable field.
+- Display Save Changes and Cancel buttons.
+- Apply the same text validation rules.
+- Update the displayed comment after saving.
+- Display an "Edited" indicator.
+
+When deleting:
+
+- Display a confirmation dialog.
+- Explain that the comment will be removed.
+- Update comment and reply counts appropriately.
+
+If a deleted parent comment contains replies, preserve the conversation structure using a neutral "Comment deleted" placeholder where appropriate.
+
+Students must not be able to edit or delete another student's comments.
+
+Administrators may remove inappropriate comments through authorized moderation functionality.
+
+## 2.12 Comment sorting
+
+Add a compact sorting control beside the discussion heading or comment count.
+
+Provide:
+
+- Top Comments.
+- Newest First.
+- Oldest First.
+
+Top Comments should prioritize comments with higher like counts.
+
+Newest First should display the most recently posted comments first.
+
+Oldest First should display comments chronologically.
+
+Sorting must not change the current project or reload the entire page.
+
+## 2.13 Mandatory content restrictions
+
+The discussion feature must be text-only.
+
+Allow:
+
+- Plain text.
+- Technical questions.
+- Project suggestions.
+- Appreciation messages.
+- Constructive criticism.
+- Standard Unicode emojis.
+
+Do not allow:
+
+- Stickers.
+- GIFs.
+- Animated emojis.
+- Image attachments.
+- Video attachments.
+- Audio attachments.
+- File attachments.
+- Embedded media.
+- Rich HTML content.
+- Executable scripts.
+
+Do not add:
+
+- GIF picker.
+- Sticker picker.
+- Media upload button.
+- Image attachment button.
+- External media integration.
+
+If a student attempts to paste an image, GIF, sticker or unsupported attachment into the comment input, reject the media content.
+
+Do not render GIF links or other URLs as embedded media.
+
+Apply the restrictions to both main comments and replies.
+
+Validate the content on the frontend and enforce the same restrictions on the backend when connected.
+
+Render comments safely as plain text.
+
+Prevent cross-site scripting and unsafe HTML injection.
+
+## 2.14 Comment moderation
+
+Maintain a respectful academic discussion environment.
+
+Provide a Report Comment option for inappropriate content.
+
+Suggested report reasons:
+
+- Abusive language.
+- Harassment.
+- Spam.
+- Inappropriate content.
+- Irrelevant content.
+- Other.
+
+Display a small report confirmation dialog.
+
+When a report is submitted, associate it with the relevant comment and reporting student.
+
+Reported comments should be reviewable by authorized administrators when the moderation backend is connected.
+
+Do not automatically remove a comment solely because another student reports it.
+
+Do not introduce faculty or mentor moderation roles.
+
+## 2.15 Notification integration
+
+Integrate the discussion feature with the existing Build-X notification system.
+
+Generate relevant notifications when:
+
+- A student comments on a project.
+- A student replies to another student's comment.
+- A project creator responds to a comment.
+- A student's comment or reply receives a like.
+
+Example notifications:
+
+"New comment on your project CampusAssist AI."
+
+"The project creator replied to your comment."
+
+"A student liked your suggestion on AgroDrone."
+
+Do not generate notifications for a student's interactions with their own comments.
+
+Avoid excessive duplicate notifications.
+
+Add a Discussion notification category if necessary without removing existing notification categories.
+
+Clicking a discussion notification should:
+
+- Navigate to the corresponding Project Details page.
+- Activate the Overview tab if necessary.
+- Scroll to the relevant comment.
+- Expand the associated reply thread when necessary.
+- Mark the notification as read.
+
+Preserve the existing notification bell, dropdown and notification history design.
+
+## 2.16 Empty state
+
+If a project has no comments, display a friendly empty state.
+
+Include a simple blue discussion illustration or icon.
+
+Heading:
+
+"Start the Conversation"
+
+Description:
+
+"Be the first to share your thoughts, appreciation or suggestions about this project."
+
+Keep the comment input visible and functional.
+
+Do not display comments belonging to another project.
+
+## 2.17 Loading and error states
+
+Implement appropriate states for:
+
+- Loading comments.
+- Posting comments.
+- Posting replies.
+- Updating likes.
+- Editing comments.
+- Deleting comments.
+- Failed submissions.
+- Failed network requests.
+
+Use existing Build-X loading indicators, skeleton components and toast notifications.
+
+If an action fails, preserve the student's typed comment or reply so they can retry without losing their content.
+
+## 2.18 Responsive discussion layout
+
+Desktop:
+
+- Display the discussion section below the project overview.
+- Use comfortable spacing and readable comment widths.
+- Display avatars and comment content side by side.
+
+Tablet:
+
+- Reduce unnecessary horizontal spacing.
+- Maintain clear comment hierarchy.
+
+Mobile:
+
+- Keep the comment input full-width.
+- Allow long student identities to wrap naturally.
+- Maintain readable roll numbers.
+- Prevent horizontal overflow.
+- Keep reply indentation compact.
+- Ensure like, reply and menu controls remain easily accessible.
+
+---
+
+# 3. DATA AND FUNCTIONAL ARCHITECTURE
+
+Inspect the existing Build-X technology stack before implementing the features.
+
+Do not migrate the application to a different framework unnecessarily.
+
+Create or reuse modular components such as:
+
+- MeetOurTeamSection.
+- LeadershipProfileCard.
+- TeamMemberCard.
+- TeamMembersCarousel.
+- ProjectDiscussion.
+- CommentComposer.
+- CommentItem.
+- CommentReply.
+- CommentThread.
+- CommentLikeButton.
+- CommentSortDropdown.
+- CommentOptionsMenu.
+- ReportCommentDialog.
+
+Keep the implementation reusable and maintainable.
+
+## 3.1 Team profile data
+
+Maintain a centralized configuration for the nine Build-X team profiles.
+
+Team information should be independent of the registered student account system.
+
+The Faculty Coordinator profile must not create an authenticated faculty account.
+
+## 3.2 Comment data
+
+Each comment or reply should contain appropriate fields such as:
+
+- Unique comment ID.
+- Project ID.
+- Author student ID.
+- Parent comment ID, if it is a reply.
+- Reply-to comment ID, where applicable.
+- Comment text.
+- Created timestamp.
+- Updated timestamp.
+- Edited status.
+- Deleted status.
+- Moderation status.
+
+Retrieve the student's name, roll number and profile photograph using the authenticated student ID.
+
+Do not trust manually supplied author identity information from the client.
+
+## 3.3 Comment likes
+
+Maintain a relationship between:
+
+- Comment ID.
+- Student ID.
+- Created timestamp.
+
+Enforce a unique combination of Comment ID and Student ID to prevent duplicate likes.
+
+## 3.4 Project-specific discussions
+
+Every project must have its own independent comment collection.
+
+For example:
+
+CampusAssist AI comments must not appear on AgroDrone.
+
+AgroDrone comments must not appear on SafeNet.
+
+Associate all comments, replies, likes and discussion notifications with the correct project.
+
+## 3.5 Static prototype behavior
+
+The current Build-X application may be a static frontend generated using Google AI Studio.
+
+If a real backend is not connected:
+
+- Implement realistic interactive demonstration functionality.
+- Use existing application state management.
+- Use LocalStorage for appropriate non-sensitive prototype discussion data where necessary.
+- Preserve demonstration comments and likes across page refreshes.
+- Use fictional student identities for sample comments.
+- Do not store actual sensitive credentials or real student roll numbers unnecessarily in prototype storage.
+- Clearly distinguish demonstration functionality from production functionality.
+
+The prototype must allow users to test posting comments, replying, liking, unliking, editing and deleting.
+
+Do not claim that prototype comments are synchronized across different student accounts or devices.
+
+## 3.6 Backend-ready implementation
+
+If an existing backend is connected, integrate the features using its existing architecture.
+
+For production functionality, enforce:
+
+- Authentication.
+- Comment ownership.
+- Project access authorization.
+- Unique likes.
+- Text-only content validation.
+- Character limits.
+- Safe text rendering.
+- Rate limiting.
+- Spam prevention.
+- Administrator moderation permissions.
+- Persistent comment storage.
+- Notification delivery.
+
+Do not rely exclusively on frontend restrictions for security.
+
+Keep the frontend data-access logic modular so backend services can be connected later without redesigning the UI.
+
+---
+
+# 4. PRESERVE EXISTING BUILD-X FUNCTIONALITY
+
+Do not modify unrelated features.
+
+Preserve:
+
+- Existing landing page design.
+- Public Projects page with the top six verified projects.
+- Independent public Explore page.
+- Explore department filtering.
+- Explore category filtering.
+- Explore search functionality.
+- Existing Login and Sign Up designs.
+- Authentication-required project details popup.
+- Project-specific post-login redirects.
+- Authenticated student homepage.
+- Authenticated Projects directory.
+- Individual project upload.
+- Team project upload.
+- Request Guidance.
+- My Profile.
+- My Projects.
+- Guidance Requests.
+- Following and Followers.
+- Settings.
+- Existing notifications.
+- Existing navigation and footer.
+- Original image assets and illustrations.
+
+Do not restore the Explore page inside the authenticated dashboard.
+
+Do not redirect public Explore searches or filters to the Projects page.
+
+Do not restore faculty or mentor functionality.
+
+The only faculty-related addition is the informational Faculty Coordinator profile in the Meet Our Team section.
+
+---
+
+# 5. FINAL VALIDATION
+
+Before completing the implementation, verify the following.
+
+## Meet Our Team validation
+
+- The section appears before Contact and the footer.
+- Exactly nine unique team profiles are available.
+- One Faculty Coordinator is displayed.
+- One Team Lead is displayed.
+- Seven Team Members are displayed.
+- Faculty Coordinator and Team Lead cards remain centered and stationary relative to the carousel.
+- Only the seven student team member cards scroll automatically.
+- The scrolling animation is slow and smooth.
+- The animation loops seamlessly.
+- Hovering pauses the animation.
+- Mobile swiping works.
+- Profile photographs maintain correct proportions.
+- Names, years and branches are clearly readable.
+- Team details can be replaced through centralized configuration.
+- No faculty account or dashboard functionality is introduced.
+
+## Project Discussion validation
+
+- Discussion appears below the existing project overview.
+- Existing project details content remains unchanged.
+- Comments can be posted.
+- Comments are associated with the correct project.
+- Replies can be posted.
+- Reply threads can expand and collapse.
+- Comments and replies can be liked and unliked.
+- Duplicate likes are prevented.
+- Students can edit their own comments.
+- Students can delete their own comments.
+- Comment counts update correctly.
+- Comment sorting works.
+- Creator badges are correctly assigned.
+- Student identity follows Student_name_x_roll_number.
+- Usernames and email addresses are not used as comment identities.
+- Students cannot impersonate other students.
+- GIFs and stickers are not accepted.
+- Unsupported media attachments are rejected.
+- Comments are rendered safely as plain text.
+- Discussion remains restricted to authenticated users.
+- Comment notifications navigate to the correct discussion.
+- Empty, loading and error states work correctly.
+
+## Application validation
+
+- Existing approved UI remains intact.
+- Existing navigation remains functional.
+- Existing authentication remains functional.
+- Public Explore behavior remains unchanged.
+- Existing project upload functionality remains intact.
+- No broken images.
+- No broken routes.
+- No horizontal page overflow.
+- No unnecessary duplicated components.
+- No build errors.
+- No unrelated redesigns.
+
+---
+
+# 6. FINAL IMPLEMENTATION INSTRUCTION
+
+Implement both features directly inside the existing Build-X application.
+
+Do not generate a new application.
+
+Do not redesign the existing pages.
+
+Do not replace existing illustrations or assets.
+
+Use the existing Build-X design system to ensure that both additions appear as natural extensions of the approved application.
+
+Prioritize:
+
+1. Visual consistency.
+2. Accurate placement.
+3. Smooth team carousel animation.
+4. Functional student discussions.
+5. Correct student identity formatting.
+6. Text-only comment restrictions.
+7. Responsive design.
+8. Maintainable and backend-ready architecture.
+
+After implementation, provide a concise summary of the modified components, implemented functionality, required team photographs and details, remaining backend integrations and any unresolved issues.

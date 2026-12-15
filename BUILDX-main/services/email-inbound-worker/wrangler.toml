@@ -1,0 +1,25 @@
+# Cloudflare Email Worker for inbound mail to *@buildxsvce.me (ADR 0003, Option B).
+# Email Routing → "Send to a Worker" (catch-all or per-address rules) → this worker.
+name = "buildx-email-inbound"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+ADMIN_WEBHOOK_URL = "https://admin.buildxsvce.me/api/webhooks/inbound"
+# Where mail goes if the admin webhook is down, so nothing is lost. Must be a *verified destination
+# address* in Cloudflare Email Routing and NOT on buildxsvce.me (that would loop).
+# TODO(platform): set to the team's fallback mailbox. Empty = bounce with a retry message.
+FALLBACK_FORWARD = ""
+MAX_ATTACHMENT_BYTES = "26214400"
+
+# Raw .eml + attachments go to the private bucket; the webhook only receives keys.
+[[r2_buckets]]
+binding = "MAIL_BUCKET"
+bucket_name = "buildx-private"
+
+[observability]
+enabled = true
+
+# Secrets (wrangler secret put):
+#   INBOUND_EMAIL_SECRET — same value as admin INBOUND_EMAIL_SECRET (HMAC signing)

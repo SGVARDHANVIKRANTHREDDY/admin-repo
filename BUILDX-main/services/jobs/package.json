@@ -1,0 +1,35 @@
+{
+  "name": "@buildx/jobs",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/lib.ts"
+  },
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=../../.env.development --env-file-if-exists=../../.env.local src/index.ts all",
+    "start": "tsx src/index.ts all",
+    "once": "tsx src/index.ts all --once",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@buildx/certificates": "workspace:*",
+    "@buildx/db": "workspace:*",
+    "@buildx/email": "workspace:*",
+    "@buildx/storage": "workspace:*",
+    "@supabase/supabase-js": "2.120.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tsx": "4.23.15",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@buildx/config": "workspace:*",
+    "@types/node": "22.20.7",
+    "eslint": "9.39.5",
+    "typescript": "5.9.3",
+    "vitest": "3.2.7"
+  }
+}

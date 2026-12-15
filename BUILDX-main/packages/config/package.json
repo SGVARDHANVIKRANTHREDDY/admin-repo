@@ -1,0 +1,27 @@
+{
+  "name": "@buildx/config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./tsconfig/base.json": "./tsconfig/base.json",
+    "./tsconfig/nextjs.json": "./tsconfig/nextjs.json",
+    "./tsconfig/library.json": "./tsconfig/library.json",
+    "./eslint/base": "./eslint/base.js",
+    "./eslint/next": "./eslint/next.js",
+    "./postcss": "./postcss.config.mjs",
+    "./site": "./site.js"
+  },
+  "dependencies": {
+    "@eslint/js": "9.39.5",
+    "@tailwindcss/postcss": "4.3.5",
+    "eslint-config-next": "16.5.0",
+    "eslint-config-prettier": "10.1.9",
+    "globals": "16.5.0",
+    "typescript-eslint": "8.74.0"
+  },
+  "peerDependencies": {
+    "eslint": "^9.39.0",
+    "typescript": "^5.9.0"
+  }
+}

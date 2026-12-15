@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#050d24"/>
+      <stop offset="0.55" stop-color="#0d2359"/>
+      <stop offset="1" stop-color="#1747b8"/>
+    </linearGradient>
+    <linearGradient id="chip" x1="250" y1="80" x2="550" y2="370" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#38bdf8"/>
+      <stop offset="1" stop-color="#818cf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <g opacity="0.22" stroke="#60a5fa" stroke-width="1.5">
+    <path d="M0 100H250M0 175H230M0 275H230M0 350H250M550 100H800M570 175H800M570 275H800M550 350H800"/>
+    <path d="M400 0V90M400 360V450M310 0V110M490 0V110M310 340V450M490 340V450"/>
+  </g>
+  <rect x="255" y="105" width="290" height="240" rx="28" fill="#0b1736" stroke="url(#chip)" stroke-width="4"/>
+  <rect x="280" y="130" width="240" height="190" rx="18" fill="url(#chip)" fill-opacity="0.16" stroke="#7dd3fc" stroke-opacity="0.45"/>
+  <text x="400" y="250" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif" font-size="78" font-weight="800" letter-spacing="4">AI</text>
+</svg>

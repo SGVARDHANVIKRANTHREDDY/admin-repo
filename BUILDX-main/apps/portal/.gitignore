@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build files
+.next/
+out/
+dist/
+build/
+.turbo/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# TypeScript cache
+*.tsbuildinfo
+next-env.d.ts
+
+# Logs
+*.log
+
+# Deployment
+.vercel/
+
+# System files
+.DS_Store
+Thumbs.db

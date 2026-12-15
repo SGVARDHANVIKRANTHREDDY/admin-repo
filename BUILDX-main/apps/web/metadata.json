@@ -1,0 +1,6 @@
+{
+  "name": "Build-X — Student Innovation Hub",
+  "description": "A college project hub to showcase student innovations, discover exciting projects, collaborate with peers, and get guidance from admins.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,46 @@
+{
+  "name": "@buildx/email",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./types": "./src/types.ts",
+    "./hmac": "./src/hmac.ts",
+    "./render": "./src/render.tsx",
+    "./registry": "./src/registry.ts",
+    "./send": "./src/send.ts",
+    "./providers/*": "./src/providers/*.ts"
+  },
+  "scripts": {
+    "dev": "email dev --dir src/templates --port 3005",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@buildx/db": "workspace:*",
+    "@buildx/utils": "workspace:*",
+    "@buildx/validators": "workspace:*",
+    "@react-email/components": "1.0.12",
+    "@react-email/render": "2.3.1",
+    "resend": "6.41.0",
+    "svix": "2.11.2",
+    "zod": "4.6.7"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@buildx/config": "workspace:*",
+    "@react-email/ui": "6.11.18",
+    "@types/react": "19.3.3",
+    "eslint": "9.39.5",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-email": "6.11.18",
+    "typescript": "5.9.3",
+    "vitest": "3.2.7"
+  }
+}

@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Build-X — Student Innovation Hub</title>
+    <!-- Tailwind CSS v3 with Plugins -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <!-- Custom Tailwind Configuration -->
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              brand: {
+                50: "#eff6ff",
+                100: "#dbeafe",
+                500: "#005af0",
+                600: "#0052db",
+                700: "#0043b3",
+                dark: "#0b1329",
+                footer: "#0b162c",
+              },
+            },
+            fontFamily: {
+              sans: ['"Plus Jakarta Sans"', "Inter", "system-ui", "sans-serif"],
+            },
+          },
+        },
+      };
+    </script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap"
+      rel="stylesheet"
+    />
+    <style data-purpose="custom-styling">
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        color: #0f172a;
+        overflow-x: hidden;
+      }
+      .journey-path {
+        stroke-dasharray: 6, 6;
+      }
+    </style>
+  </head>
+  <body class="bg-[#fcfdfe] text-slate-800 antialiased selection:bg-blue-500 selection:text-white">
+    <!-- BEGIN: NavigationBar -->
+    <header class="sticky top-0 z-50 w-full border-b border-slate-100 bg-white">
+      <div class="mx-auto flex h-20 max-w-7xl items-center justify-between px-6">
+        <!-- Brand Logo -->
+        <a class="flex items-center gap-3" href="#">
+          <div class="flex h-9 w-9 items-center justify-center">
+            <img
+              src="https://lh3.googleusercontent.com/aida-public/AB6AXuCcwgwLKwxPIUNALAyGEDq0QNy31BQuazFDilgu6kGIdXppJCM5FJMbd9vQ1Ia-XXWMjSRvE9l1DRSx0SKG0sFULi2_ae8K9XtkQLi2SbTsEDI_rrLu8OmEvtj07pWjVHx3WUfpXifsR8fVD0eorK0Timi77Z9HK9es1zNFQmN2gJrxqCKjXSyZ_nAI89qW5OMxKAJCh0DFt4bjJJCraH-ErWzYN5cM9cq5G10aH8dTE8nOkMfFeTB5dA"
+              alt="Build-X Logo"
+              class="h-full w-full object-contain"
+            />
+          </div>
+          <span class="text-2xl font-extrabold tracking-tight text-[#0c1836]">Build-X</span>
+        </a>
+        <!-- Center Nav Links -->
+        <nav class="hidden items-center gap-9 text-[15px] font-semibold text-slate-600 md:flex">
+          <a
+            class="relative py-2 text-blue-600 after:absolute after:bottom-0 after:left-0 after:h-[2.5px] after:w-full after:bg-blue-600 after:content-['']"
+            href="#"
+            >Home</a
+          >
+          <a class="transition-colors hover:text-slate-900" href="#about">About</a>
+          <a class="transition-colors hover:text-slate-900" href="#projects">Projects</a>
+          <a class="transition-colors hover:text-slate-900" href="#explore">Explore</a>
+          <a class="transition-colors hover:text-slate-900" href="#contact">Contact</a>
+        </nav>
+        <!-- Auth Actions -->
+        <div class="flex items-center gap-3">
+          <button
+            class="rounded-lg border border-slate-300 px-6 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+          >
+            Login
+          </button>
+          <button
+            class="rounded-lg bg-[#0055F5] px-6 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700"
+          >
+            Sign Up
+          </button>
+        </div>
+      </div>
+    </header>
+    <!-- END: NavigationBar -->
+    <main>
+      <!-- BEGIN: HeroSection -->
+      <section
+        class="relative overflow-hidden bg-gradient-to-b from-[#f3f7fe] via-[#f7faff] to-white pt-12 pb-16"
+      >
+        <div class="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-6 lg:grid-cols-12">
+          <!-- Hero Text Content -->
+          <div class="z-10 lg:col-span-6">
+            <h1
+              class="text-4xl leading-[1.15] font-extrabold tracking-tight text-[#0d1b3e] sm:text-[46px]"
+            >
+              Showcase • Collaborate • Build <br />
+              with <span class="text-[#0055F5]">Build-X</span>
+            </h1>
+            <p class="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
+              A college project hub to showcase student innovations, discover exciting projects,
+              collaborate with peers, and get guidance from mentors — all in one place.
+            </p>
+            <!-- Primary CTA Button -->
+            <div class="mt-8">
+              <a
+                class="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0055F5] px-7 py-3.5 text-base font-semibold text-white shadow-md transition-all duration-200 hover:bg-blue-700 hover:shadow-lg"
+                href="#explore"
+              >
+                <span>Get Started</span>
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    d="M14 5l7 7m0 0l-7 7m7-7H3"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2.5"
+                  ></path>
+                </svg>
+              </a>
+            </div>
+            <!-- Feature Highlights / Pills -->
+            <div
+              class="mt-12 flex flex-wrap items-center gap-6 border-t border-slate-200/70 pt-4 sm:gap-8"
+            >
+              <div class="flex items-center gap-3">
+                <div
+                  class="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-[#0055F5]"
+                >
+                  <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="1.8"
+                    ></path>
+                  </svg>
+                </div>
+                <span class="text-sm leading-snug font-bold text-[#0d1b3e]"
+                  >Verified<br />Projects</span
+                >
+              </div>
+              <div class="hidden h-8 w-px bg-slate-200 sm:block"></div>
+              <div class="flex items-center gap-3">
+                <div
+                  class="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-[#0055F5]"
+                >
+                  <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="1.8"
+                    ></path>
+                  </svg>
+                </div>
+                <span class="text-sm leading-snug font-bold text-[#0d1b3e]"
+                  >Student<br />Innovations</span
+                >
+              </div>
+              <div class="hidden h-8 w-px bg-slate-200 sm:block"></div>
+              <div class="flex items-center gap-3">
+                <div
+                  class="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-[#0055F5]"
+                >
+                  <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      d="M13 10V3L4 14h7v7l9-11h-7z"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="1.8"
+                    ></path>
+                  </svg>
+                </div>
+                <span class="text-sm leading-snug font-bold text-[#0d1b3e]"
+                  >Guidance &amp;<br />Support</span
+                >
+              </div>
+            </div>
+          </div>
+          <!-- Hero Visual Illustration Graphic -->
+          <div class="relative flex items-center justify-center lg:col-span-6">
+            <div class="relative aspect-[1.12/1] w-full max-w-[560px]">
+              <div
+                class="absolute inset-0 flex h-full w-full items-end justify-center overflow-hidden rounded-2xl bg-gradient-to-b from-blue-50 to-white shadow-xl"
+              >
+                <img
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuDBildWER2GgFUYKF1Z_TlkOHAiyMz0Z1KiyMHDgwS_5-A2lJ2F26D8e0PZQ3J27RQQ5T9O4qhHjeAUgaE5vk1RXPQ-Hub36AM4-Mz3vdF1t6Oa7V8yJ0-zrZyoNEuZaIGyNQ3hzC_uyM3fDVuVJoU31rIkZXeN0Th3ApzEhokALmZoLSExT0fjXsQ76RhGMH_yBWzA_WQ7Y3qg0DxjIhvXIeBLCbUUjyo2DUvU2VdW6lkM7MZ1aZ7XlQ"
+                  alt="Campus Building"
+                  class="absolute inset-0 h-full w-full object-cover opacity-90"
+                /><img
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuCf-2v0BVnfAoWlV73BIpyi5EcqVKkqI21tAfuwaRQj0nvvI0Q8nZZeX5TIdeWmDN17VLuaR_OxxWnhUXPmjKTPGFzdHUwEHsEAFoAwSb-kfZ1vy1lQkpdlXIsrgi-NUB-UA1DBCCblJYaFIucWNMAnZmUS7-bIqAdt2Uy6PweLCScMG_1d06Rwexva5qSVzI6HJNQfT9E6TJMV9Rijv6v3Npss-9nnKUnfXO7zsYQGU3EGUmTvKNNejg"
+                  alt="Students Group Hero"
+                  class="relative z-10 h-auto max-h-[360px] w-[95%] object-contain drop-shadow-2xl"
+                />
+              </div>
+              <div
+                class="absolute top-6 right-[-10px] z-20 w-36 drop-shadow-xl transition-transform hover:translate-x-[-4px] sm:w-44"
+              >
+                <img
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuDs2_7d8usM5nxdhtwhsldb3jA2aiO5Mv7Nv_8n3hS0VGxpiqMSyNgCVCixRQKlwNjU4iZ35Il9Aq3RBYZp7BBzbdVaUnHEtwW0nvxAskHG_Oop15eN0xjnGvol6uYs_hYO4zkSeZHWyD2F7gZfIvPPTml00e_3wMOHYAPz1AvFbdXlOIZ1a943dfGTOQGU5z0r9h2OaM0N7wlm3vMubHb9YbVbHqtKBgn3GAFzb7Sq5y7f_0uksySy0g"
+                  alt="Build Collaborate Innovate Grow"
+                  class="h-auto w-full object-contain"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- END: HeroSection -->
+      <!-- BEGIN: HowItWorksSection -->
+      <section class="relative bg-white py-16" id="about">
+        <div class="mx-auto max-w-7xl px-6">
+          <!-- Section Title -->
+          <div class="mx-auto mb-16 max-w-2xl text-center">
+            <h2 class="text-3xl font-extrabold tracking-tight text-[#0c1836] sm:text-4xl">
+              How <span class="text-[#0055F5]">Build-X</span> Works?
+            </h2>
+            <p class="mt-2 text-base font-medium text-slate-500">
+              A simple journey from idea to impact.
+            </p>
+          </div>
+          <!-- Interactive Journey Timeline -->
+          <div class="relative w-full py-8">
+            <!-- Background Curved SVG Path -->
+            <svg
+              class="pointer-events-none absolute top-20 left-0 hidden h-40 w-full md:block"
+              fill="none"
+              viewBox="0 0 1100 160"
+            >
+              <path
+                d="M 60 90 C 220 30, 260 140, 420 100 C 580 60, 680 130, 840 70 C 920 40, 980 90, 1050 60"
+                fill="none"
+                opacity="0.6"
+                stroke="#3b82f6"
+                stroke-dasharray="6 6"
+                stroke-width="2.5"
+              ></path>
+            </svg>
+            <!-- Compass Rose Graphic in Top-Right -->
+            <div
+              class="absolute -top-8 right-4 hidden h-14 w-14 items-center justify-center opacity-85 lg:flex"
+            >
+              <svg class="h-full w-full text-blue-700" viewBox="0 0 100 100">
+                <polygon fill="#0055F5" points="50,10 56,44 50,50"></polygon>
+                <polygon fill="#93c5fd" points="50,10 44,44 50,50"></polygon>
+                <polygon fill="#93c5fd" points="50,90 56,56 50,50"></polygon>
+                <polygon fill="#0055F5" points="50,90 44,56 50,50"></polygon>
+                <polygon fill="#0055F5" points="90,50 56,56 50,50"></polygon>
+                <polygon fill="#93c5fd" points="90,50 56,44 50,50"></polygon>
+                <polygon fill="#0055F5" points="10,50 44,44 50,50"></polygon>
+                <polygon fill="#93c5fd" points="10,50 44,56 50,50"></polygon>
+                <text fill="#0f172a" font-size="10" font-weight="bold" x="47" y="8">N</text>
+                <text fill="#0f172a" font-size="10" font-weight="bold" x="92" y="53">E</text>
+                <text fill="#0f172a" font-size="10" font-weight="bold" x="47" y="99">S</text>
+                <text fill="#0f172a" font-size="10" font-weight="bold" x="0" y="53">W</text>
+              </svg>
+            </div>
+            <!-- Journey Milestones Grid -->
+            <div class="relative z-10 grid grid-cols-1 items-center gap-6 md:grid-cols-5">
+              <!-- Origin: Student with Laptop & Start Flag -->
+              <div class="flex flex-col items-center text-center">
+                <div
+                  class="mb-2 rounded-md bg-teal-700 px-3 py-1 text-[11px] font-bold text-white shadow"
+                >
+                  Start Your Journey
+                </div>
+                <div
+                  class="mb-2 flex h-20 w-20 items-center justify-center rounded-full border-2 border-dashed border-blue-300 bg-blue-50 p-2"
+                >
+                  <img
+                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuDdJhrKYwqiL_RGxsQ56bKCftJTVWpeYfHQcS1lI71bQRSC9jqnDxucknzwLkQaavzEeFV28H7QdvG3LK54eSiGKs1p7lRNeMjmtu-u6b_p9PfQR3l13E6XkoAwnxxOO3yM0BMu90nvM6c4fgKFiTLA0YfQYniAxL_9h8Wvs2ZCps-9XlYeIZyCUQgNaKgmoRbxih7KQC_GVMedESmQyxak0Bz5Y51GrF9NNOVtqOOC1jLLGYqFqJ4Y9Q"
+                    alt="Student studying with laptop"
+                    class="h-full w-full rounded-full object-contain"
+                  />
+                </div>
+                <div class="h-4 w-4 rounded-full border-2 border-white bg-blue-600 shadow"></div>
+              </div>
+              <!-- Milestone 1: Create Account -->
+              <div
+                class="relative rounded-xl border border-slate-100 bg-white p-4 shadow-sm transition-shadow hover:shadow-md"
+              >
+                <div
+                  class="absolute -top-3 left-1/2 flex h-6 w-6 -translate-x-1/2 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white ring-4 ring-white"
+                >
+                  <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      d="M12 4v16m8-8H4"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2.5"
+                    ></path>
+                  </svg>
+                </div>
+                <div class="mt-1 flex items-center gap-3">
+                  <div class="rounded-lg bg-blue-50 p-2 text-blue-600">
+                    <img
+                      src="https://lh3.googleusercontent.com/aida-public/AB6AXuDXaJHeVuuvLo4adHwZowqSd8Q8fTGwFjHOKuWzNMnoUsAxAl54k-75Qh1bgO1kNxsGCzFsAvTSiZ5SZRGETAONuE0ObxwYkMl1AVEYX1C87kq-ybfNorTTbqEsup7x1KUV2e4jDw1C_EeQfZxkfUKuRKCkpxNaAR70mOlEPOdPD5fRv_y-nWASrwqrW8hqNEwBiwKEidahHkCwhn8A3gmd0t7J5hmjR5tr1sFJ4SbJOZqW_EBsyEaafg"
+                      alt="Create Account"
+                      class="h-5 w-5 object-contain"
+                    />
+                  </div>
+                  <div>
+                    <h3 class="text-sm leading-snug font-bold text-slate-900">Create Account</h3>
+                    <p class="text-xs text-slate-500">Sign up with your college email.</p>
+                  </div>
+                </div>
+              </div>
+              <!-- Milestone 2: Build & Upload -->
+              <div
+                class="relative rounded-xl border border-slate-100 bg-white p-4 shadow-sm transition-shadow hover:shadow-md"
+              >
+                <div
+                  class="absolute -top-3 left-1/2 flex h-6 w-6 -translate-x-1/2 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white ring-4 ring-white"
+                >
+                  <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      d="M5 15l7-7 7 7"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2.5"
+                    ></path>
+                  </svg>
+                </div>
+                <div class="mt-1 flex items-center gap-3">
+                  <div class="rounded-lg bg-blue-50 p-2 text-blue-600">
+                    <img
+                      src="https://lh3.googleusercontent.com/aida-public/AB6AXuDij-A6jrQPY11y89tRqHXlFolzi14W3mDbzXF1J7VaSlgj-TYC1-hukTrKhmKE_SVaCXQj75z1QBSHrrkx-nMOLUEm3bWSrdxUxRXsbDvu-dUPM_sR5e6zEVr4PsgALpAkF2WcfamlvqpECh6mC8haxA-3ujECseIFA335bfEpLPnEDvZTh1qn4kMesy1Rie2NQKgWUbOntyalNM0W0SUepPt93MD7BOdOOaKTglzxGtXSaTlitIiaaw"
+                      alt="Build &amp; Upload"
+                      class="h-5 w-5 object-contain"
+                    />
+                  </div>
+                  <div>
+                    <h3 class="text-sm leading-snug font-bold text-slate-900">
+                      Build &amp; Upload
+                    </h3>
+                    <p class="text-xs text-slate-500">Add project details — individual or team.</p>
+                  </div>
+                </div>
+              </div>
+              <!-- Milestone 3: Get Verified -->
+              <div
+                class="relative rounded-xl border border-slate-100 bg-white p-4 shadow-sm transition-shadow hover:shadow-md"
+              >
+                <div
+                  class="absolute -top-3 left-1/2 flex h-6 w-6 -translate-x-1/2 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white ring-4 ring-white"
+                >
+                  <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 20 20">
+                    <path
+                      clip-rule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      fill-rule="evenodd"
+                    ></path>
+                  </svg>
+                </div>
+                <div class="mt-1 flex items-center gap-3">
+                  <div class="rounded-lg bg-blue-50 p-2 text-blue-600">
+                    <img
+                      src="https://lh3.googleusercontent.com/aida-public/AB6AXuDyZcCvqhN76ihJNrA5Zz1NHY5owi-1XZEUjlBa_ZbVVpZVmnbDFalgOsbWqt9eQYhwVjfzA5qf5lhsbFLRIEcD9RubBk61DPqAf9yezG3KDZlIJEYyWmYXXdlj1btGzgzS4w96B_nDyKnKFLAamxm6ui-FEnzRyenySuW_hCMZ1GfZUCi8JjCbuFxL0DM3jjLQK3F1qwQA-M_ySb2SAW7bClX3QpKHdiZh6OpvCWHj_4S9AwC0OUTd4Q"
+                      alt="Get Verified"
+                      class="h-5 w-5 object-contain"
+                    />
+                  </div>
+                  <div>
+                    <h3 class="text-sm leading-snug font-bold text-slate-900">Get Verified</h3>
+                    <p class="text-xs text-slate-500">Our admins review and verify your project.</p>
+                  </div>
+                </div>
+              </div>
+              <!-- Milestone 4 / Destination: Showcase & Grow + Mountain Peak -->
+              <div class="flex flex-col items-center gap-2">
+                <div
+                  class="w-full rounded-xl border border-slate-100 bg-white p-3.5 shadow-sm transition-shadow hover:shadow-md"
+                >
+                  <div class="flex items-center gap-2.5">
+                    <div class="rounded-lg bg-blue-50 p-2 text-blue-600">
+                      <img
+                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuDPjToIKn4FecTgUrNjGk1IHg3ojp-xwFlFm5zBjJe8mIdcCuGfuCT1fIwJ-aWws4sGNLJkhz8Zcc7u7C-CLZ-6vMfRqstf15MTM3wiOailUmF0s0-IIg9kzmlCrUwMHVL2AA34IPQLdfEwpdwiBXJGEXpXYle8stK4LrAVlU3g7hI4rEGUIcCM00fB7myBHz_H36wzgBIuI5wOPe5gCroEzUTqYWvxeTfQHxShL-BO9mVu5mBnB9zorQ"
+                        alt="Showcase &amp; Grow"
+                        class="h-5 w-5 object-contain"
+                      />
+                    </div>
+                    <div>
+                      <h3 class="text-sm leading-snug font-bold text-slate-900">
+                        Showcase &amp; Grow
+                      </h3>
+                      <p class="text-[11px] text-slate-500">Get discovered and receive guidance.</p>
+                    </div>
+                  </div>
+                </div>
+                <!-- Summit Mountain Flag badge -->
+                <div
+                  class="relative flex h-20 w-full max-w-[160px] flex-col items-center justify-end"
+                >
+                  <img
+                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuBFofGd27W6h-SGoBNLnTUXjx85vDGC8c-r3nvtwj90P8Viu1EogPZcmIJ5YBLWR7fKZVVv8J6AiPrR2GGn_idfDXcHEDNYzfc1gW8MKL0xSzKtpOSboevKPIzsAMWdWsah7T8kZa2gQTY9F7jKnp3VJo3DKsVRwq3Q_paSbZkDWoi4KiZmCQGmSwK3zQW_f2DZW81IVAVZs1_yfbSEmM28A_G3ELme53QGO6Z6-K5f9ic47LPnS_U3rw"
+                    alt="Achievement Trophy"
+                    class="z-10 -mb-3 h-24 w-24 object-contain drop-shadow-md"
+                  />
+                  <div
+                    class="z-20 rounded-full border border-amber-300 bg-[#ffedd5] px-3 py-1 text-[10px] font-extrabold text-amber-950 shadow-sm"
+                  >
+                    Build &amp; Innovate
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- END: HowItWorksSection -->
+      <!-- BEGIN: FeaturedProjectsSection -->
+      <section class="border-t border-slate-100 bg-[#f8fbff] py-16" id="projects">
+        <div class="mx-auto max-w-7xl px-6">
+          <!-- Header with accent vertical bar -->
+          <div class="mb-10 flex flex-col justify-between sm:flex-row sm:items-end">
+            <div>
+              <div class="flex items-center gap-3">
+                <div class="h-7 w-1.5 rounded-full bg-[#0055F5]"></div>
+                <h2 class="text-2xl font-extrabold tracking-tight text-[#0c1836] sm:text-3xl">
+                  Featured Projects
+                </h2>
+              </div>
+              <p class="mt-1 ml-4 text-sm font-medium text-slate-500">
+                Top student projects from across departments.
+              </p>
+            </div>
+            <a
+              class="group mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-[#0055F5] hover:text-blue-700 sm:mt-0"
+              href="#explore"
+            >
+              <span>View All Projects</span>
+              <svg
+                class="h-4 w-4 transform transition-transform group-hover:translate-x-1"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  d="M14 5l7 7m0 0l-7 7m7-7H3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2.5"
+                ></path>
+              </svg>
+            </a>
+          </div>
+          <!-- 5 Projects Horizontal Desktop Row / Grid -->
+          <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+            <!-- Project Card 1: CampusAssist AI -->
+            <article
+              class="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-300 hover:shadow-xl"
+            >
+              <div>
+                <div class="relative h-36 overflow-hidden bg-[#03071e]">
+                  <img
+                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuCgYuQV27fJAmZKs9kL6Bn_Ncpp1OAy5dOUYYoOxQ1ugQq22YLooeb6LV-TaE0s6vhwJ7u6B3zDfm-4wEqyPxysO6EYlOC6XLpT_eha09xoWbLg9ymNiQtCukL4FBZhTBUpi-mI1_hkb2sCtwR1qswVmv7lWBiZtpoBS3ihLcgZumN_lm73nHOhEBb008rMJC_dzuZYDttiylAEfu8OmRg49H2TRauuCYPMTtG368fi-ibdSeMFInJYPg"
+                    alt="CampusAssist AI Thumbnail"
+                    class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  /><span
+                    class="absolute bottom-2.5 left-3 rounded-full bg-white/95 px-2.5 py-0.5 text-[11px] font-bold text-slate-900 shadow-sm backdrop-blur"
+                    >AI/ML</span
+                  >
+                </div>
+                <div class="p-4">
+                  <h3
+                    class="text-base font-bold text-[#0c1836] transition-colors group-hover:text-blue-600"
+                  >
+                    CampusAssist AI
+                  </h3>
+                  <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-500">
+                    An AI chatbot to assist students with campus information and services.
+                  </p>
+                </div>
+              </div>
+              <!-- Author Meta Footer -->
+              <div
+                class="flex items-center justify-between border-t border-slate-100 px-4 pt-2 pb-4"
+              >
+                <div class="flex items-center gap-2">
+                  <div
+                    class="flex h-6 w-6 items-center justify-center overflow-hidden rounded-full bg-slate-300 text-[10px] font-bold text-slate-700"
+                  >
+                    NK
+                  </div>
+                  <span class="text-xs font-semibold text-slate-700">By K. Nikhil</span>
+                </div>
+                <span
+                  class="rounded border border-blue-100 bg-blue-50 px-2 py-0.5 text-[10px] font-extrabold text-blue-600"
+                >
+                  CSE
+                </span>
+              </div>
+            </article>
+            <!-- Project Card 2: AgroDrone -->
+            <article
+              class="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-300 hover:shadow-xl"
+            >
+              <div>
+                <div class="relative h-36 overflow-hidden bg-[#064e3b]">
+                  <img
+                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuAALAlocVjBaJ0KpAvUZ0SN-oEna0NiVH3vaGrBnReAMZ5hzy5L2G7UBCVkTYzrkh2RZMvWScSMzBRv4mLwhCg10rGA3DYToSItcWKSenTZO1hktJuT7Npoeviwb4Bd0IelimfFbJsX1NX36jhKnhfmWzlLCRfLoHm0UulNekkvvbUjkUDIy8TSSFIi0FoLNd10Dcw5cLsPoEOd27w0UQsteb2vghiIGfehWX8ULAIQ936rQG4kyfo-YA"
+                    alt="AgroDrone Thumbnail"
+                    class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  /><span
+                    class="absolute bottom-2.5 left-3 rounded-full bg-white/95 px-2.5 py-0.5 text-[11px] font-bold text-slate-900 shadow-sm backdrop-blur"
+                    >IoT</span
+                  >
+                </div>
+                <div class="p-4">
+                  <h3
+                    class="text-base font-bold text-[#0c1836] transition-colors group-hover:text-blue-600"
+                  >
+                    AgroDrone
+                  </h3>
+                  <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-500">
+                    IoT-based drone for smart agriculture monitoring and crop analysis.
+                  </p>
+                </div>
+              </div>
+              <div
+                class="flex items-center justify-between border-t border-slate-100 px-4 pt-2 pb-4"
+              >
+                <div class="flex items-center gap-2">
+                  <div
+                    class="flex h-6 w-6 items-center justify-center overflow-hidden rounded-full bg-slate-300 text-[10px] font-bold text-slate-700"
+                  >
+                    PH
+                  </div>
+                  <span class="text-xs font-semibold text-slate-700">By P. Harsha</span>
+                </div>
+                <span
+                  class="rounded border border-blue-100 bg-blue-50 px-2 py-0.5 text-[10px] font-extrabold text-blue-600"
+                >
+                  ECE
+                </span>
+              </div>
+            </article>
+            <!-- Project Card 3: SafeNet -->
+            <article
+              class="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-300 hover:shadow-xl"
+            >
+              <div>
+                <div class="relative h-36 overflow-hidden bg-[#04152d]">
+                  <img
+                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuDzmd917mk0K-yHqNbDpCI10Xe1jGj9JNdMdameBJ-Q8CzCnJg8ilBmuDEDQr56Ka6vKPGfOXEnJQ1yrvG4twnYNHHCQdRrvW7yuzT8A6k4bIAwgy0xjJF8BVFHSRvjjY8qgRA0Ra8f9LBeagZCNUANCVroL1cmYetegwQALCUJEG-LzfCuDNdD2cveWyj-Y4wguCSHG6Egfw6t3sgH_rBo2-Kux74D1nxwSPrf7p2TljDRQ2Ng54d38Q"
+                    alt="SafeNet Thumbnail"
+                    class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  /><span
+                    class="absolute bottom-2.5 left-3 rounded-full bg-white/95 px-2.5 py-0.5 text-[11px] font-bold text-slate-900 shadow-sm backdrop-blur"
+                    >Cybersecurity</span
+                  >
+                </div>
+                <div class="p-4">
+                  <h3
+                    class="text-base font-bold text-[#0c1836] transition-colors group-hover:text-blue-600"
+                  >
+                    SafeNet
+                  </h3>
+                  <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-500">
+                    A network threat detection system using machine learning.
+                  </p>
+                </div>
+              </div>
+              <div
+                class="flex items-center justify-between border-t border-slate-100 px-4 pt-2 pb-4"
+              >
+                <div class="flex items-center gap-2">
+                  <div
+                    class="flex h-6 w-6 items-center justify-center overflow-hidden rounded-full bg-slate-300 text-[10px] font-bold text-slate-700"
+                  >
+                    MC
+                  </div>
+                  <span class="text-xs font-semibold text-slate-700">By M. Charan</span>
+                </div>
+                <span
+                  class="rounded border border-blue-100 bg-blue-50 px-2 py-0.5 text-[10px] font-extrabold text-blue-600"
+                >
+                  IT
+                </span>
+              </div>
+            </article>
+            <!-- Project Card 4: MediTrack -->
+            <article
+              class="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-300 hover:shadow-xl"
+            >
+              <div>
+                <div class="relative h-36 overflow-hidden bg-[#022c22]">
+                  <img
+                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuAZFQIaTcKq9_EyNC7vfCK4GMzqXUWj7KdzRebyVu9bmdk76bkrsM6664zXhY1MHTp9CEalqgmLg-JcvbJy10pHUXarZtwYR1GGnIcA4fruG_SAEDy1-_CcDn2Yfhntz80Ti_gaJfZCHkRwX3ii2daQ4AoYGIC-SjvexAxO-AkxdO3-JktaYWEmx4qDjuZ6DnUPUbnw06OOIALUYOmzNWGme_XXr5yxegXwwyy_NozFPdzw3efFvuJ0Xw"
+                    alt="MediTrack Thumbnail"
+                    class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  /><span
+                    class="absolute bottom-2.5 left-3 rounded-full bg-white/95 px-2.5 py-0.5 text-[11px] font-bold text-slate-900 shadow-sm backdrop-blur"
+                    >Healthcare</span
+                  >
+                </div>
+                <div class="p-4">
+                  <h3
+                    class="text-base font-bold text-[#0c1836] transition-colors group-hover:text-blue-600"
+                  >
+                    MediTrack
+                  </h3>
+                  <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-500">
+                    A smart health monitoring system for real-time patient tracking.
+                  </p>
+                </div>
+              </div>
+              <div
+                class="flex items-center justify-between border-t border-slate-100 px-4 pt-2 pb-4"
+              >
+                <div class="flex items-center gap-2">
+                  <div
+                    class="flex h-6 w-6 items-center justify-center overflow-hidden rounded-full bg-slate-300 text-[10px] font-bold text-slate-700"
+                  >
+                    SD
+                  </div>
+                  <span class="text-xs font-semibold text-slate-700">By S. Divya</span>
+                </div>
+                <span
+                  class="rounded border border-blue-100 bg-blue-50 px-2 py-0.5 text-[10px] font-extrabold text-blue-600"
+                >
+                  CSE
+                </span>
+              </div>
+            </article>
+            <!-- Project Card 5: EcoCampus -->
+            <article
+              class="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-300 hover:shadow-xl"
+            >
+              <div>
+                <div class="relative h-36 overflow-hidden bg-[#064e3b]">
+                  <img
+                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuAAPYLXTmvEWLU8NHQeiudNqLdO8LODLmzs0A9xT3ZfcyIfYTAlC9I7sY_L7RHKifZvpHRuGDeJAsQO0Z9jBg7HxayHwPJ_znT3kWAd3avQwJzWFW8dBNbTomwZm_3z6ftjIiA7Q0KWU9MauiJnoVsI2qBs-nsCKslu0sUh9yECDsZlSy-IfhHj1rQruAbipA4bnoY3nusinYsGNMv5hT9pwL5GphWabOhHMoGpGqoKKxwxkIJdSrDdzg"
+                    alt="EcoCampus Thumbnail"
+                    class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  /><span
+                    class="absolute bottom-2.5 left-3 rounded-full bg-white/95 px-2.5 py-0.5 text-[11px] font-bold text-slate-900 shadow-sm backdrop-blur"
+                    >Sustainability</span
+                  >
+                </div>
+                <div class="p-4">
+                  <h3
+                    class="text-base font-bold text-[#0c1836] transition-colors group-hover:text-blue-600"
+                  >
+                    EcoCampus
+                  </h3>
+                  <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-500">
+                    A smart energy management system for a greener campus.
+                  </p>
+                </div>
+              </div>
+              <div
+                class="flex items-center justify-between border-t border-slate-100 px-4 pt-2 pb-4"
+              >
+                <div class="flex items-center gap-2">
+                  <div
+                    class="flex h-6 w-6 items-center justify-center overflow-hidden rounded-full bg-slate-300 text-[10px] font-bold text-slate-700"
+                  >
+                    RK
+                  </div>
+                  <span class="text-xs font-semibold text-slate-700">By R. Karthik</span>
+                </div>
+                <span
+                  class="rounded border border-blue-100 bg-blue-50 px-2 py-0.5 text-[10px] font-extrabold text-blue-600"
+                >
+                  EEE
+                </span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+      <!-- END: FeaturedProjectsSection -->
+      <!-- BEGIN: ExploreCalloutBanner -->
+      <section class="bg-white py-14" id="explore">
+        <div class="mx-auto max-w-7xl px-6">
+          <div
+            class="relative flex flex-col items-center justify-between gap-8 overflow-hidden rounded-3xl border border-blue-100 bg-gradient-to-r from-[#d9ebff] via-[#e4f1ff] to-[#f0f6ff] px-8 py-10 shadow-sm sm:px-12 sm:py-12 md:flex-row"
+          >
+            <!-- Illustrated Telescope & Mountain Peak Backdrop -->
+            <div class="flex w-full items-center gap-8 md:w-auto">
+              <div class="flex h-24 w-24 flex-shrink-0 items-center justify-center sm:h-28 sm:w-28">
+                <img
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuA1k4myp-xJlC5My1A9a91ZFps2rPrLAWYs6qPpT4nR5asS_eczQiX9juNpL76m0OX45LiwhdEF5tGTKgf4P0Up1WtwGd3C3FyCH5dNUDigI7hq7zFZ035UwMr6pox0ZhbzZckWodzJlBdb_pCkrpoEdFG7ebK9GUsfAu2I4O3cs0Nhe28_F9Dph6CUWV_YmHs2HcBdbzx1CnrXKxmTeCVgRvOuRERoMJmuRwpPUlpVrf0mLwo8-F30aw"
+                  alt="Graduation Books &amp; Cap"
+                  class="h-full w-full object-contain drop-shadow-md"
+                />
+              </div>
+              <!-- Banner Content -->
+              <div>
+                <h2 class="text-2xl font-extrabold tracking-tight text-[#0c1836] sm:text-3xl">
+                  Want to explore more projects?
+                </h2>
+                <p class="mt-2 max-w-xl text-sm text-slate-600 sm:text-base">
+                  Discover a wide range of verified student projects, innovations, and ideas from
+                  across departments.
+                </p>
+              </div>
+            </div>
+            <!-- Action Button -->
+            <div class="w-full flex-shrink-0 sm:w-auto">
+              <a
+                class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0055F5] px-8 py-3.5 text-sm font-bold text-white shadow-md transition-all hover:bg-blue-700 hover:shadow-lg sm:w-auto"
+                href="#projects"
+              >
+                <span>Explore Projects</span>
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    d="M14 5l7 7m0 0l-7 7m7-7H3"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2.5"
+                  ></path>
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- END: ExploreCalloutBanner -->
+    </main>
+    <!-- BEGIN: DarkFooter -->
+    <footer class="border-t border-slate-800 bg-[#0b162c] pt-16 pb-12 text-white" id="contact">
+      <div class="mx-auto max-w-7xl px-6">
+        <div
+          class="grid grid-cols-1 gap-10 border-b border-slate-800/80 pb-12 md:grid-cols-2 lg:grid-cols-12"
+        >
+          <!-- Brand & Mission Info -->
+          <div class="lg:col-span-4">
+            <div class="flex items-center gap-3">
+              <div class="flex h-8 w-8 items-center justify-center">
+                <img
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuCcwgwLKwxPIUNALAyGEDq0QNy31BQuazFDilgu6kGIdXppJCM5FJMbd9vQ1Ia-XXWMjSRvE9l1DRSx0SKG0sFULi2_ae8K9XtkQLi2SbTsEDI_rrLu8OmEvtj07pWjVHx3WUfpXifsR8fVD0eorK0Timi77Z9HK9es1zNFQmN2gJrxqCKjXSyZ_nAI89qW5OMxKAJCh0DFt4bjJJCraH-ErWzYN5cM9cq5G10aH8dTE8nOkMfFeTB5dA"
+                  alt="Build-X Logo"
+                  class="h-full w-full object-contain"
+                />
+              </div>
+              <span class="text-2xl font-extrabold tracking-tight text-white">Build-X</span>
+            </div>
+            <p class="mt-4 max-w-sm text-sm leading-relaxed text-slate-400">
+              A college project platform to showcase, discover, collaborate and grow student
+              innovations.
+            </p>
+          </div>
+          <!-- Quick Links -->
+          <div class="lg:col-span-2">
+            <h4 class="mb-4 text-sm font-bold tracking-wider text-white uppercase">Quick Links</h4>
+            <ul class="space-y-2.5 text-sm font-medium text-slate-400">
+              <li><a class="transition-colors hover:text-white" href="#">Home</a></li>
+              <li><a class="transition-colors hover:text-white" href="#about">About</a></li>
+              <li><a class="transition-colors hover:text-white" href="#projects">Projects</a></li>
+            </ul>
+          </div>
+          <!-- Explore Links -->
+          <div class="lg:col-span-2">
+            <h4 class="mb-4 text-sm font-bold tracking-wider text-white uppercase">Explore</h4>
+            <ul class="space-y-2.5 text-sm font-medium text-slate-400">
+              <li>
+                <a class="transition-colors hover:text-white" href="#explore">Explore Projects</a>
+              </li>
+              <li><a class="transition-colors hover:text-white" href="#">Upload Project</a></li>
+              <li><a class="transition-colors hover:text-white" href="#">Get Guidance</a></li>
+            </ul>
+          </div>
+          <!-- Contact Us Info -->
+          <div class="lg:col-span-2">
+            <h4 class="mb-4 text-sm font-bold tracking-wider text-white uppercase">Contact Us</h4>
+            <ul class="space-y-3 text-sm font-medium text-slate-400">
+              <li class="flex items-center gap-2.5">
+                <svg
+                  class="h-4 w-4 shrink-0 text-slate-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                  ></path>
+                </svg>
+                <a
+                  class="text-xs transition-colors hover:text-white sm:text-sm"
+                  href="mailto:buildx@college.edu.in"
+                  >buildx@college.edu.in</a
+                >
+              </li>
+              <li class="flex items-center gap-2.5">
+                <svg
+                  class="h-4 w-4 shrink-0 text-slate-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                  ></path>
+                </svg>
+                <span class="text-xs sm:text-sm">+91 98765 43210</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <svg
+                  class="h-4 w-4 shrink-0 text-slate-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                  ></path>
+                  <path
+                    d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                  ></path>
+                </svg>
+                <span class="text-xs sm:text-sm">College Campus, India</span>
+              </li>
+            </ul>
+          </div>
+          <!-- Follow Us & Social Icons -->
+          <div class="lg:col-span-2">
+            <h4 class="mb-4 text-sm font-bold tracking-wider text-white uppercase">Follow Us</h4>
+            <div class="flex items-center gap-3">
+              <!-- GitHub -->
+              <a
+                aria-label="GitHub"
+                class="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-800 text-slate-300 transition-colors hover:bg-slate-700 hover:text-white"
+                href="#"
+              >
+                <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
+                  <path
+                    clip-rule="evenodd"
+                    d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
+                    fill-rule="evenodd"
+                  ></path>
+                </svg>
+              </a>
+              <!-- LinkedIn -->
+              <a
+                aria-label="LinkedIn"
+                class="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-800 text-slate-300 transition-colors hover:bg-slate-700 hover:text-white"
+                href="#"
+              >
+                <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
+                  <path
+                    d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"
+                  ></path>
+                </svg>
+              </a>
+              <!-- Instagram -->
+              <a
+                aria-label="Instagram"
+                class="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-800 text-slate-300 transition-colors hover:bg-slate-700 hover:text-white"
+                href="#"
+              >
+                <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
+                  <path
+                    d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"
+                  ></path>
+                </svg>
+              </a>
+              <!-- YouTube -->
+              <a
+                aria-label="YouTube"
+                class="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-800 text-slate-300 transition-colors hover:bg-slate-700 hover:text-white"
+                href="#"
+              >
+                <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
+                  <path
+                    d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"
+                  ></path>
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
+        <!-- Copyright Bar -->
+        <div class="pt-8 text-center text-xs font-medium text-slate-500">
+          © 2025 Build-X Innovation Hub. All rights reserved. Built for student creators.
+        </div>
+      </div>
+    </footer>
+    <!-- END: DarkFooter -->
+
+    <span id="PING_CONTENT_PUSH_NOTIFICATION" style="display: none"></span>
+  </body>
+</html>

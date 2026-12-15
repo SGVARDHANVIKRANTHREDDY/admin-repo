@@ -1,0 +1,5 @@
+{
+  "extends": "@buildx/config/tsconfig/library.json",
+  "compilerOptions": { "noEmit": true, "types": ["node"] },
+  "include": ["src"]
+}

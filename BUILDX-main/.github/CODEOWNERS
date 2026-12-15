@@ -1,0 +1,24 @@
+# Owners are GitHub teams in the BuildX org. TODO(platform): create these teams and replace the
+# placeholders below (e.g. @your-org/web) — GitHub ignores lines whose team doesn't exist.
+# Last matching pattern wins.
+
+*                                   @buildx-svce/platform
+
+# Apps
+/apps/web/                          @buildx-svce/web
+/apps/portal/                       @buildx-svce/portal
+/apps/admin/                        @buildx-svce/admin
+
+# Shared packages
+/packages/ui/                       @buildx-svce/web @buildx-svce/portal @buildx-svce/admin
+/packages/auth/                     @buildx-svce/platform
+/packages/db/                       @buildx-svce/platform
+/packages/email/                    @buildx-svce/platform
+/packages/validators/               @buildx-svce/platform
+
+# Security-sensitive: two-team review
+/supabase/migrations/               @buildx-svce/platform @buildx-svce/security
+/supabase/config.toml               @buildx-svce/platform @buildx-svce/security
+/packages/auth/src/csp.ts           @buildx-svce/security
+/services/email-inbound-worker/     @buildx-svce/platform @buildx-svce/security
+/.github/                           @buildx-svce/platform

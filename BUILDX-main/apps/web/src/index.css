@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-brand-50: #f0f6ff;
+  --color-brand-100: #ebf3ff;
+  --color-brand-200: #dce1ff;
+  --color-brand-600: #0055f5;
+  --color-brand-700: #0043b3;
+  --color-brand-800: #0041bf;
+  --color-navy-900: #0b162c;
+  --color-navy-950: #0b1026;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    color: #0b1026;
+    background-color: #f3f7fc;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display);
+  }
+}
+
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes buildx-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.buildx-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: buildx-marquee var(--marquee-duration, 62s) linear infinite;
+}
+
+.buildx-marquee-track[data-paused="true"] {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .buildx-marquee-track {
+    animation: none !important;
+    transform: none !important;
+  }
+}

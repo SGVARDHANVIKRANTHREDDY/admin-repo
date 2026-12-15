@@ -1,0 +1,1313 @@
+<!doctype html>
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Build-X - Student Profile Dashboard</title>
+    <!-- Tailwind CSS v3 with Plugins -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <!-- Google Font: Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap"
+      rel="stylesheet"
+    />
+    <!-- Tailwind Custom Configuration -->
+    <script data-purpose="tailwind-config">
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Plus Jakarta Sans"', "sans-serif"],
+            },
+            colors: {
+              brand: {
+                50: "#eff6ff",
+                100: "#dbeafe",
+                200: "#bfdbfe",
+                500: "#2563eb",
+                600: "#1d4ed8",
+                700: "#1e40af",
+              },
+              surface: {
+                bg: "#f1f5f9",
+                card: "#ffffff",
+                border: "#e2e8f0",
+              },
+            },
+            boxShadow: {
+              subtle: "0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03)",
+              card: "0 4px 6px -1px rgba(0, 0, 0, 0.04), 0 2px 4px -1px rgba(0, 0, 0, 0.02)",
+            },
+          },
+        },
+      };
+    </script>
+    <!-- Custom Styles for Visual Details -->
+    <style data-purpose="custom-elements">
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        background-color: #f1f5f9;
+        color: #0f172a;
+      }
+      /* Campus banner custom illustration background */
+      .campus-banner-bg {
+        background: linear-gradient(135deg, #e0f2fe 0%, #dbeafe 30%, #ecfdf5 70%, #dcfce7 100%);
+      }
+    </style>
+  </head>
+  <body class="flex min-h-screen flex-col bg-[#F3F6FA] text-slate-800 antialiased">
+    <!-- BEGIN: TopNavigationBar -->
+    <header
+      class="sticky top-0 z-50 border-b border-slate-200/80 bg-white shadow-sm"
+      data-purpose="main-nav"
+    >
+      <div class="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-6">
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-8">
+          <a class="flex items-center gap-2" href="#">
+            <!-- Build-X Geometric Modern Logo -->
+            <div
+              class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 font-extrabold text-white shadow-sm shadow-blue-500/30"
+            >
+              <svg
+                class="h-5 w-5"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2.8"
+                viewbox="0 0 24 24"
+              >
+                <path d="M18 6 6 18"></path>
+                <path d="m6 6 12 12"></path>
+              </svg>
+            </div>
+            <span class="text-xl font-bold tracking-tight text-slate-900"
+              >Build<span class="text-blue-600">-X</span></span
+            >
+          </a>
+          <!-- Desktop Navigation Links -->
+          <nav
+            class="ml-4 hidden items-center space-x-7 text-sm font-medium text-slate-600 md:flex"
+          >
+            <a class="transition-colors hover:text-blue-600" href="#">Home</a>
+            <a class="transition-colors hover:text-blue-600" href="#">Projects</a>
+            <a class="flex items-center gap-1.5 transition-colors hover:text-blue-600" href="#">
+              <svg
+                class="h-4 w-4 text-blue-500"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                viewbox="0 0 24 24"
+              >
+                <path
+                  d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 00-9.78 2.096A4.001 4.001 0 003 15z"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                ></path>
+                <path
+                  d="M12 11v6m0-6l-2 2m2-2l2 2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                ></path>
+              </svg>
+              <span>Upload Project</span>
+            </a>
+            <a class="transition-colors hover:text-blue-600" href="#">Explore</a>
+            <a class="transition-colors hover:text-blue-600" href="#">Contact</a>
+          </nav>
+        </div>
+        <!-- User Nav Right Area -->
+        <div class="flex items-center gap-4">
+          <!-- Notification Bell with Notification Badge -->
+          <button
+            aria-label="Notifications"
+            class="relative rounded-full p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800"
+          >
+            <svg
+              class="h-5 w-5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewbox="0 0 24 24"
+            >
+              <path
+                d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+            </svg>
+            <span
+              class="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-blue-600 ring-2 ring-white"
+            ></span>
+          </button>
+          <!-- Authenticated Profile Dropdown Pill -->
+          <div
+            class="flex cursor-pointer items-center gap-2 rounded-full border border-slate-200 bg-slate-50 py-1 pr-3 pl-2 transition hover:bg-slate-100"
+          >
+            <div
+              class="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full border border-blue-200 bg-blue-100 text-xs font-semibold text-blue-700"
+            >
+              <svg
+                class="h-6 w-6 translate-y-0.5 text-blue-600"
+                fill="currentColor"
+                viewbox="0 0 24 24"
+              >
+                <path
+                  clip-rule="evenodd"
+                  d="M18.685 19.097A9.723 9.723 0 0021.75 12c0-5.385-4.365-9.75-9.75-9.75S2.25 6.615 2.25 12a9.723 9.723 0 003.065 7.097A9.716 9.716 0 0012 21.75a9.716 9.716 0 006.685-2.653zm-12.54-1.285A7.486 7.486 0 0112 15a7.486 7.486 0 015.855 2.812A8.224 8.224 0 0112 20.25a8.224 8.224 0 01-5.855-2.438zM15.75 9a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"
+                  fill-rule="evenodd"
+                ></path>
+              </svg>
+            </div>
+            <span class="text-xs font-bold tracking-tight text-slate-800">K. Nikhil</span>
+            <svg
+              class="h-4 w-4 text-slate-500"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewbox="0 0 24 24"
+            >
+              <path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </header>
+    <!-- END: TopNavigationBar -->
+    <!-- BEGIN: MainDashboardLayout -->
+    <main
+      class="mx-auto flex w-full max-w-[1440px] flex-grow gap-6 px-6 py-6"
+      data-purpose="dashboard-container"
+    >
+      <!-- BEGIN: LeftSidebarNav -->
+      <aside class="w-64 shrink-0" data-purpose="sidebar-navigation">
+        <div
+          class="shadow-subtle sticky top-24 flex min-h-[580px] flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-4"
+        >
+          <div>
+            <h2 class="px-3 pt-2 pb-4 text-base font-bold tracking-tight text-slate-900">
+              My Profile
+            </h2>
+            <nav class="space-y-1 text-sm font-medium">
+              <!-- Active Profile Tab -->
+              <a
+                class="flex items-center gap-3 rounded-xl border border-blue-100/60 bg-blue-50 px-3.5 py-2.5 font-semibold text-blue-600 shadow-sm transition"
+                href="#"
+              >
+                <svg
+                  class="h-5 w-5 text-blue-600"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  viewbox="0 0 24 24"
+                >
+                  <path
+                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </svg>
+                <span>Profile</span>
+              </a>
+              <!-- My Projects Tab -->
+              <a
+                class="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
+                href="#"
+              >
+                <div class="flex items-center gap-3">
+                  <svg
+                    class="h-5 w-5 text-slate-400 group-hover:text-slate-600"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    viewbox="0 0 24 24"
+                  >
+                    <path
+                      d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    ></path>
+                  </svg>
+                  <span>My Projects</span>
+                </div>
+                <span class="text-xs font-semibold text-slate-400">6</span>
+              </a>
+              <!-- Guidance Requests -->
+              <a
+                class="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
+                href="#"
+              >
+                <div class="flex items-center gap-3">
+                  <svg
+                    class="h-5 w-5 text-slate-400"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    viewbox="0 0 24 24"
+                  >
+                    <path
+                      d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    ></path>
+                  </svg>
+                  <span>Guidance Requests</span>
+                </div>
+                <span class="text-xs font-semibold text-slate-400">4</span>
+              </a>
+              <!-- Following -->
+              <a
+                class="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
+                href="#"
+              >
+                <div class="flex items-center gap-3">
+                  <svg
+                    class="h-5 w-5 text-slate-400"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    viewbox="0 0 24 24"
+                  >
+                    <path
+                      d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    ></path>
+                  </svg>
+                  <span>Following</span>
+                </div>
+                <span class="text-xs font-semibold text-slate-400">12</span>
+              </a>
+              <!-- Followers -->
+              <a
+                class="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
+                href="#"
+              >
+                <div class="flex items-center gap-3">
+                  <svg
+                    class="h-5 w-5 text-slate-400"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    viewbox="0 0 24 24"
+                  >
+                    <path
+                      d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    ></path>
+                  </svg>
+                  <span>Followers</span>
+                </div>
+                <span class="text-xs font-semibold text-slate-400">8</span>
+              </a>
+              <!-- Edit Profile -->
+              <a
+                class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
+                href="#"
+              >
+                <svg
+                  class="h-5 w-5 text-slate-400"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  viewbox="0 0 24 24"
+                >
+                  <path
+                    d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </svg>
+                <span>Edit Profile</span>
+              </a>
+              <!-- Change Password -->
+              <a
+                class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
+                href="#"
+              >
+                <svg
+                  class="h-5 w-5 text-slate-400"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  viewbox="0 0 24 24"
+                >
+                  <path
+                    d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </svg>
+                <span>Change Password</span>
+              </a>
+            </nav>
+          </div>
+          <!-- Logout Action Button -->
+          <div class="border-t border-slate-100 pt-4">
+            <a
+              class="flex items-center gap-2.5 rounded-xl px-3.5 py-2 text-sm font-semibold text-rose-600 transition hover:bg-rose-50"
+              href="#"
+            >
+              <svg
+                class="h-5 w-5 rotate-180"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                viewbox="0 0 24 24"
+              >
+                <path
+                  d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                ></path>
+              </svg>
+              <span>Logout</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+      <!-- END: LeftSidebarNav -->
+      <!-- BEGIN: RightContentArea -->
+      <div class="flex-1 space-y-6 overflow-hidden" data-purpose="main-profile-content">
+        <!-- BEGIN: HeroProfileCard -->
+        <section
+          class="shadow-subtle overflow-hidden rounded-2xl border border-slate-200/80 bg-white"
+          data-purpose="profile-hero"
+        >
+          <div
+            class="campus-banner-bg relative flex h-44 items-end justify-between border-b border-slate-100 px-8 pb-4"
+          >
+            <!-- College Campus Landscape Vector Illustration -->
+            <div class="pointer-events-none absolute inset-0 overflow-hidden opacity-40">
+              <svg
+                class="h-full w-full object-cover"
+                fill="none"
+                preserveaspectratio="none"
+                viewbox="0 0 1000 240"
+              >
+                <!-- Sky & Clouds -->
+                <circle cx="150" cy="40" fill="#ffffff" fill-opacity="0.6" r="25"></circle>
+                <circle cx="180" cy="35" fill="#ffffff" fill-opacity="0.8" r="35"></circle>
+                <circle cx="210" cy="40" fill="#ffffff" fill-opacity="0.6" r="25"></circle>
+                <!-- College Classical Pillars Building -->
+                <rect
+                  fill="#cbd5e1"
+                  fill-opacity="0.7"
+                  height="110"
+                  rx="4"
+                  width="260"
+                  x="580"
+                  y="70"
+                ></rect>
+                <polygon fill="#94a3b8" fill-opacity="0.8" points="570,70 710,15 850,70"></polygon>
+                <rect fill="#ffffff" height="95" width="12" x="610" y="85"></rect>
+                <rect fill="#ffffff" height="95" width="12" x="650" y="85"></rect>
+                <rect fill="#ffffff" height="95" width="12" x="690" y="85"></rect>
+                <rect fill="#ffffff" height="95" width="12" x="730" y="85"></rect>
+                <rect fill="#ffffff" height="95" width="12" x="770" y="85"></rect>
+                <rect fill="#ffffff" height="95" width="12" x="800" y="85"></rect>
+                <!-- Trees & Foliage -->
+                <circle cx="510" cy="130" fill="#86efac" fill-opacity="0.9" r="45"></circle>
+                <circle cx="530" cy="115" fill="#4ade80" fill-opacity="0.8" r="35"></circle>
+                <rect
+                  fill="#78350f"
+                  fill-opacity="0.5"
+                  height="35"
+                  width="10"
+                  x="515"
+                  y="145"
+                ></rect>
+                <circle cx="890" cy="120" fill="#4ade80" fill-opacity="0.8" r="50"></circle>
+                <circle cx="920" cy="110" fill="#22c55e" fill-opacity="0.8" r="40"></circle>
+                <rect
+                  fill="#78350f"
+                  fill-opacity="0.5"
+                  height="40"
+                  width="12"
+                  x="900"
+                  y="145"
+                ></rect>
+              </svg>
+            </div>
+            <!-- Student Profile Avatar Overlay & Bio Details -->
+            <div class="relative z-10 flex items-center gap-6 pt-6">
+              <!-- Student Avatar -->
+              <div
+                class="relative flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-tr from-sky-400 to-blue-600 shadow-md ring-4 ring-white"
+              >
+                <svg
+                  class="h-24 w-24 translate-y-3 text-white"
+                  fill="currentColor"
+                  viewbox="0 0 24 24"
+                >
+                  <path
+                    clip-rule="evenodd"
+                    d="M18.685 19.097A9.723 9.723 0 0021.75 12c0-5.385-4.365-9.75-9.75-9.75S2.25 6.615 2.25 12a9.723 9.723 0 003.065 7.097A9.716 9.716 0 0012 21.75a9.716 9.716 0 006.685-2.653zm-12.54-1.285A7.486 7.486 0 0112 15a7.486 7.486 0 015.855 2.812A8.224 8.224 0 0112 20.25a8.224 8.224 0 01-5.855-2.438zM15.75 9a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"
+                    fill-rule="evenodd"
+                  ></path>
+                </svg>
+              </div>
+              <!-- Identity and Info -->
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">K. Nikhil</h1>
+                  <!-- Verified Check Badge -->
+                  <span
+                    class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-white"
+                    title="Verified Student"
+                  >
+                    <svg
+                      class="h-3 w-3"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="3"
+                      viewbox="0 0 24 24"
+                    >
+                      <path
+                        d="M5 13l4 4L19 7"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      ></path>
+                    </svg>
+                  </span>
+                </div>
+                <p class="text-sm font-semibold text-slate-700">CSE • 3rd Year</p>
+                <div class="flex items-center gap-4 text-xs font-medium text-slate-600">
+                  <span class="flex items-center gap-1.5">
+                    <svg
+                      class="h-3.5 w-3.5 text-slate-400"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      viewbox="0 0 24 24"
+                    >
+                      <path
+                        d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      ></path>
+                    </svg>
+                    nikhil@college.edu.in
+                  </span>
+                  <span class="flex items-center gap-1.5">
+                    <svg
+                      class="h-3.5 w-3.5 text-slate-400"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      viewbox="0 0 24 24"
+                    >
+                      <path
+                        d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      ></path>
+                    </svg>
+                    24CSE046
+                  </span>
+                </div>
+                <p class="pt-0.5 text-xs text-slate-500">
+                  Passionate about building real-world solutions with technology.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+        <!-- END: HeroProfileCard -->
+        <!-- BEGIN: StatsSummaryCards -->
+        <section class="grid grid-cols-4 gap-4" data-purpose="quick-metrics">
+          <!-- Stat 1: Projects Uploaded -->
+          <div
+            class="shadow-subtle flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-white p-4"
+          >
+            <div
+              class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600"
+            >
+              <svg
+                class="h-6 w-6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                viewbox="0 0 24 24"
+              >
+                <path
+                  d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                ></path>
+              </svg>
+            </div>
+            <div>
+              <div class="text-xl leading-tight font-extrabold text-slate-900">6</div>
+              <div class="text-xs font-semibold text-slate-500">Projects Uploaded</div>
+            </div>
+          </div>
+          <!-- Stat 2: Verified Projects -->
+          <div
+            class="shadow-subtle flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-white p-4"
+          >
+            <div
+              class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600"
+            >
+              <svg
+                class="h-6 w-6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                viewbox="0 0 24 24"
+              >
+                <path
+                  d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                ></path>
+              </svg>
+            </div>
+            <div>
+              <div class="text-xl leading-tight font-extrabold text-slate-900">4</div>
+              <div class="text-xs font-semibold text-slate-500">Verified Projects</div>
+            </div>
+          </div>
+          <!-- Stat 3: Following -->
+          <div
+            class="shadow-subtle flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-white p-4"
+          >
+            <div
+              class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-600"
+            >
+              <svg
+                class="h-6 w-6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                viewbox="0 0 24 24"
+              >
+                <path
+                  d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                ></path>
+              </svg>
+            </div>
+            <div>
+              <div class="text-xl leading-tight font-extrabold text-slate-900">12</div>
+              <div class="text-xs font-semibold text-slate-500">Following</div>
+            </div>
+          </div>
+          <!-- Stat 4: Followers -->
+          <div
+            class="shadow-subtle flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-white p-4"
+          >
+            <div
+              class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600"
+            >
+              <svg
+                class="h-6 w-6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                viewbox="0 0 24 24"
+              >
+                <path
+                  d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                ></path>
+              </svg>
+            </div>
+            <div>
+              <div class="text-xl leading-tight font-extrabold text-slate-900">8</div>
+              <div class="text-xs font-semibold text-slate-500">Followers</div>
+            </div>
+          </div>
+        </section>
+        <!-- END: StatsSummaryCards -->
+        <!-- BEGIN: ContentTabsAndFilters -->
+        <section class="space-y-4" data-purpose="tab-and-filter-bar">
+          <!-- Sub-tabs header -->
+          <div class="flex items-center gap-6 border-b border-slate-200 pb-0">
+            <button
+              class="flex items-center gap-2 border-b-2 border-blue-600 pb-3 text-sm font-bold text-blue-600"
+            >
+              <svg
+                class="h-4 w-4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                viewbox="0 0 24 24"
+              >
+                <path
+                  d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                ></path>
+              </svg>
+              <span>My Projects</span>
+            </button>
+            <button
+              class="flex items-center gap-2 pb-3 text-sm font-semibold text-slate-500 transition hover:text-slate-800"
+            >
+              <svg
+                class="h-4 w-4 text-slate-400"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                viewbox="0 0 24 24"
+              >
+                <path
+                  d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                ></path>
+              </svg>
+              <span>Guidance Requests</span>
+            </button>
+          </div>
+          <!-- Filter Chips Row -->
+          <div class="flex items-center justify-between pt-1">
+            <div class="flex items-center gap-2">
+              <span class="mr-2 text-base font-bold text-slate-900">My Projects (6)</span>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-semibold">
+              <!-- Filter: All -->
+              <button
+                class="rounded-full bg-blue-600 px-3.5 py-1.5 text-white shadow-sm shadow-blue-500/20"
+              >
+                All (6)
+              </button>
+              <!-- Filter: Verified -->
+              <button
+                class="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-slate-600 transition hover:border-slate-300 hover:bg-slate-50"
+              >
+                Verified (4)
+              </button>
+              <!-- Filter: Pending -->
+              <button
+                class="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-slate-600 transition hover:border-slate-300 hover:bg-slate-50"
+              >
+                Pending (1)
+              </button>
+              <!-- Filter: Rejected -->
+              <button
+                class="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-slate-600 transition hover:border-slate-300 hover:bg-slate-50"
+              >
+                Rejected (0)
+              </button>
+              <!-- Filter: Drafts -->
+              <button
+                class="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-slate-600 transition hover:border-slate-300 hover:bg-slate-50"
+              >
+                Drafts (1)
+              </button>
+            </div>
+          </div>
+        </section>
+        <!-- END: ContentTabsAndFilters -->
+        <!-- BEGIN: ProjectsGrid -->
+        <section
+          class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3"
+          data-purpose="project-cards-grid"
+        >
+          <!-- CARD 1: CampusAssist AI -->
+          <article
+            class="shadow-subtle hover:shadow-card flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-white transition"
+          >
+            <div>
+              <!-- Banner Graphic -->
+              <div
+                class="relative flex h-36 flex-col justify-between overflow-hidden bg-gradient-to-br from-indigo-950 via-slate-900 to-blue-950 p-3"
+              >
+                <div class="absolute inset-0 flex items-center justify-center opacity-30">
+                  <svg class="h-full w-full text-blue-400" viewbox="0 0 200 100">
+                    <path
+                      d="M10,50 Q50,10 90,50 T170,50"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    ></path>
+                    <circle cx="90" cy="50" fill="currentColor" r="14"></circle>
+                  </svg>
+                </div>
+                <!-- Badges Header -->
+                <div class="relative z-10 flex items-center justify-between">
+                  <span
+                    class="rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold tracking-wide text-slate-800 backdrop-blur-sm"
+                  >
+                    AI / ML
+                  </span>
+                  <span
+                    class="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-100/90 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700"
+                  >
+                    <svg
+                      class="h-3 w-3"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.5"
+                      viewbox="0 0 24 24"
+                    >
+                      <path
+                        d="M5 13l4 4L19 7"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      ></path>
+                    </svg>
+                    Verified
+                  </span>
+                </div>
+                <!-- Graphic Center Emblem -->
+                <div class="relative z-10 flex justify-center pb-2">
+                  <div
+                    class="rounded-lg border border-blue-400/40 bg-blue-500/20 px-4 py-1.5 font-mono text-sm font-bold tracking-wider text-blue-300"
+                  >
+                    AI CHATBOT
+                  </div>
+                </div>
+              </div>
+              <!-- Content Area -->
+              <div class="space-y-2 p-4">
+                <h3 class="text-base leading-snug font-bold text-slate-900">CampusAssist AI</h3>
+                <p class="line-clamp-2 text-xs leading-relaxed text-slate-500">
+                  An AI chatbot to assist students with campus information and academic services.
+                </p>
+              </div>
+            </div>
+            <!-- Card Footer Meta -->
+            <div
+              class="flex items-center justify-between p-4 pt-0 text-xs font-medium text-slate-400"
+            >
+              <div class="flex items-center gap-1.5">
+                <svg
+                  class="h-3.5 w-3.5 text-slate-400"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  viewbox="0 0 24 24"
+                >
+                  <path
+                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </svg>
+                <span>Uploaded on Jan 20, 2026</span>
+              </div>
+              <button class="rounded p-1 text-slate-400 hover:text-slate-600">
+                <svg class="h-4 w-4" fill="currentColor" viewbox="0 0 24 24">
+                  <path
+                    d="M12 14a2 2 0 100-4 2 2 0 000 4zm7 0a2 2 0 100-4 2 2 0 000 4zm-14 0a2 2 0 100-4 2 2 0 000 4z"
+                  ></path>
+                </svg>
+              </button>
+            </div>
+          </article>
+          <!-- CARD 2: AgroDrone -->
+          <article
+            class="shadow-subtle hover:shadow-card flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 border-slate-200/80 bg-white transition"
+          >
+            <div>
+              <!-- Drone Banner Graphic -->
+              <div
+                class="relative flex h-36 flex-col justify-between overflow-hidden bg-gradient-to-br from-slate-800 via-stone-700 to-emerald-950 p-3"
+              >
+                <div class="absolute inset-0 flex items-center justify-center opacity-25">
+                  <svg
+                    class="h-32 w-32 text-emerald-300"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    viewbox="0 0 24 24"
+                  >
+                    <path
+                      d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    ></path>
+                  </svg>
+                </div>
+                <!-- Header Badges -->
+                <div class="relative z-10 flex items-center justify-between">
+                  <span
+                    class="rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold text-slate-800 backdrop-blur-sm"
+                  >
+                    IoT
+                  </span>
+                  <span
+                    class="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-100/90 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700"
+                  >
+                    <svg
+                      class="h-3 w-3"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.5"
+                      viewbox="0 0 24 24"
+                    >
+                      <path
+                        d="M5 13l4 4L19 7"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      ></path>
+                    </svg>
+                    Verified
+                  </span>
+                </div>
+                <div class="relative z-10 flex justify-center pb-2">
+                  <div
+                    class="rounded-lg border border-emerald-400/40 bg-emerald-500/20 px-4 py-1.5 font-mono text-sm font-bold tracking-wider text-emerald-300"
+                  >
+                    PRECISION AGRI
+                  </div>
+                </div>
+              </div>
+              <!-- Content Area -->
+              <div class="space-y-2 p-4">
+                <h3 class="text-base leading-snug font-bold text-slate-900">AgroDrone</h3>
+                <p class="line-clamp-2 text-xs leading-relaxed text-slate-500">
+                  IoT-based drone for smart agriculture monitoring, crop health detection, and
+                  aerial analysis.
+                </p>
+              </div>
+            </div>
+            <!-- Card Footer Meta -->
+            <div
+              class="flex items-center justify-between p-4 pt-0 text-xs font-medium text-slate-400"
+            >
+              <div class="flex items-center gap-1.5">
+                <svg
+                  class="h-3.5 w-3.5 text-slate-400"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  viewbox="0 0 24 24"
+                >
+                  <path
+                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </svg>
+                <span>Uploaded on Jan 15, 2026</span>
+              </div>
+              <button class="rounded p-1 text-slate-400 hover:text-slate-600">
+                <svg class="h-4 w-4" fill="currentColor" viewbox="0 0 24 24">
+                  <path
+                    d="M12 14a2 2 0 100-4 2 2 0 000 4zm7 0a2 2 0 100-4 2 2 0 000 4zm-14 0a2 2 0 100-4 2 2 0 000 4z"
+                  ></path>
+                </svg>
+              </button>
+            </div>
+          </article>
+          <!-- CARD 3: SafeNet -->
+          <article
+            class="shadow-subtle hover:shadow-card flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-white transition"
+          >
+            <div>
+              <!-- Cyber Graphic -->
+              <div
+                class="relative flex h-36 flex-col justify-between overflow-hidden bg-gradient-to-br from-cyan-950 via-slate-950 to-blue-900 p-3"
+              >
+                <div class="absolute inset-0 flex items-center justify-center opacity-30">
+                  <svg
+                    class="h-24 w-24 text-cyan-400"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    viewbox="0 0 24 24"
+                  >
+                    <path
+                      d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    ></path>
+                  </svg>
+                </div>
+                <!-- Header Badges -->
+                <div class="relative z-10 flex items-center justify-between">
+                  <span
+                    class="rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold text-slate-800 backdrop-blur-sm"
+                  >
+                    Cybersecurity
+                  </span>
+                  <span
+                    class="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-100/90 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700"
+                  >
+                    <svg
+                      class="h-3 w-3"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.5"
+                      viewbox="0 0 24 24"
+                    >
+                      <path
+                        d="M5 13l4 4L19 7"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      ></path>
+                    </svg>
+                    Verified
+                  </span>
+                </div>
+                <div class="relative z-10 flex justify-center pb-2">
+                  <div
+                    class="rounded-lg border border-cyan-400/40 bg-cyan-500/20 px-4 py-1.5 font-mono text-sm font-bold tracking-wider text-cyan-300"
+                  >
+                    THREAT INTEL
+                  </div>
+                </div>
+              </div>
+              <!-- Content Area -->
+              <div class="space-y-2 p-4">
+                <h3 class="text-base leading-snug font-bold text-slate-900">SafeNet</h3>
+                <p class="line-clamp-2 text-xs leading-relaxed text-slate-500">
+                  A network threat detection system using machine learning for real-time anomaly
+                  prevention.
+                </p>
+              </div>
+            </div>
+            <!-- Card Footer Meta -->
+            <div
+              class="flex items-center justify-between p-4 pt-0 text-xs font-medium text-slate-400"
+            >
+              <div class="flex items-center gap-1.5">
+                <svg
+                  class="h-3.5 w-3.5 text-slate-400"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  viewbox="0 0 24 24"
+                >
+                  <path
+                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </svg>
+                <span>Uploaded on Jan 10, 2026</span>
+              </div>
+              <button class="rounded p-1 text-slate-400 hover:text-slate-600">
+                <svg class="h-4 w-4" fill="currentColor" viewbox="0 0 24 24">
+                  <path
+                    d="M12 14a2 2 0 100-4 2 2 0 000 4zm7 0a2 2 0 100-4 2 2 0 000 4zm-14 0a2 2 0 100-4 2 2 0 000 4z"
+                  ></path>
+                </svg>
+              </button>
+            </div>
+          </article>
+          <!-- CARD 4: MediTrack -->
+          <article
+            class="shadow-subtle hover:shadow-card flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-white transition"
+          >
+            <div>
+              <!-- Healthcare Graphic -->
+              <div
+                class="relative flex h-36 flex-col justify-between overflow-hidden bg-gradient-to-br from-rose-950 via-slate-900 to-indigo-950 p-3"
+              >
+                <div class="absolute inset-0 flex items-center justify-center opacity-30">
+                  <svg
+                    class="h-20 w-40 text-rose-400"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    viewbox="0 0 200 100"
+                  >
+                    <path d="M10,50 L50,50 L65,20 L80,80 L95,30 L110,60 L125,50 L190,50"></path>
+                  </svg>
+                </div>
+                <!-- Header Badges -->
+                <div class="relative z-10 flex items-center justify-between">
+                  <span
+                    class="rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold text-slate-800 backdrop-blur-sm"
+                  >
+                    Healthcare
+                  </span>
+                  <!-- Pending Badge -->
+                  <span
+                    class="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-100/90 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700"
+                  >
+                    <svg
+                      class="h-3 w-3"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      viewbox="0 0 24 24"
+                    >
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    Pending
+                  </span>
+                </div>
+                <div class="relative z-10 flex justify-center pb-2">
+                  <div
+                    class="rounded-lg border border-rose-400/40 bg-rose-500/20 px-4 py-1.5 font-mono text-sm font-bold tracking-wider text-rose-300"
+                  >
+                    VITALS MONITOR
+                  </div>
+                </div>
+              </div>
+              <!-- Content Area -->
+              <div class="space-y-2 p-4">
+                <h3 class="text-base leading-snug font-bold text-slate-900">MediTrack</h3>
+                <p class="line-clamp-2 text-xs leading-relaxed text-slate-500">
+                  A smart health monitoring system for real-time patient tracking and hospital alert
+                  telemetry.
+                </p>
+              </div>
+            </div>
+            <!-- Card Footer Meta -->
+            <div
+              class="flex items-center justify-between p-4 pt-0 text-xs font-medium text-slate-400"
+            >
+              <div class="flex items-center gap-1.5">
+                <svg
+                  class="h-3.5 w-3.5 text-slate-400"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  viewbox="0 0 24 24"
+                >
+                  <path
+                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </svg>
+                <span>Uploaded on Jan 8, 2026</span>
+              </div>
+              <button class="rounded p-1 text-slate-400 hover:text-slate-600">
+                <svg class="h-4 w-4" fill="currentColor" viewbox="0 0 24 24">
+                  <path
+                    d="M12 14a2 2 0 100-4 2 2 0 000 4zm7 0a2 2 0 100-4 2 2 0 000 4zm-14 0a2 2 0 100-4 2 2 0 000 4z"
+                  ></path>
+                </svg>
+              </button>
+            </div>
+          </article>
+          <!-- CARD 5: EcoCampus -->
+          <article
+            class="shadow-subtle hover:shadow-card flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-white transition"
+          >
+            <div>
+              <!-- Sustainability Graphic -->
+              <div
+                class="relative flex h-36 flex-col justify-between overflow-hidden bg-gradient-to-br from-emerald-950 via-teal-900 to-slate-900 p-3"
+              >
+                <div class="absolute inset-0 flex items-center justify-center opacity-30">
+                  <svg
+                    class="h-24 w-24 text-emerald-400"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    viewbox="0 0 24 24"
+                  >
+                    <path
+                      d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    ></path>
+                  </svg>
+                </div>
+                <!-- Header Badges -->
+                <div class="relative z-10 flex items-center justify-between">
+                  <span
+                    class="rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold text-slate-800 backdrop-blur-sm"
+                  >
+                    Sustainability
+                  </span>
+                  <span
+                    class="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-100/90 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700"
+                  >
+                    <svg
+                      class="h-3 w-3"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.5"
+                      viewbox="0 0 24 24"
+                    >
+                      <path
+                        d="M5 13l4 4L19 7"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      ></path>
+                    </svg>
+                    Verified
+                  </span>
+                </div>
+                <div class="relative z-10 flex justify-center pb-2">
+                  <div
+                    class="rounded-lg border border-teal-400/40 bg-teal-500/20 px-4 py-1.5 font-mono text-sm font-bold tracking-wider text-teal-300"
+                  >
+                    GREEN ENERGY
+                  </div>
+                </div>
+              </div>
+              <!-- Content Area -->
+              <div class="space-y-2 p-4">
+                <h3 class="text-base leading-snug font-bold text-slate-900">EcoCampus</h3>
+                <p class="line-clamp-2 text-xs leading-relaxed text-slate-500">
+                  A smart energy management system for an eco-friendly, carbon-conscious college
+                  campus.
+                </p>
+              </div>
+            </div>
+            <!-- Card Footer Meta -->
+            <div
+              class="flex items-center justify-between p-4 pt-0 text-xs font-medium text-slate-400"
+            >
+              <div class="flex items-center gap-1.5">
+                <svg
+                  class="h-3.5 w-3.5 text-slate-400"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  viewbox="0 0 24 24"
+                >
+                  <path
+                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </svg>
+                <span>Uploaded on Dec 28, 2025</span>
+              </div>
+              <button class="rounded p-1 text-slate-400 hover:text-slate-600">
+                <svg class="h-4 w-4" fill="currentColor" viewbox="0 0 24 24">
+                  <path
+                    d="M12 14a2 2 0 100-4 2 2 0 000 4zm7 0a2 2 0 100-4 2 2 0 000 4zm-14 0a2 2 0 100-4 2 2 0 000 4z"
+                  ></path>
+                </svg>
+              </button>
+            </div>
+          </article>
+          <!-- CARD 6: EventHub -->
+          <article
+            class="shadow-subtle hover:shadow-card flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-white transition"
+          >
+            <div>
+              <!-- Web App Graphic -->
+              <div
+                class="relative flex h-36 flex-col justify-between overflow-hidden bg-gradient-to-br from-slate-900 via-indigo-950 to-purple-950 p-3"
+              >
+                <div class="absolute inset-0 flex items-center justify-center opacity-30">
+                  <svg
+                    class="h-28 w-28 text-purple-400"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    viewbox="0 0 24 24"
+                  >
+                    <path
+                      d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    ></path>
+                  </svg>
+                </div>
+                <!-- Header Badges -->
+                <div class="relative z-10 flex items-center justify-between">
+                  <span
+                    class="rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold text-slate-800 backdrop-blur-sm"
+                  >
+                    Web App
+                  </span>
+                  <!-- Draft Badge -->
+                  <span
+                    class="inline-flex items-center gap-1 rounded-full border border-purple-300 bg-purple-100/90 px-2.5 py-0.5 text-[11px] font-semibold text-purple-700"
+                  >
+                    <svg
+                      class="h-3 w-3"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      viewbox="0 0 24 24"
+                    >
+                      <path
+                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      ></path>
+                    </svg>
+                    Draft
+                  </span>
+                </div>
+                <div class="relative z-10 flex justify-center pb-2">
+                  <div
+                    class="rounded-lg border border-purple-400/40 bg-purple-500/20 px-4 py-1.5 font-mono text-sm font-bold tracking-wider text-purple-300"
+                  >
+                    CAMPUS PORTAL
+                  </div>
+                </div>
+              </div>
+              <!-- Content Area -->
+              <div class="space-y-2 p-4">
+                <h3 class="text-base leading-snug font-bold text-slate-900">EventHub</h3>
+                <p class="line-clamp-2 text-xs leading-relaxed text-slate-500">
+                  A web platform to manage, coordinate registrations, and showcase college events.
+                </p>
+              </div>
+            </div>
+            <!-- Card Footer Meta -->
+            <div
+              class="flex items-center justify-between p-4 pt-0 text-xs font-medium text-slate-400"
+            >
+              <div class="flex items-center gap-1.5">
+                <svg
+                  class="h-3.5 w-3.5 text-slate-400"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  viewbox="0 0 24 24"
+                >
+                  <path
+                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </svg>
+                <span>Last edited on Jan 25, 2026</span>
+              </div>
+              <button class="rounded p-1 text-slate-400 hover:text-slate-600">
+                <svg class="h-4 w-4" fill="currentColor" viewbox="0 0 24 24">
+                  <path
+                    d="M12 14a2 2 0 100-4 2 2 0 000 4zm7 0a2 2 0 100-4 2 2 0 000 4zm-14 0a2 2 0 100-4 2 2 0 000 4z"
+                  ></path>
+                </svg>
+              </button>
+            </div>
+          </article>
+        </section>
+        <!-- END: ProjectsGrid -->
+      </div>
+      <!-- END: RightContentArea -->
+    </main>
+    <!-- END: MainDashboardLayout -->
+    <!-- BEGIN: InteractiveTabHandler -->
+    <script data-purpose="simple-interactions">
+      document.addEventListener("DOMContentLoaded", () => {
+        // Small interaction to illustrate tab switching state
+        const filterButtons = document.querySelectorAll(
+          'section[data-purpose="tab-and-filter-bar"] button',
+        );
+        filterButtons.forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            if (btn.parentElement.classList.contains("flex") && btn.innerText.includes("(")) {
+              filterButtons.forEach((b) => {
+                if (b.innerText.includes("(")) {
+                  b.className =
+                    "px-3.5 py-1.5 rounded-full bg-white text-slate-600 border border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition";
+                }
+              });
+              btn.className =
+                "px-3.5 py-1.5 rounded-full bg-blue-600 text-white shadow-sm shadow-blue-500/20";
+            }
+          });
+        });
+      });
+    </script>
+    <!-- END: InteractiveTabHandler -->
+  </body>
+</html>

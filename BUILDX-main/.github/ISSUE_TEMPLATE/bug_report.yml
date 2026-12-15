@@ -1,0 +1,31 @@
+name: Bug report
+description: Something is broken
+labels: [bug, triage]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        [
+          Public site (buildxsvce.me),
+          Portal (app.),
+          Admin (admin.),
+          Email,
+          Certificates,
+          Database / auth,
+          Other,
+        ]
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Steps to reproduce, expected vs actual. Never paste passwords, tokens or student personal data.
+    validations: { required: true }
+  - type: input
+    id: url
+    attributes: { label: URL }
+  - type: textarea
+    id: context
+    attributes: { label: Browser / device / screenshots }

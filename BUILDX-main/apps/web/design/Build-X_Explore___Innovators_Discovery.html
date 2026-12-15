@@ -1,0 +1,1092 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Build-X - Verified Projects &amp; Innovation Network</title>
+    <!-- Tailwind CSS v3 with Forms & Container Queries -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script data-purpose="tailwind-config" id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-error-container": "#93000a",
+              surface: "#f9f9ff",
+              "on-secondary-fixed": "#001e2d",
+              background: "#f9f9ff",
+              "tertiary-fixed-dim": "#d2bbff",
+              "surface-container-low": "#f0f3ff",
+              "on-primary-container": "#dee2ff",
+              "surface-container-lowest": "#ffffff",
+              "primary-fixed": "#dce1ff",
+              primary: "#0041bf",
+              "on-tertiary": "#ffffff",
+              tertiary: "#620ad3",
+              "on-background": "#111c2d",
+              "on-tertiary-fixed-variant": "#5a00c6",
+              "on-primary": "#ffffff",
+              "secondary-container": "#3dbeff",
+              "on-tertiary-container": "#ebdeff",
+              outline: "#737687",
+              "error-container": "#ffdad6",
+              "surface-bright": "#f9f9ff",
+              "secondary-fixed": "#c6e7ff",
+              "on-surface-variant": "#434656",
+              secondary: "#00658d",
+              "primary-container": "#0055f5",
+              "outline-variant": "#c3c5d9",
+              "on-secondary-fixed-variant": "#004c6b",
+              error: "#ba1a1a",
+              "on-primary-fixed-variant": "#003bb0",
+              "primary-fixed-dim": "#b6c4ff",
+              "surface-dim": "#cfdaf2",
+              "inverse-on-surface": "#ecf1ff",
+              "on-surface": "#111c2d",
+              "tertiary-container": "#7b38ec",
+              "surface-variant": "#d8e3fb",
+              "secondary-fixed-dim": "#83cfff",
+              "surface-tint": "#004fe5",
+              "surface-container-high": "#dee8ff",
+              "inverse-surface": "#263143",
+              "on-error": "#ffffff",
+              "on-primary-fixed": "#00164f",
+              "on-tertiary-fixed": "#25005a",
+              "on-secondary": "#ffffff",
+              "on-secondary-container": "#004a69",
+              "tertiary-fixed": "#eaddff",
+              "surface-container": "#e7eeff",
+              "inverse-primary": "#b6c4ff",
+              "surface-container-highest": "#d8e3fb",
+            },
+            borderRadius: {
+              DEFAULT: "0.25rem",
+              lg: "0.5rem",
+              xl: "0.75rem",
+              full: "9999px",
+            },
+            spacing: {
+              "space-xs": "0.25rem",
+              "space-lg": "1.5rem",
+              "space-sm": "0.5rem",
+              gutter: "1.5rem",
+              "space-xl": "2.25rem",
+              margin: "2rem",
+              "space-md": "1rem",
+            },
+            fontFamily: {
+              "label-sm": ["Plus Jakarta Sans"],
+              "display-hero-mobile": ["Plus Jakarta Sans"],
+              "display-hero": ["Plus Jakarta Sans"],
+              "body-lg": ["Inter"],
+              "body-md": ["Inter"],
+              "headline-sm": ["Plus Jakarta Sans"],
+              "body-sm": ["Inter"],
+              "headline-lg": ["Plus Jakarta Sans"],
+              caption: ["Inter"],
+              "label-md": ["Plus Jakarta Sans"],
+              "headline-lg-mobile": ["Plus Jakarta Sans"],
+              "headline-md": ["Plus Jakarta Sans"],
+            },
+            fontSize: {
+              "label-sm": ["12px", { lineHeight: "16px", fontWeight: "600" }],
+              "display-hero-mobile": [
+                "30px",
+                { lineHeight: "38px", letterSpacing: "-0.02em", fontWeight: "800" },
+              ],
+              "display-hero": [
+                "44px",
+                { lineHeight: "54px", letterSpacing: "-0.03em", fontWeight: "800" },
+              ],
+              "body-lg": ["16px", { lineHeight: "26px", fontWeight: "400" }],
+              "body-md": ["14px", { lineHeight: "22px", fontWeight: "400" }],
+              "headline-sm": [
+                "18px",
+                { lineHeight: "26px", letterSpacing: "0em", fontWeight: "600" },
+              ],
+              "body-sm": ["13px", { lineHeight: "18px", fontWeight: "400" }],
+              "headline-lg": [
+                "32px",
+                { lineHeight: "40px", letterSpacing: "-0.02em", fontWeight: "700" },
+              ],
+              caption: ["11px", { lineHeight: "14px", fontWeight: "500" }],
+              "label-md": ["14px", { lineHeight: "20px", fontWeight: "600" }],
+              "headline-lg-mobile": [
+                "24px",
+                { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "700" },
+              ],
+              "headline-md": [
+                "22px",
+                { lineHeight: "30px", letterSpacing: "-0.01em", fontWeight: "700" },
+              ],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      @layer base {
+        html {
+          scroll-behavior: smooth;
+        }
+        body {
+          overscroll-behavior-y: none;
+        }
+      }
+      /* Subtle elevation and custom scrollbar */
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 4px;
+      }
+    </style>
+    <meta content="web_dashboard" name="shell-type" />
+  </head>
+  <body class="bg-background text-on-surface antialiased">
+    <!-- BEGIN: MainHeader -->
+    <header
+      class="bg-surface-container-lowest border-surface-container fixed top-0 right-0 left-0 z-50 border-b shadow-sm"
+    >
+      <div class="mx-auto flex h-16 max-w-[1500px] items-center justify-between px-6">
+        <!-- Brand Logo -->
+        <div class="flex items-center space-x-3">
+          <a
+            class="flex items-center space-x-2.5 focus:outline-none"
+            data-path="build-x-student-network-profile-settings"
+            href="#"
+          >
+            <div class="relative flex h-8 w-8 items-center justify-center">
+              <svg
+                class="h-8 w-8"
+                fill="none"
+                viewBox="0 0 32 32"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path d="M7 6L14 13L9 18L2 11L7 6Z" fill="#0055F5"></path>
+                <path d="M25 6L18 13L23 18L30 11L25 6Z" fill="#00C4FF"></path>
+                <path d="M14 19L7 26L2 21L9 14L14 19Z" fill="#00C4FF"></path>
+                <path d="M18 19L25 26L30 21L23 14L18 19Z" fill="#0055F5"></path>
+              </svg>
+            </div>
+            <span class="text-headline-sm font-headline-sm text-on-surface font-bold tracking-tight"
+              >Build-X</span
+            >
+          </a>
+        </div>
+        <!-- Navigation Links -->
+        <nav
+          class="hidden h-16 items-center space-x-8 md:flex"
+          data-active-classes="text-primary font-semibold border-b-2 border-primary"
+        >
+          <a
+            class="text-on-surface-variant font-label-md text-label-md hover:text-primary border-b-2 border-transparent py-5 transition-colors"
+            data-path="build-x-student-network-profile-settings"
+            href="#"
+            >Home</a
+          >
+          <a
+            class="text-on-surface-variant font-label-md text-label-md hover:text-primary border-b-2 border-transparent py-5 transition-colors"
+            data-path="build-x-projects-directory-filter-explorer"
+            href="#"
+            >Projects</a
+          >
+          <a
+            class="text-on-surface-variant font-label-md text-label-md hover:text-primary border-b-2 border-transparent py-5 transition-colors"
+            data-path="build-x-project-upload-interface"
+            href="#"
+            >Upload Project</a
+          >
+          <a
+            class="text-on-surface-variant font-label-md text-label-md hover:text-primary border-b-2 border-transparent py-5 transition-colors"
+            data-path="build-x-explore-innovators-discovery"
+            href="#"
+            >Explore</a
+          >
+          <a
+            class="text-on-surface-variant font-label-md text-label-md hover:text-primary border-b-2 border-transparent py-5 transition-colors"
+            data-path="build-x-project-guidance-request-interface"
+            href="#"
+            >Contact</a
+          >
+        </nav>
+        <!-- Right User Controls & Notifications -->
+        <div class="flex items-center space-x-4">
+          <!-- Notification Bell with Active Indicator Badge -->
+          <a
+            aria-label="Notifications"
+            class="text-on-surface-variant hover:text-primary hover:bg-surface-container relative rounded-full p-2 transition-colors focus:outline-none"
+            data-path="build-x-student-notifications-hub"
+            href="#"
+          >
+            <span class="material-symbols-outlined align-middle text-[22px] leading-none"
+              >notifications</span
+            >
+            <span class="absolute top-1.5 right-1.5 flex h-2.5 w-2.5">
+              <span
+                class="bg-primary-container absolute inline-flex h-full w-full animate-ping rounded-full opacity-75"
+              ></span>
+              <span
+                class="bg-primary-container ring-surface-container-lowest relative inline-flex h-2.5 w-2.5 rounded-full ring-2"
+              ></span>
+            </span>
+          </a>
+          <!-- Student Profile Pill Dropdown (K. Nikhil, CSE 3rd Year) -->
+          <a
+            class="hover:bg-surface-container group hover:border-surface-variant flex items-center space-x-2.5 rounded-full border border-transparent p-1.5 pr-3 pl-2 transition-all focus:outline-none"
+            data-path="build-x-student-profile-portfolio"
+            href="#"
+          >
+            <img
+              alt="K. Nikhil Profile Avatar"
+              class="border-surface-container h-8 w-8 rounded-full border object-cover"
+              src="https://lh3.googleusercontent.com/aida-public/AB6AXuCilCA_rMu8HsEfH8NJQ5ZdWmAdH4SQdfsKXXch2QFqLpPxNiOPgUD8VUR-9b9kL4zh7-bx3pNVQwM6_ur2Idf32OZJzrXxdrwE4jMRShYCiEbhh1RiZDpLdO5fL7Y-HLF-HKjqEQ3zaj0bMP73RlK4LGFy7XkXI-C64tEUvKdaClSob0tZ7xs2S8WH3cx2fu5qjBG_QTboqDwOTf8nTZWqupA6GokAoltnOB3K2Ep2"
+            />
+            <div class="hidden text-left sm:block">
+              <p
+                class="font-label-md text-label-md text-on-surface group-hover:text-primary leading-tight font-semibold transition-colors"
+              >
+                K. Nikhil
+              </p>
+              <p class="font-caption text-caption text-on-surface-variant leading-none">
+                CSE 3rd Year
+              </p>
+            </div>
+            <span
+              class="material-symbols-outlined text-outline group-hover:text-on-surface text-[18px] transition-colors"
+              >keyboard_arrow_down</span
+            >
+          </a>
+        </div>
+      </div>
+    </header>
+    <!-- END: MainHeader -->
+    <!-- BEGIN: MainContentArea -->
+    <main class="mx-auto min-h-[calc(100vh-4rem)] w-full max-w-[1500px] px-6 py-6 pt-16">
+      <div class="flex w-full flex-col space-y-10 pb-16">
+        <!-- 1. Discovery Hero Banner (Campus Anime Vector Aesthetic) -->
+        <section
+          class="from-surface-container-low via-surface-container to-surface-container-high relative w-full overflow-hidden rounded-2xl bg-gradient-to-r p-6 shadow-sm sm:p-10 lg:p-12"
+        >
+          <!-- Background Campus Decorative Vector Shapes -->
+          <div
+            class="bg-secondary-fixed/30 pointer-events-none absolute -right-12 -bottom-16 h-96 w-96 rounded-full blur-3xl"
+          ></div>
+          <div
+            class="bg-primary-fixed/40 pointer-events-none absolute -top-20 right-1/3 h-80 w-80 rounded-full blur-2xl"
+          ></div>
+          <div class="relative z-10 flex flex-col items-center justify-between gap-8 lg:flex-row">
+            <!-- Left Content & Global Search -->
+            <div class="flex w-full flex-col space-y-4 lg:max-w-2xl">
+              <div
+                class="bg-surface-container-lowest/90 inline-flex w-fit items-center space-x-2 rounded-full px-3.5 py-1.5 shadow-sm backdrop-blur"
+              >
+                <span class="bg-primary-container flex h-2 w-2 animate-pulse rounded-full"></span>
+                <span
+                  class="text-caption font-caption text-primary font-semibold tracking-wide uppercase"
+                  >Campus Innovation Network</span
+                >
+              </div>
+              <h1
+                class="text-display-hero-mobile sm:text-display-hero font-display-hero text-on-surface tracking-tight"
+              >
+                Explore. Discover. <span class="text-primary-container">Get Inspired.</span>
+              </h1>
+              <p class="text-body-lg font-body-lg text-on-surface-variant max-w-xl">
+                Connect with student innovators, explore cross-departmental verified projects, and
+                discover trending technologies built across campus laboratories.
+              </p>
+              <!-- Global Discovery Search Bar -->
+              <div class="w-full pt-2">
+                <div
+                  class="bg-surface-container-lowest focus-within:ring-primary-container relative flex w-full items-center rounded-xl p-1.5 shadow-md transition-all focus-within:ring-2"
+                >
+                  <span class="material-symbols-outlined text-outline mr-2 ml-3 select-none"
+                    >search</span
+                  >
+                  <input
+                    class="text-body-md font-body-md text-on-surface placeholder:text-outline w-full border-0 bg-transparent px-1 focus:ring-0 focus:outline-none"
+                    id="globalSearchInput"
+                    placeholder="Search projects, student innovators, tech stacks, or departments..."
+                    type="text"
+                  />
+                  <button
+                    class="bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md flex shrink-0 items-center space-x-1.5 rounded-lg px-5 py-2.5 shadow-sm transition-colors"
+                    type="button"
+                  >
+                    <span>Explore</span>
+                    <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                  </button>
+                </div>
+                <!-- Quick Trending Tags -->
+                <div class="flex flex-wrap items-center gap-2 pt-3.5">
+                  <span
+                    class="text-caption font-caption text-on-surface-variant mr-1 font-semibold tracking-wider uppercase"
+                    >Trending:</span
+                  >
+                  <button
+                    class="bg-surface-container-lowest hover:bg-primary-fixed text-primary-container font-label-sm text-label-sm rounded-full px-3 py-1 shadow-sm transition-colors"
+                  >
+                    AI/ML
+                  </button>
+                  <button
+                    class="bg-surface-container-lowest hover:bg-primary-fixed text-primary-container font-label-sm text-label-sm rounded-full px-3 py-1 shadow-sm transition-colors"
+                  >
+                    IoT Sensors
+                  </button>
+                  <button
+                    class="bg-surface-container-lowest hover:bg-primary-fixed text-primary-container font-label-sm text-label-sm rounded-full px-3 py-1 shadow-sm transition-colors"
+                  >
+                    Cybersecurity
+                  </button>
+                  <button
+                    class="bg-surface-container-lowest hover:bg-primary-fixed text-primary-container font-label-sm text-label-sm rounded-full px-3 py-1 shadow-sm transition-colors"
+                  >
+                    React 19
+                  </button>
+                  <button
+                    class="bg-surface-container-lowest hover:bg-primary-fixed text-primary-container font-label-sm text-label-sm rounded-full px-3 py-1 shadow-sm transition-colors"
+                  >
+                    PyTorch
+                  </button>
+                  <button
+                    class="bg-surface-container-lowest hover:bg-primary-fixed text-primary-container font-label-sm text-label-sm rounded-full px-3 py-1 shadow-sm transition-colors"
+                  >
+                    Robotics
+                  </button>
+                </div>
+              </div>
+            </div>
+            <!-- Right Visual Feature Artwork -->
+            <div class="flex w-full shrink-0 justify-center lg:w-auto lg:justify-end">
+              <div
+                class="bg-surface-container-lowest relative flex h-56 w-72 items-center justify-center overflow-hidden rounded-2xl shadow-lg sm:h-64 sm:w-80"
+              >
+                <img
+                  class="h-full w-full object-cover"
+                  data-alt="Digital anime-inspired illustration of vibrant Indian university engineering students coding on laptops, holding robotics equipment and drone frames against a sunny futuristic university campus background with modern glass academic buildings and blue sky with fluffy white clouds, high contrast crisp clean vector palette"
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuCmOjP-62nKvYpJOucZNcntYLqKO5y3KE2FMnRAWmpSOXKn8ZoYF9R29GlCUqy9JP2UOB6j4cBtSy82JQniGAWjP5-LeNxzwQN4CxH9VcXfYsKhLDs1JimDmllBWxtQM6e-_sVsOpmvD14FDCful9YMLE2Th6UuJbAjazGP7j1oJXCDA8SugjPtlrpdPlldKVo7vUzTwgS4C_-DQKrISWbWaolL4Q6v86QmhO8RM9MB"
+                />
+                <div
+                  class="from-primary/70 absolute inset-0 bg-gradient-to-t via-transparent to-transparent"
+                ></div>
+                <!-- Floating Feature Badges stacked in illustration -->
+                <div
+                  class="bg-surface-container-lowest/90 absolute right-3 bottom-3 left-3 flex items-center justify-between rounded-xl px-3 py-2 shadow-md backdrop-blur"
+                >
+                  <div class="flex items-center space-x-2">
+                    <span
+                      class="material-symbols-outlined text-primary-container text-[20px]"
+                      style="font-variation-settings: &quot;FILL&quot; 1"
+                      >verified</span
+                    >
+                    <div>
+                      <p class="text-caption font-caption text-on-surface font-semibold">
+                        Campus Verified
+                      </p>
+                      <p class="text-caption font-caption text-on-surface-variant">
+                        Peer &amp; Faculty Reviewed
+                      </p>
+                    </div>
+                  </div>
+                  <span
+                    class="text-label-sm font-label-sm bg-primary-fixed text-primary rounded-full px-2.5 py-0.5 font-bold"
+                    >120+ Live</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <!-- 2. Academic Department Filter Navigation -->
+        <section class="flex flex-col space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <span class="material-symbols-outlined text-primary text-[20px]">apartment</span>
+              <h2 class="text-headline-sm font-headline-sm text-on-surface font-bold">
+                Explore by Department
+              </h2>
+            </div>
+            <span class="text-caption font-caption text-on-surface-variant"
+              >Filter cross-departmental showcases</span
+            >
+          </div>
+          <!-- Department Filter Badges Horizontal Slider -->
+          <div
+            class="flex scrollbar-none items-center space-x-2.5 overflow-x-auto pb-1"
+            id="deptPillRow"
+          >
+            <button
+              class="dept-pill active bg-primary-container text-on-primary font-label-md text-label-md flex items-center space-x-2 rounded-xl px-4 py-2 whitespace-nowrap shadow-sm transition-all"
+            >
+              <span>All Departments</span>
+              <span
+                class="bg-surface-container-lowest/25 text-on-primary text-caption font-caption rounded-full px-2 py-0.5 font-bold"
+                >86</span
+              >
+            </button>
+            <button
+              class="dept-pill bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-md text-label-md flex items-center space-x-2 rounded-xl px-4 py-2 whitespace-nowrap shadow-sm transition-all"
+            >
+              <span>CSE</span>
+              <span
+                class="bg-surface-container-high text-on-surface-variant text-caption font-caption rounded-full px-2 py-0.5 font-medium"
+                >32</span
+              >
+            </button>
+            <button
+              class="dept-pill bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-md text-label-md flex items-center space-x-2 rounded-xl px-4 py-2 whitespace-nowrap shadow-sm transition-all"
+            >
+              <span>IT</span>
+              <span
+                class="bg-surface-container-high text-on-surface-variant text-caption font-caption rounded-full px-2 py-0.5 font-medium"
+                >18</span
+              >
+            </button>
+            <button
+              class="dept-pill bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-md text-label-md flex items-center space-x-2 rounded-xl px-4 py-2 whitespace-nowrap shadow-sm transition-all"
+            >
+              <span>ECE</span>
+              <span
+                class="bg-surface-container-high text-on-surface-variant text-caption font-caption rounded-full px-2 py-0.5 font-medium"
+                >14</span
+              >
+            </button>
+            <button
+              class="dept-pill bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-md text-label-md flex items-center space-x-2 rounded-xl px-4 py-2 whitespace-nowrap shadow-sm transition-all"
+            >
+              <span>EEE</span>
+              <span
+                class="bg-surface-container-high text-on-surface-variant text-caption font-caption rounded-full px-2 py-0.5 font-medium"
+                >9</span
+              >
+            </button>
+            <button
+              class="dept-pill bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-md text-label-md flex items-center space-x-2 rounded-xl px-4 py-2 whitespace-nowrap shadow-sm transition-all"
+            >
+              <span>CSD</span>
+              <span
+                class="bg-surface-container-high text-on-surface-variant text-caption font-caption rounded-full px-2 py-0.5 font-medium"
+                >6</span
+              >
+            </button>
+            <button
+              class="dept-pill bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-md text-label-md flex items-center space-x-2 rounded-xl px-4 py-2 whitespace-nowrap shadow-sm transition-all"
+            >
+              <span>CSM</span>
+              <span
+                class="bg-surface-container-high text-on-surface-variant text-caption font-caption rounded-full px-2 py-0.5 font-medium"
+                >4</span
+              >
+            </button>
+            <button
+              class="dept-pill bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-md text-label-md flex items-center space-x-2 rounded-xl px-4 py-2 whitespace-nowrap shadow-sm transition-all"
+            >
+              <span>Mechanical</span>
+              <span
+                class="bg-surface-container-high text-on-surface-variant text-caption font-caption rounded-full px-2 py-0.5 font-medium"
+                >3</span
+              >
+            </button>
+            <button
+              class="dept-pill bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-md text-label-md flex items-center space-x-2 rounded-xl px-4 py-2 whitespace-nowrap shadow-sm transition-all"
+            >
+              <span>Civil</span>
+              <span
+                class="bg-surface-container-high text-on-surface-variant text-caption font-caption rounded-full px-2 py-0.5 font-medium"
+                >2</span
+              >
+            </button>
+          </div>
+        </section>
+        <!-- 3. Browse by Domain & Category Cards -->
+        <section class="flex flex-col space-y-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-headline-md font-headline-md text-on-surface font-bold">
+                Browse by Domain
+              </h2>
+              <p class="text-body-md font-body-md text-on-surface-variant">
+                Dive into specialized student work across key focus areas.
+              </p>
+            </div>
+            <a
+              class="text-label-md font-label-md text-primary hover:text-primary-container hidden items-center space-x-1 font-semibold transition-colors sm:inline-flex"
+              href="#"
+            >
+              <span>All Domains</span>
+              <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+            </a>
+          </div>
+          <!-- 6 Rich Category Cards Bento Grid -->
+          <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <!-- Domain 1: AI / ML -->
+            <a
+              class="group bg-surface-container-lowest relative flex flex-col justify-between overflow-hidden rounded-2xl p-6 shadow-sm transition-all hover:shadow-md"
+              href="#"
+            >
+              <div
+                class="bg-primary-fixed/40 absolute -top-8 -right-8 h-28 w-28 rounded-full transition-transform duration-300 group-hover:scale-125"
+              ></div>
+              <div class="relative z-10 flex flex-col space-y-4">
+                <div
+                  class="bg-primary/10 text-primary group-hover:bg-primary-container group-hover:text-on-primary flex h-12 w-12 items-center justify-center rounded-xl shadow-sm transition-colors"
+                >
+                  <span class="material-symbols-outlined text-[26px]">psychology</span>
+                </div>
+                <div>
+                  <h3
+                    class="text-headline-sm font-headline-sm text-on-surface group-hover:text-primary font-bold transition-colors"
+                  >
+                    Artificial Intelligence &amp; ML
+                  </h3>
+                  <p class="text-body-sm font-body-sm text-on-surface-variant mt-1">
+                    LLMs, computer vision, autonomous agents, and predictive academic data models.
+                  </p>
+                </div>
+              </div>
+              <div class="relative z-10 mt-4 flex items-center justify-between pt-5">
+                <span
+                  class="text-label-sm font-label-sm text-primary bg-primary-fixed/60 rounded-full px-3 py-1 font-semibold"
+                  >18 Projects</span
+                >
+                <span
+                  class="material-symbols-outlined text-outline group-hover:text-primary text-[20px] transition-all group-hover:translate-x-1"
+                  >arrow_forward</span
+                >
+              </div>
+            </a>
+            <!-- Domain 2: IoT & Hardware -->
+            <a
+              class="group bg-surface-container-lowest relative flex flex-col justify-between overflow-hidden rounded-2xl p-6 shadow-sm transition-all hover:shadow-md"
+              href="#"
+            >
+              <div
+                class="bg-secondary-fixed/50 absolute -top-8 -right-8 h-28 w-28 rounded-full transition-transform duration-300 group-hover:scale-125"
+              ></div>
+              <div class="relative z-10 flex flex-col space-y-4">
+                <div
+                  class="bg-secondary/10 text-secondary group-hover:bg-secondary group-hover:text-on-secondary flex h-12 w-12 items-center justify-center rounded-xl shadow-sm transition-colors"
+                >
+                  <span class="material-symbols-outlined text-[26px]">sensors</span>
+                </div>
+                <div>
+                  <h3
+                    class="text-headline-sm font-headline-sm text-on-surface group-hover:text-secondary font-bold transition-colors"
+                  >
+                    Internet of Things &amp; Hardware
+                  </h3>
+                  <p class="text-body-sm font-body-sm text-on-surface-variant mt-1">
+                    Smart agriculture drones, microcontrollers, telemetry systems, and sensor
+                    arrays.
+                  </p>
+                </div>
+              </div>
+              <div class="relative z-10 mt-4 flex items-center justify-between pt-5">
+                <span
+                  class="text-label-sm font-label-sm text-secondary bg-secondary-fixed/70 rounded-full px-3 py-1 font-semibold"
+                  >14 Projects</span
+                >
+                <span
+                  class="material-symbols-outlined text-outline group-hover:text-secondary text-[20px] transition-all group-hover:translate-x-1"
+                  >arrow_forward</span
+                >
+              </div>
+            </a>
+            <!-- Domain 3: Cybersecurity -->
+            <a
+              class="group bg-surface-container-lowest relative flex flex-col justify-between overflow-hidden rounded-2xl p-6 shadow-sm transition-all hover:shadow-md"
+              href="#"
+            >
+              <div
+                class="bg-tertiary-fixed/50 absolute -top-8 -right-8 h-28 w-28 rounded-full transition-transform duration-300 group-hover:scale-125"
+              ></div>
+              <div class="relative z-10 flex flex-col space-y-4">
+                <div
+                  class="bg-tertiary/10 text-tertiary group-hover:bg-tertiary group-hover:text-on-tertiary flex h-12 w-12 items-center justify-center rounded-xl shadow-sm transition-colors"
+                >
+                  <span class="material-symbols-outlined text-[26px]">security</span>
+                </div>
+                <div>
+                  <h3
+                    class="text-headline-sm font-headline-sm text-on-surface group-hover:text-tertiary font-bold transition-colors"
+                  >
+                    Cybersecurity &amp; Threat Intel
+                  </h3>
+                  <p class="text-body-sm font-body-sm text-on-surface-variant mt-1">
+                    Intrusion detection, Snort rulesets, penetration analysis, and secure campus
+                    protocols.
+                  </p>
+                </div>
+              </div>
+              <div class="relative z-10 mt-4 flex items-center justify-between pt-5">
+                <span
+                  class="text-label-sm font-label-sm text-tertiary bg-tertiary-fixed/80 rounded-full px-3 py-1 font-semibold"
+                  >9 Projects</span
+                >
+                <span
+                  class="material-symbols-outlined text-outline group-hover:text-tertiary text-[20px] transition-all group-hover:translate-x-1"
+                  >arrow_forward</span
+                >
+              </div>
+            </a>
+            <!-- Domain 4: Healthcare & Biomedical -->
+            <a
+              class="group bg-surface-container-lowest relative flex flex-col justify-between overflow-hidden rounded-2xl p-6 shadow-sm transition-all hover:shadow-md"
+              href="#"
+            >
+              <div
+                class="bg-error-container/40 absolute -top-8 -right-8 h-28 w-28 rounded-full transition-transform duration-300 group-hover:scale-125"
+              ></div>
+              <div class="relative z-10 flex flex-col space-y-4">
+                <div
+                  class="bg-error/10 text-error group-hover:bg-error group-hover:text-on-error flex h-12 w-12 items-center justify-center rounded-xl shadow-sm transition-colors"
+                >
+                  <span class="material-symbols-outlined text-[26px]">vital_signs</span>
+                </div>
+                <div>
+                  <h3
+                    class="text-headline-sm font-headline-sm text-on-surface group-hover:text-error font-bold transition-colors"
+                  >
+                    Healthcare &amp; Biomedical Tech
+                  </h3>
+                  <p class="text-body-sm font-body-sm text-on-surface-variant mt-1">
+                    Patient telemetry, BLE diagnostic vitals, and real-time medical clinic alerts.
+                  </p>
+                </div>
+              </div>
+              <div class="relative z-10 mt-4 flex items-center justify-between pt-5">
+                <span
+                  class="text-label-sm font-label-sm text-error bg-error-container/70 rounded-full px-3 py-1 font-semibold"
+                  >11 Projects</span
+                >
+                <span
+                  class="material-symbols-outlined text-outline group-hover:text-error text-[20px] transition-all group-hover:translate-x-1"
+                  >arrow_forward</span
+                >
+              </div>
+            </a>
+            <!-- Domain 5: Sustainability & Clean Energy -->
+            <a
+              class="group bg-surface-container-lowest relative flex flex-col justify-between overflow-hidden rounded-2xl p-6 shadow-sm transition-all hover:shadow-md"
+              href="#"
+            >
+              <div
+                class="bg-secondary-fixed-dim/40 absolute -top-8 -right-8 h-28 w-28 rounded-full transition-transform duration-300 group-hover:scale-125"
+              ></div>
+              <div class="relative z-10 flex flex-col space-y-4">
+                <div
+                  class="bg-secondary-container/20 text-on-secondary-container group-hover:bg-secondary-container group-hover:text-on-secondary-container flex h-12 w-12 items-center justify-center rounded-xl shadow-sm transition-colors"
+                >
+                  <span class="material-symbols-outlined text-[26px]">eco</span>
+                </div>
+                <div>
+                  <h3
+                    class="text-headline-sm font-headline-sm text-on-surface group-hover:text-secondary font-bold transition-colors"
+                  >
+                    Sustainability &amp; Clean Energy
+                  </h3>
+                  <p class="text-body-sm font-body-sm text-on-surface-variant mt-1">
+                    Solar microgrids, intelligent waste routing, and automated campus utility
+                    tracking.
+                  </p>
+                </div>
+              </div>
+              <div class="relative z-10 mt-4 flex items-center justify-between pt-5">
+                <span
+                  class="text-label-sm font-label-sm text-on-secondary-container bg-secondary-fixed/80 rounded-full px-3 py-1 font-semibold"
+                  >8 Projects</span
+                >
+                <span
+                  class="material-symbols-outlined text-outline group-hover:text-secondary text-[20px] transition-all group-hover:translate-x-1"
+                  >arrow_forward</span
+                >
+              </div>
+            </a>
+            <!-- Domain 6: Web & Mobile Applications -->
+            <a
+              class="group bg-surface-container-lowest relative flex flex-col justify-between overflow-hidden rounded-2xl p-6 shadow-sm transition-all hover:shadow-md"
+              href="#"
+            >
+              <div
+                class="bg-primary-fixed/50 absolute -top-8 -right-8 h-28 w-28 rounded-full transition-transform duration-300 group-hover:scale-125"
+              ></div>
+              <div class="relative z-10 flex flex-col space-y-4">
+                <div
+                  class="bg-primary-container/10 text-primary-container group-hover:bg-primary-container group-hover:text-on-primary flex h-12 w-12 items-center justify-center rounded-xl shadow-sm transition-colors"
+                >
+                  <span class="material-symbols-outlined text-[26px]">devices</span>
+                </div>
+                <div>
+                  <h3
+                    class="text-headline-sm font-headline-sm text-on-surface group-hover:text-primary-container font-bold transition-colors"
+                  >
+                    Web &amp; Mobile Applications
+                  </h3>
+                  <p class="text-body-sm font-body-sm text-on-surface-variant mt-1">
+                    Student portals, collaborative notes, timetable schedulers, and decentralized
+                    tools.
+                  </p>
+                </div>
+              </div>
+              <div class="relative z-10 mt-4 flex items-center justify-between pt-5">
+                <span
+                  class="text-label-sm font-label-sm text-primary bg-primary-fixed/70 rounded-full px-3 py-1 font-semibold"
+                  >22 Projects</span
+                >
+                <span
+                  class="material-symbols-outlined text-outline group-hover:text-primary-container text-[20px] transition-all group-hover:translate-x-1"
+                  >arrow_forward</span
+                >
+              </div>
+            </a>
+          </div>
+        </section>
+        <!-- 4. Discover Student Innovators Campus Peer Network Spotlight -->
+
+        <!-- 5. Trending Campus Technologies Interactive Cloud -->
+
+        <!-- 6. Featured Verified Projects Spotlight Row -->
+        <section class="flex flex-col space-y-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="flex items-center space-x-2">
+                <span
+                  class="material-symbols-outlined text-primary-container text-[24px]"
+                  style="font-variation-settings: &quot;FILL&quot; 1"
+                  >verified</span
+                >
+                <h2 class="text-headline-md font-headline-md text-on-surface font-bold">
+                  Featured Verified Projects
+                </h2>
+              </div>
+              <p class="text-body-md font-body-md text-on-surface-variant">
+                Top-rated capstones and innovation lab initiatives verified this month.
+              </p>
+            </div>
+            <a
+              class="text-label-md font-label-md text-primary hover:text-primary-container inline-flex items-center space-x-1 font-semibold transition-colors"
+              href="#"
+            >
+              <span>View All 86 Projects</span>
+              <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+            </a>
+          </div>
+          <!-- 3 High Fidelity Project Tiles Grid -->
+          <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <!-- Project 1: CampusAssist AI -->
+            <div
+              class="group bg-surface-container-lowest flex flex-col justify-between overflow-hidden rounded-2xl shadow-sm transition-all hover:shadow-xl"
+            >
+              <div>
+                <!-- Thumbnail Media Container -->
+                <div class="bg-surface-container-high relative aspect-video w-full overflow-hidden">
+                  <img
+                    class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    data-alt="Futuristic neon glowing AI digital chip with glowing circuit lines and artificial intelligence neural interface banner in deep blue cyan tones"
+                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuDjqr3J-IQ8QG5Wha7xfBKvECpsx--ITwkbUZIx_cF-k1TtH-Q6zkNAXUzjogQJN0U-XQMXZbfX3FVigrtfQ15QIQ4UZ_0dD_2pMOYApImRzxhROMTCXMlGoLYVIx2eRF3lmsgeMGE5f4bzQrx6exOZ-kZnFjHtKqbu7CH-YGsOH9sogiMlC3xazvHLR2rODk6alh1KulxGD4GZnAaPr0TClUsTuaKIQfGE5ERCxbpb"
+                  />
+                  <!-- Top Category Pill Overlay -->
+                  <div
+                    class="bg-surface-container-lowest/90 text-caption font-caption text-primary absolute top-3 left-3 rounded-full px-3 py-1 font-bold shadow-sm backdrop-blur"
+                  >
+                    AI / ML
+                  </div>
+                  <!-- Verification Shield Icon -->
+                  <div
+                    class="bg-primary-container text-on-primary absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full shadow-md"
+                  >
+                    <span
+                      class="material-symbols-outlined text-[18px]"
+                      style="font-variation-settings: &quot;FILL&quot; 1"
+                      >verified</span
+                    >
+                  </div>
+                </div>
+                <!-- Project Body Content -->
+                <div class="p-5">
+                  <h3
+                    class="text-headline-sm font-headline-sm text-on-surface group-hover:text-primary font-bold transition-colors"
+                  >
+                    CampusAssist AI
+                  </h3>
+                  <p class="text-body-sm font-body-sm text-on-surface-variant mt-2 line-clamp-2">
+                    An intelligent LLM assistant trained on syllabus and campus administrative
+                    bylaws to assist students with schedule inquiries and academic guidance.
+                  </p>
+                </div>
+              </div>
+              <!-- Author & Collaborator Footer -->
+              <div
+                class="border-surface-container flex items-center justify-between border-t px-5 pt-3 pb-5"
+              >
+                <div class="flex items-center space-x-2.5">
+                  <img
+                    class="ring-surface-container h-8 w-8 rounded-full object-cover ring-1"
+                    data-alt="Circular avatar portrait of Indian college student Nikhil smiling wearing blue hoodie"
+                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuBTWAeP_XMg7paYs3ClzjwsXX4tqp3itptvrmtx3L95yxJ-VEFh1S8-QyqcLliMsSyTOSMDUhCVHJ96B5fnMCIxQEy1ldHxQbkIaQJvedDJIwcHjXUqjuRkSh5ozqfhTNAg-bFzbERlBnvCGPTutfhNo_wqRB6xlBanZZ-7v9lAowfm10KIvYaUJ81z16wvLNWiY_noOTb7lmZH88sx43uO0EcAwk-e9qh_cV2opK8p"
+                  />
+                  <div class="flex flex-col">
+                    <span
+                      class="text-label-sm font-label-sm text-on-surface leading-tight font-semibold"
+                      >K. Nikhil</span
+                    >
+                    <span class="text-caption font-caption text-on-surface-variant">Team Lead</span>
+                  </div>
+                </div>
+                <div class="flex items-center space-x-2">
+                  <span
+                    class="bg-primary-fixed text-primary text-caption font-caption rounded-md px-2 py-0.5 font-bold"
+                    >CSE</span
+                  >
+                  <div
+                    class="text-on-surface-variant text-caption font-caption flex items-center space-x-1"
+                  >
+                    <span class="material-symbols-outlined text-[16px]">group</span>
+                    <span>4</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Project 2: AgroDrone -->
+            <div
+              class="group bg-surface-container-lowest flex flex-col justify-between overflow-hidden rounded-2xl shadow-sm transition-all hover:shadow-xl"
+            >
+              <div>
+                <!-- Thumbnail Media Container -->
+                <div class="bg-surface-container-high relative aspect-video w-full overflow-hidden">
+                  <img
+                    class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    data-alt="High tech quadcopter drone hovering over green agricultural test farm fields equipped with multispectral sensors and camera against blue sky"
+                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuAXQXkro2JQFuSwV_RINksufvF44_5y7MCBZIDcEbXgfSqXrkTImkSaWP7hQEAgXz7ljpgJX14usXHySsqBSU0gyRozOU0oH9yYCzrYtxeilCmR3xBpFIFnTwkhfXhUvgh73BxJXNpURFfvWc4ECE7BaDWZrkcZ7ITnEI4qF6r924_gf88d6oXHGBGSynKgFJQjJtasuFnZK03SeKwcwN2U_dc_fo3g7f2V2p6-HcSf"
+                  />
+                  <!-- Top Category Pill Overlay -->
+                  <div
+                    class="bg-surface-container-lowest/90 text-caption font-caption text-secondary absolute top-3 left-3 rounded-full px-3 py-1 font-bold shadow-sm backdrop-blur"
+                  >
+                    IoT &amp; Robotics
+                  </div>
+                  <!-- Verification Shield Icon -->
+                  <div
+                    class="bg-primary-container text-on-primary absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full shadow-md"
+                  >
+                    <span
+                      class="material-symbols-outlined text-[18px]"
+                      style="font-variation-settings: &quot;FILL&quot; 1"
+                      >verified</span
+                    >
+                  </div>
+                </div>
+                <!-- Project Body Content -->
+                <div class="p-5">
+                  <h3
+                    class="text-headline-sm font-headline-sm text-on-surface group-hover:text-primary font-bold transition-colors"
+                  >
+                    AgroDrone
+                  </h3>
+                  <p class="text-body-sm font-body-sm text-on-surface-variant mt-2 line-clamp-2">
+                    Autonomous drone equipped with multispectral sensor telemetry for precision
+                    agriculture, soil moisture tracking, and crop disease mapping.
+                  </p>
+                </div>
+              </div>
+              <!-- Author & Collaborator Footer -->
+              <div
+                class="border-surface-container flex items-center justify-between border-t px-5 pt-3 pb-5"
+              >
+                <div class="flex items-center space-x-2.5">
+                  <img
+                    class="ring-surface-container h-8 w-8 rounded-full object-cover ring-1"
+                    data-alt="Avatar portrait of Indian engineering student Harsha smiling with glasses"
+                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuALjqxj2YElMeTSFYmthF_QbGks-BgZObjF9fLoYTHeue0kVGRSW-j7rpa1c4bZj5tRPZsyjPXif5AFIn34oSPlaU4ll62DAmHlVSppPGO5oZIgfUMlbR7JeWmo_bDlumSy6Pt9AnhpYJ5OFlP452EVfTIEi32LJ8JXsSjAkbwtc7KE-ezqnsGhlNrXydvXOPd8pBF2xQq8ienG0ZaOjhYtYfQjMfat53dYcY7SL4sb"
+                  />
+                  <div class="flex flex-col">
+                    <span
+                      class="text-label-sm font-label-sm text-on-surface leading-tight font-semibold"
+                      >P. Harsha</span
+                    >
+                    <span class="text-caption font-caption text-on-surface-variant">Team Lead</span>
+                  </div>
+                </div>
+                <div class="flex items-center space-x-2">
+                  <span
+                    class="bg-secondary-fixed text-secondary text-caption font-caption rounded-md px-2 py-0.5 font-bold"
+                    >ECE</span
+                  >
+                  <div
+                    class="text-on-surface-variant text-caption font-caption flex items-center space-x-1"
+                  >
+                    <span class="material-symbols-outlined text-[16px]">group</span>
+                    <span>3</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Project 3: SafeNet -->
+            <div
+              class="group bg-surface-container-lowest flex flex-col justify-between overflow-hidden rounded-2xl shadow-sm transition-all hover:shadow-xl"
+            >
+              <div>
+                <!-- Thumbnail Media Container -->
+                <div class="bg-surface-container-high relative aspect-video w-full overflow-hidden">
+                  <img
+                    class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    data-alt="Glowing blue digital cybersecurity shield emblem floating in a dark matrix data center server infrastructure background"
+                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuCwwLRQD6lnqVHLORpcycs6iNFaXOPseDNLUAEsFW_5hqQkYeu_xHNmrDuncM_Kn9tTdHyQqD9xkKfDK3_MlDuD6g59OSwjreVFx5okIUpmAjZAg5sBfvFdt16Hj2IHQXcBrJT-Fbjjf6YaD_kgu3o1o4Lvfzya928GiVZPRdiHbhNAaipeXg8a1RkkOhPLU-te8EdOGJcbwZeO62yWQlM25E_LuhQJnK9HHfDWgRfo"
+                  />
+                  <!-- Top Category Pill Overlay -->
+                  <div
+                    class="bg-surface-container-lowest/90 text-caption font-caption text-tertiary absolute top-3 left-3 rounded-full px-3 py-1 font-bold shadow-sm backdrop-blur"
+                  >
+                    Cybersecurity
+                  </div>
+                  <!-- Verification Shield Icon -->
+                  <div
+                    class="bg-primary-container text-on-primary absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full shadow-md"
+                  >
+                    <span
+                      class="material-symbols-outlined text-[18px]"
+                      style="font-variation-settings: &quot;FILL&quot; 1"
+                      >verified</span
+                    >
+                  </div>
+                </div>
+                <!-- Project Body Content -->
+                <div class="p-5">
+                  <h3
+                    class="text-headline-sm font-headline-sm text-on-surface group-hover:text-primary font-bold transition-colors"
+                  >
+                    SafeNet
+                  </h3>
+                  <p class="text-body-sm font-body-sm text-on-surface-variant mt-2 line-clamp-2">
+                    Next-generation network threat detection utilizing deep packet inspection and
+                    heuristic machine learning to prevent university intranet breaches.
+                  </p>
+                </div>
+              </div>
+              <!-- Author & Collaborator Footer -->
+              <div
+                class="border-surface-container flex items-center justify-between border-t px-5 pt-3 pb-5"
+              >
+                <div class="flex items-center space-x-2.5">
+                  <img
+                    class="ring-surface-container h-8 w-8 rounded-full object-cover ring-1"
+                    data-alt="Avatar portrait of Indian college student Charan smiling in IT lab"
+                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuCU5Vmyk4odPew1OGeIMyjDq8HncgeVWshLOpvd_sqRdXgYAm8-I6qrFp4SGAOTaI_YsasuNCChZThj1oaCVj1plhTOrmCp_gVhQHeqsr_in_RmFaHQVOTiSqMthbSx5LOhj5YIvPzau7VxvK19U935D5dYdUerLGYg1__zbilUe7wiCgsSwb40aVyDJz8pU_AypcxKHS59Y6wocYWjNoDZyVEvO47aRAyTTec2DSqL"
+                  />
+                  <div class="flex flex-col">
+                    <span
+                      class="text-label-sm font-label-sm text-on-surface leading-tight font-semibold"
+                      >M. Charan</span
+                    >
+                    <span class="text-caption font-caption text-on-surface-variant">Team Lead</span>
+                  </div>
+                </div>
+                <div class="flex items-center space-x-2">
+                  <span
+                    class="bg-tertiary-fixed text-tertiary text-caption font-caption rounded-md px-2 py-0.5 font-bold"
+                    >IT</span
+                  >
+                  <div
+                    class="text-on-surface-variant text-caption font-caption flex items-center space-x-1"
+                  >
+                    <span class="material-symbols-outlined text-[16px]">group</span>
+                    <span>5</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <!-- 7. Innovation Network Call to Action Banner -->
+        <section
+          class="from-primary via-primary-container to-secondary-container text-on-primary flex flex-col items-center justify-between gap-6 rounded-2xl bg-gradient-to-r p-8 shadow-lg sm:p-10 md:flex-row"
+        >
+          <div class="flex flex-col space-y-2 text-center md:text-left">
+            <h3 class="text-headline-lg font-headline-lg font-bold tracking-tight">
+              Have an innovative project in your campus lab?
+            </h3>
+            <p class="text-body-lg font-body-lg text-on-primary-container max-w-xl">
+              Upload your repository, invite multidisciplinary teammates, and undergo peer
+              verification to receive official campus recognition.
+            </p>
+          </div>
+          <div class="flex shrink-0 items-center space-x-4">
+            <a
+              class="bg-surface-container-lowest hover:bg-surface-container text-primary font-label-md text-label-md flex items-center space-x-2 rounded-xl px-6 py-3 shadow-md transition-all"
+              href="#"
+            >
+              <span class="material-symbols-outlined text-[20px]">cloud_upload</span>
+              <span>Upload Project</span>
+            </a>
+            <a
+              class="bg-primary/30 hover:bg-primary/50 text-on-primary font-label-md text-label-md border-surface-container-lowest/30 rounded-xl border px-5 py-3 transition-all"
+              href="#"
+            >
+              Review Guidelines
+            </a>
+          </div>
+        </section>
+      </div>
+      <script>
+        // Simple interactive toggle for Department pills
+        document.querySelectorAll("#deptPillRow .dept-pill").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll("#deptPillRow .dept-pill").forEach((b) => {
+              b.classList.remove("bg-primary-container", "text-on-primary");
+              b.classList.add("bg-surface-container-lowest", "text-on-surface");
+            });
+            btn.classList.remove("bg-surface-container-lowest", "text-on-surface");
+            btn.classList.add("bg-primary-container", "text-on-primary");
+          });
+        });
+
+        // Follow / Unfollow interactive button state
+        document.querySelectorAll(".follow-btn").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.preventDefault();
+            const isFollowing = btn.textContent.includes("Following");
+            if (isFollowing) {
+              btn.innerHTML = `<span class="material-symbols-outlined text-[18px]">person_add</span><span>+ Follow</span>`;
+              btn.classList.remove("bg-surface-container", "text-on-surface");
+              btn.classList.add("bg-surface-container-low", "text-primary-container");
+            } else {
+              btn.innerHTML = `<span class="material-symbols-outlined text-[18px] text-primary" style="font-variation-settings: 'FILL' 1;">check</span><span>Following</span>`;
+              btn.classList.remove("bg-surface-container-low", "text-primary-container");
+              btn.classList.add("bg-surface-container", "text-on-surface");
+            }
+          });
+        });
+
+        // Technology Tags Selection
+        document.querySelectorAll("#techCloud .tech-tag").forEach((tag) => {
+          tag.addEventListener("click", () => {
+            tag.classList.toggle("ring-2");
+            tag.classList.toggle("ring-primary-container");
+          });
+        });
+      </script>
+    </main>
+    <!-- END: MainContentArea -->
+
+    <span id="PING_CONTENT_PUSH_NOTIFICATION" style="display: none"></span>
+  </body>
+</html>

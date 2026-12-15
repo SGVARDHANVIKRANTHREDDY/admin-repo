@@ -1,0 +1,1000 @@
+<!doctype html>
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Build-X — Student Innovation Hub</title>
+    <!-- Tailwind CSS v3 with Plugins -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <!-- Custom Tailwind Configuration -->
+    <script id="tailwind-config">
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              brand: {
+                50: "#eff6ff",
+                100: "#dbeafe",
+                500: "#005af0",
+                600: "#0052db",
+                700: "#0043b3",
+                dark: "#0b1329",
+                footer: "#0b162c",
+              },
+            },
+            fontFamily: {
+              sans: ['"Plus Jakarta Sans"', "Inter", "system-ui", "sans-serif"],
+            },
+          },
+        },
+      };
+    </script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <style data-purpose="custom-styling">
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        color: #0f172a;
+        overflow-x: hidden;
+      }
+      .journey-path {
+        stroke-dasharray: 6, 6;
+      }
+    </style>
+    <meta content="web_standard" name="shell-type" />
+  </head>
+  <body class="bg-[#fcfdfe] text-slate-800 antialiased selection:bg-blue-500 selection:text-white">
+    <!-- BEGIN: NavigationBar -->
+    <header class="sticky top-0 z-50 w-full border-b border-slate-100 bg-white">
+      <div class="mx-auto flex h-20 max-w-7xl items-center justify-between px-6">
+        <!-- Brand Logo -->
+        <a class="flex items-center gap-3" href="#">
+          <div class="flex h-9 w-9 items-center justify-center">
+            <svg class="h-9 w-9" fill="none" viewbox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+              <path
+                d="M10 8L22 20L10 32"
+                stroke="#0055F5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="5.5"
+              ></path>
+              <path
+                d="M30 8L18 20L30 32"
+                stroke="#00B4D8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="5.5"
+              ></path>
+            </svg>
+          </div>
+          <span class="text-2xl font-extrabold tracking-tight text-[#0c1836]">Build-X</span>
+        </a>
+        <!-- Center Nav Links -->
+        <nav class="hidden items-center gap-9 text-[15px] font-semibold text-slate-600 md:flex">
+          <a
+            class="relative py-2 text-blue-600 after:absolute after:bottom-0 after:left-0 after:h-[2.5px] after:w-full after:bg-blue-600 after:content-['']"
+            href="#"
+            >Home</a
+          >
+          <a class="transition-colors hover:text-slate-900" href="#about">About</a>
+          <a class="transition-colors hover:text-slate-900" href="#projects">Projects</a>
+          <a class="transition-colors hover:text-slate-900" href="#explore">Explore</a>
+          <a class="transition-colors hover:text-slate-900" href="#contact">Contact</a>
+        </nav>
+        <!-- Auth Actions -->
+        <div class="flex items-center gap-3">
+          <button
+            class="rounded-lg border border-slate-300 px-6 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+          >
+            Login
+          </button>
+          <button
+            class="rounded-lg bg-[#0055F5] px-6 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700"
+          >
+            Sign Up
+          </button>
+        </div>
+      </div>
+    </header>
+    <!-- END: NavigationBar -->
+    <main>
+      <div class="flex w-full flex-col">
+        <!-- Top Ambient Glow & Breadcrumb Ribbon -->
+        <section
+          class="from-surface-container-low via-surface-container-lowest to-surface relative overflow-hidden bg-gradient-to-b pt-10 pb-16"
+        >
+          <div
+            class="bg-secondary-container/15 pointer-events-none absolute -top-24 right-0 h-96 w-96 rounded-full blur-3xl"
+          ></div>
+          <div
+            class="bg-primary/10 pointer-events-none absolute top-1/2 -left-20 h-80 w-80 rounded-full blur-3xl"
+          ></div>
+          <div class="relative z-10 mx-auto max-w-7xl px-6">
+            <!-- Category Badge -->
+            <div
+              class="bg-surface-container text-primary font-label-sm text-label-sm mb-4 inline-flex items-center gap-2 rounded-full px-3 py-1.5 shadow-sm"
+            >
+              <span class="bg-primary-container h-2 w-2 animate-pulse rounded-full"></span>
+              SUPPORT &amp; CAMPUS ADVISORY
+            </div>
+            <!-- Hero Heading & Intro -->
+            <div class="max-w-3xl">
+              <h1 class="font-display-hero text-display-hero text-on-surface mb-4 tracking-tight">
+                Get <span class="text-primary-container">in Touch</span>
+              </h1>
+              <p class="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
+                Have questions about project verification, capstone submissions, or institutional
+                integration? Our campus admin and advisory network are standing by to power your
+                innovations.
+              </p>
+            </div>
+            <!-- Quick Stats / Anchor Strip -->
+            <div
+              class="border-surface-container-high/60 mt-8 grid grid-cols-2 gap-4 border-t pt-8 sm:grid-cols-4"
+            >
+              <div class="flex items-center gap-3">
+                <div
+                  class="bg-surface-container text-primary-container flex h-10 w-10 items-center justify-center rounded-xl shadow-sm"
+                >
+                  <span class="material-symbols-outlined text-[20px]">verified</span>
+                </div>
+                <div>
+                  <div class="font-label-md text-label-md text-on-surface">Verified Lab</div>
+                  <div class="font-caption text-caption text-on-surface-variant">
+                    Block A, Room 304
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <div
+                  class="bg-surface-container text-primary-container flex h-10 w-10 items-center justify-center rounded-xl shadow-sm"
+                >
+                  <span class="material-symbols-outlined text-[20px]">schedule</span>
+                </div>
+                <div>
+                  <div class="font-label-md text-label-md text-on-surface">4-12 Hr Turnaround</div>
+                  <div class="font-caption text-caption text-on-surface-variant">
+                    Working Days Only
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <div
+                  class="bg-surface-container text-primary-container flex h-10 w-10 items-center justify-center rounded-xl shadow-sm"
+                >
+                  <span class="material-symbols-outlined text-[20px]">groups</span>
+                </div>
+                <div>
+                  <div class="font-label-md text-label-md text-on-surface">Faculty Desk</div>
+                  <div class="font-caption text-caption text-on-surface-variant">
+                    4 Active Mentors
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <div
+                  class="bg-surface-container text-primary-container flex h-10 w-10 items-center justify-center rounded-xl shadow-sm"
+                >
+                  <span class="material-symbols-outlined text-[20px]">mark_email_read</span>
+                </div>
+                <div>
+                  <div class="font-label-md text-label-md text-on-surface">Campus Domain</div>
+                  <div class="font-caption text-caption text-on-surface-variant">
+                    Priority Queue
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <!-- Main Content Grid -->
+        <section class="mx-auto w-full max-w-7xl px-6 py-12">
+          <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+            <!-- Left Column: Advisory Info, Mentorship, & FAQs (5 cols) -->
+            <div class="flex flex-col gap-6 lg:col-span-5">
+              <!-- Campus Info Main Card -->
+              <div
+                class="bg-surface-container-lowest border-surface-container-high/60 rounded-2xl border p-7 shadow-sm"
+              >
+                <div
+                  class="border-surface-container-low mb-6 flex items-center justify-between border-b pb-5"
+                >
+                  <div class="flex items-center gap-3">
+                    <div
+                      class="bg-surface-container text-primary flex h-11 w-11 items-center justify-center rounded-xl"
+                    >
+                      <span class="material-symbols-outlined text-2xl">apartment</span>
+                    </div>
+                    <div>
+                      <h2 class="font-headline-sm text-headline-sm text-on-surface">
+                        Campus Innovation Center
+                      </h2>
+                      <p class="font-caption text-caption text-on-surface-variant">
+                        Main Engineering Directorate
+                      </p>
+                    </div>
+                  </div>
+                  <span
+                    class="bg-secondary-fixed/50 text-on-secondary-fixed font-caption text-caption rounded-full px-2.5 py-1 font-semibold"
+                    >Active Desk</span
+                  >
+                </div>
+                <div class="space-y-5">
+                  <!-- Location -->
+                  <div class="flex items-start gap-3.5">
+                    <span
+                      class="material-symbols-outlined text-primary-container mt-0.5 shrink-0 text-xl"
+                      >location_on</span
+                    >
+                    <div>
+                      <div class="font-label-sm text-label-sm text-on-surface">
+                        Office &amp; Physical Hub
+                      </div>
+                      <div
+                        class="font-body-sm text-body-sm text-on-surface-variant mt-0.5 leading-snug"
+                      >
+                        Room 304, Academic Block A, Engineering Campus, Tech City, India.
+                      </div>
+                    </div>
+                  </div>
+                  <!-- Email Inquiries -->
+                  <div class="flex items-start gap-3.5">
+                    <span
+                      class="material-symbols-outlined text-primary-container mt-0.5 shrink-0 text-xl"
+                      >mail</span
+                    >
+                    <div class="w-full">
+                      <div class="font-label-sm text-label-sm text-on-surface">
+                        Official Inquiries
+                      </div>
+                      <div
+                        class="font-body-sm text-body-sm text-on-surface-variant mt-0.5 space-y-0.5"
+                      >
+                        <div class="flex items-center justify-between">
+                          <a
+                            class="text-primary font-medium hover:underline"
+                            href="mailto:support@buildx.college.edu.in"
+                            >support@buildx.college.edu.in</a
+                          >
+                          <span class="font-caption text-caption text-outline">Student Desk</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                          <a
+                            class="text-primary font-medium hover:underline"
+                            href="mailto:admin@buildx.college.edu.in"
+                            >admin@buildx.college.edu.in</a
+                          >
+                          <span class="font-caption text-caption text-outline">Admin Council</span>
+                        </div>
+                      </div>
+                      <p class="font-caption text-caption text-outline mt-1">
+                        Institutional verification responses generated within 24 hours.
+                      </p>
+                    </div>
+                  </div>
+                  <!-- Telephone Helpline -->
+                  <div class="flex items-start gap-3.5">
+                    <span
+                      class="material-symbols-outlined text-primary-container mt-0.5 shrink-0 text-xl"
+                      >call</span
+                    >
+                    <div>
+                      <div class="font-label-sm text-label-sm text-on-surface">Campus Helpline</div>
+                      <div
+                        class="font-body-sm text-body-sm text-on-surface-variant mt-0.5 font-medium"
+                      >
+                        +91 98765 43210
+                      </div>
+                      <div class="font-caption text-caption text-outline">
+                        Monday to Saturday: 9:00 AM – 5:00 PM IST
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!-- Mentorship Hours Card -->
+              <div class="bg-surface-container-low rounded-2xl p-7 shadow-sm">
+                <div class="mb-5 flex items-center gap-3">
+                  <span class="material-symbols-outlined text-primary-container text-2xl"
+                    >clinical_notes</span
+                  >
+                  <div>
+                    <h3 class="font-headline-sm text-headline-sm text-on-surface">
+                      Department Mentorship Hours
+                    </h3>
+                    <p class="font-caption text-caption text-on-surface-variant">
+                      Walk-in capstone clearance &amp; thesis defense checks
+                    </p>
+                  </div>
+                </div>
+                <div class="space-y-3">
+                  <div
+                    class="bg-surface-container-lowest flex items-center justify-between rounded-xl p-3.5 shadow-2xs"
+                  >
+                    <div>
+                      <span class="font-label-sm text-label-sm text-on-surface block"
+                        >Computer Science &amp; IT</span
+                      >
+                      <span class="font-body-sm text-body-sm text-on-surface-variant"
+                        >Dr. V. Raman</span
+                      >
+                    </div>
+                    <span
+                      class="bg-surface-container text-primary font-caption text-caption rounded-md px-2.5 py-1 font-semibold"
+                    >
+                      Tue &amp; Thu • 2 – 4 PM
+                    </span>
+                  </div>
+                  <div
+                    class="bg-surface-container-lowest flex items-center justify-between rounded-xl p-3.5 shadow-2xs"
+                  >
+                    <div>
+                      <span class="font-label-sm text-label-sm text-on-surface block"
+                        >Electronics &amp; IoT Systems</span
+                      >
+                      <span class="font-body-sm text-body-sm text-on-surface-variant"
+                        >Prof. Srinivasan</span
+                      >
+                    </div>
+                    <span
+                      class="bg-surface-container text-primary font-caption text-caption rounded-md px-2.5 py-1 font-semibold"
+                    >
+                      Mon &amp; Wed • 10 AM – 12 PM
+                    </span>
+                  </div>
+                  <div
+                    class="bg-surface-container-lowest flex items-center justify-between rounded-xl p-3.5 shadow-2xs"
+                  >
+                    <div>
+                      <span class="font-label-sm text-label-sm text-on-surface block"
+                        >Capstone Verification Desk</span
+                      >
+                      <span class="font-body-sm text-body-sm text-on-surface-variant"
+                        >Academic Block B</span
+                      >
+                    </div>
+                    <span
+                      class="bg-surface-container text-primary font-caption text-caption rounded-md px-2.5 py-1 font-semibold"
+                    >
+                      Counter 4 • Daily
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <!-- Community & Social Channels Card -->
+              <div
+                class="bg-surface-container-lowest border-surface-container-high/60 rounded-2xl border p-6 shadow-sm"
+              >
+                <h4 class="font-label-md text-label-md text-on-surface mb-3">
+                  Community &amp; Live Support
+                </h4>
+                <p class="font-body-sm text-body-sm text-on-surface-variant mb-4">
+                  Connect with chapter leaders and check open-source template repos directly.
+                </p>
+                <div class="grid grid-cols-2 gap-3">
+                  <a
+                    class="bg-surface-container-low hover:bg-surface-container group flex items-center gap-2.5 rounded-xl p-3 transition-colors"
+                    href="#"
+                  >
+                    <span
+                      class="material-symbols-outlined text-primary text-xl transition-transform group-hover:scale-110"
+                      >terminal</span
+                    >
+                    <div>
+                      <div class="font-label-sm text-label-sm text-on-surface">GitHub Campus</div>
+                      <div class="font-caption text-caption text-outline">@buildx-college</div>
+                    </div>
+                  </a>
+                  <a
+                    class="bg-surface-container-low hover:bg-surface-container group flex items-center gap-2.5 rounded-xl p-3 transition-colors"
+                    href="#"
+                  >
+                    <span
+                      class="material-symbols-outlined text-primary text-xl transition-transform group-hover:scale-110"
+                      >chat</span
+                    >
+                    <div>
+                      <div class="font-label-sm text-label-sm text-on-surface">Discord Hub</div>
+                      <div class="font-caption text-caption text-outline">Build-X Community</div>
+                    </div>
+                  </a>
+                  <a
+                    class="bg-surface-container-low hover:bg-surface-container group flex items-center gap-2.5 rounded-xl p-3 transition-colors"
+                    href="#"
+                  >
+                    <span
+                      class="material-symbols-outlined text-primary text-xl transition-transform group-hover:scale-110"
+                      >groups</span
+                    >
+                    <div>
+                      <div class="font-label-sm text-label-sm text-on-surface">LinkedIn Org</div>
+                      <div class="font-caption text-caption text-outline">Student Chapter</div>
+                    </div>
+                  </a>
+                  <a
+                    class="bg-surface-container-low hover:bg-surface-container group flex items-center gap-2.5 rounded-xl p-3 transition-colors"
+                    href="#"
+                  >
+                    <span
+                      class="material-symbols-outlined text-primary text-xl transition-transform group-hover:scale-110"
+                      >smart_display</span
+                    >
+                    <div>
+                      <div class="font-label-sm text-label-sm text-on-surface">Tech Demos</div>
+                      <div class="font-caption text-caption text-outline">YouTube Tutorials</div>
+                    </div>
+                  </a>
+                </div>
+              </div>
+              <!-- Quick FAQ Mini Accordions -->
+              <div class="bg-surface-container-low rounded-2xl p-6 shadow-sm">
+                <h4 class="font-label-md text-label-md text-on-surface mb-3">
+                  Frequently Asked Inquiries
+                </h4>
+                <div class="space-y-3">
+                  <details
+                    class="group bg-surface-container-lowest cursor-pointer rounded-xl p-3.5"
+                  >
+                    <summary
+                      class="font-label-sm text-label-sm text-on-surface flex list-none items-center justify-between"
+                    >
+                      <span>How do project verifications work?</span>
+                      <span
+                        class="material-symbols-outlined text-outline transition-transform group-open:rotate-180"
+                        >expand_more</span
+                      >
+                    </summary>
+                    <p
+                      class="font-body-sm text-body-sm text-on-surface-variant border-surface-container-low mt-2 border-t pt-2"
+                    >
+                      Submissions are reviewed by departmental guides within 48 hours for code
+                      repository integrity, ethical declarations, and live demo artifacts before
+                      receiving the blue badge.
+                    </p>
+                  </details>
+                  <details
+                    class="group bg-surface-container-lowest cursor-pointer rounded-xl p-3.5"
+                  >
+                    <summary
+                      class="font-label-sm text-label-sm text-on-surface flex list-none items-center justify-between"
+                    >
+                      <span>Can inter-college teams submit jointly?</span>
+                      <span
+                        class="material-symbols-outlined text-outline transition-transform group-open:rotate-180"
+                        >expand_more</span
+                      >
+                    </summary>
+                    <p
+                      class="font-body-sm text-body-sm text-on-surface-variant border-surface-container-low mt-2 border-t pt-2"
+                    >
+                      Yes! The project lead creates the listing and can invite contributors from
+                      partnered university domains via student email identification.
+                    </p>
+                  </details>
+                </div>
+              </div>
+            </div>
+            <!-- Right Column: Interactive Contact Form (7 cols) -->
+            <div class="lg:col-span-7">
+              <div
+                class="bg-surface-container-lowest border-surface-container-high/60 sticky top-28 rounded-2xl border p-8 shadow-sm lg:p-10"
+              >
+                <div
+                  class="border-surface-container-low mb-8 flex items-start justify-between border-b pb-6"
+                >
+                  <div>
+                    <h2 class="font-headline-lg text-headline-lg text-on-surface">
+                      Send us a Message
+                    </h2>
+                    <p class="font-body-md text-body-md text-on-surface-variant mt-1">
+                      Students, faculty guides, and recruiters are welcome to reach out directly.
+                    </p>
+                  </div>
+                  <div
+                    class="bg-surface-container text-on-surface text-caption font-caption hidden items-center gap-1.5 rounded-full px-3 py-1 sm:flex"
+                  >
+                    <span class="bg-secondary h-2 w-2 rounded-full"></span>
+                    Fast-Track Enabled
+                  </div>
+                </div>
+                <form
+                  class="space-y-6"
+                  id="contactForm"
+                  onsubmit="
+                    event.preventDefault();
+                    handleSubmit();
+                  "
+                >
+                  <!-- Full Name -->
+                  <div>
+                    <label
+                      class="font-label-md text-label-md text-on-surface mb-2 block"
+                      for="fullName"
+                    >
+                      Full Name <span class="text-error">*</span>
+                    </label>
+                    <div class="relative">
+                      <input
+                        class="bg-surface border-surface-container-high text-on-surface font-body-md text-body-md placeholder-outline focus:border-primary-container focus:ring-primary/20 h-11 w-full rounded-xl border px-4 transition-all focus:ring-2 focus:outline-none"
+                        id="fullName"
+                        placeholder="e.g. K. Nikhil"
+                        required=""
+                        type="text"
+                      />
+                      <span
+                        class="material-symbols-outlined text-outline absolute top-2.5 right-3.5 text-xl"
+                        >person</span
+                      >
+                    </div>
+                  </div>
+                  <!-- College Email -->
+                  <div>
+                    <label
+                      class="font-label-md text-label-md text-on-surface mb-2 block"
+                      for="collegeEmail"
+                    >
+                      College Email <span class="text-error">*</span>
+                    </label>
+                    <div class="relative">
+                      <input
+                        class="bg-surface border-surface-container-high text-on-surface font-body-md text-body-md placeholder-outline focus:border-primary-container focus:ring-primary/20 h-11 w-full rounded-xl border px-4 transition-all focus:ring-2 focus:outline-none"
+                        id="collegeEmail"
+                        placeholder="e.g. nikhil@college.edu.in"
+                        required=""
+                        type="email"
+                      />
+                      <span
+                        class="material-symbols-outlined text-outline absolute top-2.5 right-3.5 text-xl"
+                        >alternate_email</span
+                      >
+                    </div>
+                    <p
+                      class="font-caption text-caption text-on-surface-variant mt-1.5 flex items-center gap-1.5"
+                    >
+                      <span class="material-symbols-outlined text-secondary text-sm">info</span>
+                      Use your institutional .edu.in ID for expedited support &amp; priority triage.
+                    </p>
+                  </div>
+                  <!-- Role Selector Radio Chips -->
+                  <div>
+                    <label class="font-label-md text-label-md text-on-surface mb-2 block">
+                      I am a... <span class="text-error">*</span>
+                    </label>
+                    <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4" id="roleSelector">
+                      <label class="cursor-pointer">
+                        <input
+                          checked=""
+                          class="peer sr-only"
+                          name="role"
+                          type="radio"
+                          value="Student Innovator"
+                        />
+                        <div
+                          class="bg-surface-container-low text-on-surface font-label-sm text-label-sm peer-checked:bg-surface-container-high peer-checked:text-primary peer-checked:border-primary-container rounded-xl border border-transparent p-2.5 text-center transition-all"
+                        >
+                          Student Innovator
+                        </div>
+                      </label>
+                      <label class="cursor-pointer">
+                        <input
+                          class="peer sr-only"
+                          name="role"
+                          type="radio"
+                          value="Faculty / Guide"
+                        />
+                        <div
+                          class="bg-surface-container-low text-on-surface font-label-sm text-label-sm peer-checked:bg-surface-container-high peer-checked:text-primary peer-checked:border-primary-container rounded-xl border border-transparent p-2.5 text-center transition-all"
+                        >
+                          Faculty / Guide
+                        </div>
+                      </label>
+                      <label class="cursor-pointer">
+                        <input
+                          class="peer sr-only"
+                          name="role"
+                          type="radio"
+                          value="Campus Recruiter"
+                        />
+                        <div
+                          class="bg-surface-container-low text-on-surface font-label-sm text-label-sm peer-checked:bg-surface-container-high peer-checked:text-primary peer-checked:border-primary-container rounded-xl border border-transparent p-2.5 text-center transition-all"
+                        >
+                          Campus Recruiter
+                        </div>
+                      </label>
+                      <label class="cursor-pointer">
+                        <input class="peer sr-only" name="role" type="radio" value="Other" />
+                        <div
+                          class="bg-surface-container-low text-on-surface font-label-sm text-label-sm peer-checked:bg-surface-container-high peer-checked:text-primary peer-checked:border-primary-container rounded-xl border border-transparent p-2.5 text-center transition-all"
+                        >
+                          Other
+                        </div>
+                      </label>
+                    </div>
+                  </div>
+                  <!-- Subject Dropdown -->
+                  <div>
+                    <label
+                      class="font-label-md text-label-md text-on-surface mb-2 block"
+                      for="subject"
+                    >
+                      Subject <span class="text-error">*</span>
+                    </label>
+                    <div class="relative">
+                      <select
+                        class="bg-surface border-surface-container-high text-on-surface font-body-md text-body-md focus:border-primary-container focus:ring-primary/20 h-11 w-full appearance-none rounded-xl border px-4 pr-10 transition-all focus:ring-2 focus:outline-none"
+                        id="subject"
+                        required=""
+                      >
+                        <option disabled="" selected="" value="">Select an inquiry area...</option>
+                        <option value="Project Verification Inquiry">
+                          Project Verification Inquiry
+                        </option>
+                        <option value="Guidance &amp; Mentor Matching">
+                          Guidance &amp; Mentor Matching
+                        </option>
+                        <option value="Bug Report &amp; System Feedback">
+                          Bug Report &amp; System Feedback
+                        </option>
+                        <option value="Department &amp; Lab Partnership">
+                          Department &amp; Lab Partnership
+                        </option>
+                        <option value="Event / Hackathon Showcase">
+                          Event / Hackathon Showcase
+                        </option>
+                      </select>
+                      <span
+                        class="material-symbols-outlined text-outline pointer-events-none absolute top-2.5 right-3.5 text-xl"
+                        >unfold_more</span
+                      >
+                    </div>
+                  </div>
+                  <!-- Message Textarea -->
+                  <div>
+                    <div class="mb-2 flex items-center justify-between">
+                      <label
+                        class="font-label-md text-label-md text-on-surface block"
+                        for="message"
+                      >
+                        Message <span class="text-error">*</span>
+                      </label>
+                      <span class="font-caption text-caption text-outline" id="charCount"
+                        >0 / 500</span
+                      >
+                    </div>
+                    <textarea
+                      class="bg-surface border-surface-container-high text-on-surface font-body-md text-body-md placeholder-outline focus:border-primary-container focus:ring-primary/20 w-full resize-none rounded-xl border p-4 transition-all focus:ring-2 focus:outline-none"
+                      id="message"
+                      maxlength="500"
+                      oninput="
+                        document.getElementById('charCount').textContent =
+                          `${this.value.length} / 500`
+                      "
+                      placeholder="Describe your inquiry, project link, or specific guidance requirement in detail..."
+                      required=""
+                      rows="4"
+                    ></textarea>
+                  </div>
+                  <!-- Confirmation Copy Checkbox -->
+                  <label class="flex cursor-pointer items-start gap-3 select-none">
+                    <input
+                      checked=""
+                      class="text-primary-container focus:ring-primary-container border-outline-variant mt-0.5 h-4 w-4 rounded"
+                      id="copyCheck"
+                      type="checkbox"
+                    />
+                    <span class="font-body-sm text-body-sm text-on-surface-variant">
+                      Send me a confirmation summary and ticket receipt to my registered college
+                      email.
+                    </span>
+                  </label>
+                  <!-- Submit Button & Turnaround Notice -->
+                  <div class="pt-2">
+                    <button
+                      class="bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md flex h-12 w-full transform items-center justify-center gap-2 rounded-xl shadow-sm transition-all hover:shadow active:scale-[0.99]"
+                      id="submitBtn"
+                      type="submit"
+                    >
+                      <span>Send Message</span>
+                      <span class="material-symbols-outlined text-lg">arrow_forward</span>
+                    </button>
+                    <div
+                      class="font-caption text-caption text-outline mt-4 flex items-center justify-center gap-2"
+                    >
+                      <span class="material-symbols-outlined text-sm">timelapse</span>
+                      Average response time: 4 to 12 hours on working days.
+                    </div>
+                  </div>
+                  <!-- Form Success Notification State (Hidden by default) -->
+                  <div
+                    class="bg-surface-container text-on-surface border-secondary/30 mt-4 hidden rounded-xl border p-4 transition-all"
+                    id="formSuccess"
+                  >
+                    <div class="flex items-center gap-3">
+                      <span class="material-symbols-outlined text-secondary text-2xl"
+                        >check_circle</span
+                      >
+                      <div>
+                        <div class="font-label-sm text-label-sm text-on-surface font-bold">
+                          Inquiry Dispatched Successfully!
+                        </div>
+                        <div class="font-caption text-caption text-on-surface-variant mt-0.5">
+                          Your ticket #BX-4829 has been routed to the respective departmental desk.
+                          Check your inbox.
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+        <!-- Interactive Campus Map Section -->
+        <section class="mx-auto w-full max-w-7xl px-6 pb-20">
+          <div class="bg-surface-container-low rounded-2xl p-6 sm:p-8">
+            <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+              <div>
+                <span
+                  class="bg-surface-container text-primary font-caption text-caption rounded-full px-2.5 py-1 font-semibold"
+                  >CAMPUS DIRECTORY</span
+                >
+                <h3 class="font-headline-md text-headline-md text-on-surface mt-2">
+                  Locate the Build-X Hub
+                </h3>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">
+                  Find departmental labs, faculty chambers, and project demo zones.
+                </p>
+              </div>
+              <div class="flex items-center gap-2">
+                <a
+                  class="bg-surface-container-lowest text-on-surface font-label-sm text-label-sm hover:bg-surface-container flex items-center gap-2 rounded-xl px-4 py-2 shadow-2xs transition-colors"
+                  href="#"
+                >
+                  <span class="material-symbols-outlined text-sm">directions</span>
+                  Get Campus Navigation
+                </a>
+              </div>
+            </div>
+            <!-- Campus Map Container via Platform Pipeline -->
+            <div
+              class="relative h-80 w-full overflow-hidden rounded-xl bg-cover bg-center shadow-inner"
+              data-location="Academic Block A, Engineering Campus, Tech City, India"
+              style="
+                background-image: url(&quot;https://lh3.googleusercontent.com/aida-public/AB6AXuCC9Th5XvClK5MrhA65hrh0FuTLIVFywadvWmVNxGDApH1j3zOwCSSpST77IpYx6v8k9MzHTTN4b3nC_O6WYh8Bc7BLn1sdzUjLwkoBpQOBGtGByVeLy-eQyDnfj3r2jlZbHB7-CEtUpYOY90BDAxGeEMX4BuwlvPIezVXw3gP1WJqFsm5r1EJEbWnZrOhp6xoZUALHw1LmmIs_vZq5NvntH3Nkt6Hvkyc9dmW1k8Se&quot;);
+              "
+            >
+              <!-- Overlay Marker Card for Academic Verification Counter -->
+              <div
+                class="bg-surface-container-lowest/95 absolute bottom-4 left-4 max-w-xs rounded-xl p-4 shadow-md backdrop-blur-md"
+              >
+                <div
+                  class="text-primary-container font-label-sm text-label-sm mb-1 flex items-center gap-2"
+                >
+                  <span class="material-symbols-outlined text-sm">location_city</span>
+                  Academic Block A • 3rd Floor
+                </div>
+                <div class="font-body-sm text-body-sm text-on-surface-variant">
+                  Main verification counter directly adjacent to the Advanced Computing Laboratory.
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <!-- Script for local form micro-interaction -->
+        <script>
+          function handleSubmit() {
+            const btn = document.getElementById("submitBtn");
+            const success = document.getElementById("formSuccess");
+
+            btn.disabled = true;
+            btn.innerHTML = `<span class="material-symbols-outlined animate-spin text-lg">progress_activity</span><span>Dispatching Ticket...</span>`;
+
+            setTimeout(() => {
+              btn.innerHTML = `<span class="material-symbols-outlined text-lg">done</span><span>Dispatched</span>`;
+              btn.classList.remove("bg-primary-container", "hover:bg-primary");
+              btn.classList.add("bg-secondary", "cursor-not-allowed");
+              success.classList.remove("hidden");
+            }, 750);
+          }
+        </script>
+      </div>
+    </main>
+    <!-- BEGIN: DarkFooter -->
+    <footer class="border-t border-slate-800 bg-[#0b162c] pt-16 pb-12 text-white" id="contact">
+      <div class="mx-auto max-w-7xl px-6">
+        <div
+          class="grid grid-cols-1 gap-10 border-b border-slate-800/80 pb-12 md:grid-cols-2 lg:grid-cols-12"
+        >
+          <!-- Brand & Mission Info -->
+          <div class="lg:col-span-4">
+            <div class="flex items-center gap-3">
+              <div class="flex h-8 w-8 items-center justify-center">
+                <svg
+                  class="h-8 w-8"
+                  fill="none"
+                  viewbox="0 0 40 40"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M10 8L22 20L10 32"
+                    stroke="#0055F5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="5.5"
+                  ></path>
+                  <path
+                    d="M30 8L18 20L30 32"
+                    stroke="#00B4D8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="5.5"
+                  ></path>
+                </svg>
+              </div>
+              <span class="text-2xl font-extrabold tracking-tight text-white">Build-X</span>
+            </div>
+            <p class="mt-4 max-w-sm text-sm leading-relaxed text-slate-400">
+              A college project platform to showcase, discover, collaborate and grow student
+              innovations.
+            </p>
+          </div>
+          <!-- Quick Links -->
+          <div class="lg:col-span-2">
+            <h4 class="mb-4 text-sm font-bold tracking-wider text-white uppercase">Quick Links</h4>
+            <ul class="space-y-2.5 text-sm font-medium text-slate-400">
+              <li><a class="transition-colors hover:text-white" href="#">Home</a></li>
+              <li><a class="transition-colors hover:text-white" href="#about">About</a></li>
+              <li><a class="transition-colors hover:text-white" href="#projects">Projects</a></li>
+            </ul>
+          </div>
+          <!-- Explore Links -->
+          <div class="lg:col-span-2">
+            <h4 class="mb-4 text-sm font-bold tracking-wider text-white uppercase">Explore</h4>
+            <ul class="space-y-2.5 text-sm font-medium text-slate-400">
+              <li>
+                <a class="transition-colors hover:text-white" href="#explore">Explore Projects</a>
+              </li>
+              <li><a class="transition-colors hover:text-white" href="#">Upload Project</a></li>
+              <li><a class="transition-colors hover:text-white" href="#">Get Guidance</a></li>
+            </ul>
+          </div>
+          <!-- Contact Us Info -->
+          <div class="lg:col-span-2">
+            <h4 class="mb-4 text-sm font-bold tracking-wider text-white uppercase">Contact Us</h4>
+            <ul class="space-y-3 text-sm font-medium text-slate-400">
+              <li class="flex items-center gap-2.5">
+                <svg
+                  class="h-4 w-4 shrink-0 text-slate-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewbox="0 0 24 24"
+                >
+                  <path
+                    d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                  ></path>
+                </svg>
+                <a
+                  class="text-xs transition-colors hover:text-white sm:text-sm"
+                  href="mailto:buildx@college.edu.in"
+                  >buildx@college.edu.in</a
+                >
+              </li>
+              <li class="flex items-center gap-2.5">
+                <svg
+                  class="h-4 w-4 shrink-0 text-slate-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewbox="0 0 24 24"
+                >
+                  <path
+                    d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                  ></path>
+                </svg>
+                <span class="text-xs sm:text-sm">+91 98765 43210</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <svg
+                  class="h-4 w-4 shrink-0 text-slate-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewbox="0 0 24 24"
+                >
+                  <path
+                    d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                  ></path>
+                  <path
+                    d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                  ></path>
+                </svg>
+                <span class="text-xs sm:text-sm">College Campus, India</span>
+              </li>
+            </ul>
+          </div>
+          <!-- Follow Us & Social Icons -->
+          <div class="lg:col-span-2">
+            <h4 class="mb-4 text-sm font-bold tracking-wider text-white uppercase">Follow Us</h4>
+            <div class="flex items-center gap-3">
+              <!-- GitHub -->
+              <a
+                aria-label="GitHub"
+                class="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-800 text-slate-300 transition-colors hover:bg-slate-700 hover:text-white"
+                href="#"
+              >
+                <svg class="h-5 w-5" fill="currentColor" viewbox="0 0 24 24">
+                  <path
+                    clip-rule="evenodd"
+                    d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
+                    fill-rule="evenodd"
+                  ></path>
+                </svg>
+              </a>
+              <!-- LinkedIn -->
+              <a
+                aria-label="LinkedIn"
+                class="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-800 text-slate-300 transition-colors hover:bg-slate-700 hover:text-white"
+                href="#"
+              >
+                <svg class="h-5 w-5" fill="currentColor" viewbox="0 0 24 24">
+                  <path
+                    d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"
+                  ></path>
+                </svg>
+              </a>
+              <!-- Instagram -->
+              <a
+                aria-label="Instagram"
+                class="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-800 text-slate-300 transition-colors hover:bg-slate-700 hover:text-white"
+                href="#"
+              >
+                <svg class="h-5 w-5" fill="currentColor" viewbox="0 0 24 24">
+                  <path
+                    d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"
+                  ></path>
+                </svg>
+              </a>
+              <!-- YouTube -->
+              <a
+                aria-label="YouTube"
+                class="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-800 text-slate-300 transition-colors hover:bg-slate-700 hover:text-white"
+                href="#"
+              >
+                <svg class="h-5 w-5" fill="currentColor" viewbox="0 0 24 24">
+                  <path
+                    d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"
+                  ></path>
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
+        <!-- Copyright Bar -->
+        <div class="pt-8 text-center text-xs font-medium text-slate-500">
+          © 2025 Build-X Innovation Hub. All rights reserved. Built for student creators.
+        </div>
+      </div>
+    </footer>
+    <!-- END: DarkFooter -->
+  </body>
+</html>

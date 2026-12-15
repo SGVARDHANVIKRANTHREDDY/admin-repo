@@ -1,0 +1,26 @@
+{
+  "name": "@buildx/email-inbound-worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@buildx/email": "workspace:*",
+    "postal-mime": "4.2.1"
+  },
+  "devDependencies": {
+    "@buildx/config": "workspace:*",
+    "@buildx/validators": "workspace:*",
+    "@cloudflare/workers-types": "5.20261202.1",
+    "eslint": "9.39.5",
+    "typescript": "5.9.3",
+    "vitest": "3.2.7",
+    "wrangler": "4.171.0"
+  }
+}
