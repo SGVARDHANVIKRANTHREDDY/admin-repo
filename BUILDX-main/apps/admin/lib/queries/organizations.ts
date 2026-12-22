@@ -154,7 +154,7 @@ export async function listOrganizationsFromSupabase(
 
   const [orgsRes, membersRes, eventsRes, profilesRes, extRes] = await Promise.all([
     supabase.from('buildx_organizations').select('*').order('name'),
-    supabase.from('buildx_organization_members').select('organization_id, position, membership_status'),
+    supabase.from('buildx_organization_members').select('id, organization_id, position, membership_status'),
     supabase.from('buildx_events').select('organizer_id'),
     supabase.from('profiles').select('id, full_name'),
     supabase
@@ -172,6 +172,7 @@ export async function listOrganizationsFromSupabase(
       : {};
   const extMetaByOrg = extStore.meta ?? {};
   const extDomainsByOrg = extStore.domains ?? {};
+  const extMembersMeta = extStore.membersMeta ?? {};
   const extSubmissions = Array.isArray(extStore.submissions) ? extStore.submissions : [];
 
   const profileNames = new Map((profilesRes.data ?? []).map((p) => [p.id, p.full_name]));
@@ -181,8 +182,13 @@ export async function listOrganizationsFromSupabase(
     if ((m.membership_status ?? '').toLowerCase() === 'removed') continue;
     const prev = memberStats.get(m.organization_id) ?? { leads: 0, execs: 0, total: 0 };
     prev.total += 1;
-    const tier = mapPositionToHierarchyTier(m.position);
-    if (tier === 'President' || tier === 'Vice President' || tier === 'Core Member') {
+    const mMeta = extMembersMeta[m.id] ?? {};
+    const resolvedRole =
+      mMeta.leadershipRole ??
+      mapHierarchyTierToLeadershipRole(
+        mMeta.hierarchyTier ?? mapPositionToHierarchyTier(m.position),
+      );
+    if (resolvedRole !== 'Executive Member') {
       prev.leads += 1;
     } else {
       prev.execs += 1;
@@ -300,12 +306,24 @@ export async function getOrganizationBundleFromSupabase(
 
   const profileById = new Map((profilesRes.data ?? []).map((p) => [p.id, p]));
   const regById = new Map((registryRes.data ?? []).map((r) => [r.id, r]));
+  const regByRoll = new Map(
+    (registryRes.data ?? []).map((r) => [r.roll_number.trim().toLowerCase(), r]),
+  );
   const deptById = new Map((deptsRes.data ?? []).map((d) => [d.id, d.department_code]));
   const roleByUserId = new Map((rolesRes.data ?? []).map((r) => [r.user_id, r.role]));
 
+  const latestInvStatusByStudentId = new Map<string, string>();
+  for (const inv of invitationsRes.data ?? []) {
+    if (!latestInvStatusByStudentId.has(inv.invited_student_id)) {
+      latestInvStatusByStudentId.set(inv.invited_student_id, (inv.status ?? '').toLowerCase());
+    }
+  }
+
   const members: OrganizationMember[] = (membersRes.data ?? []).map((m) => {
     const profile = profileById.get(m.student_id);
-    const reg = profile?.student_registry_id ? regById.get(profile.student_registry_id) : undefined;
+    const reg =
+      (profile?.student_registry_id ? regById.get(profile.student_registry_id) : undefined) ??
+      (profile?.roll_number ? regByRoll.get(profile.roll_number.trim().toLowerCase()) : undefined);
     const mMeta = membersMeta[m.id] ?? {};
     const leadershipRole =
       mMeta.leadershipRole ??
@@ -313,6 +331,13 @@ export async function getOrganizationBundleFromSupabase(
     const tier = mMeta.hierarchyTier ?? mapLeadershipRoleToHierarchyTier(leadershipRole);
     const status = mapMembershipStatus(m.membership_status);
     const domainId = mMeta.domainId || undefined;
+    const latestInvStatus = latestInvStatusByStudentId.get(m.student_id);
+    const accountStatus: OrganizationMember['accountStatus'] =
+      latestInvStatus === 'accepted'
+        ? 'Activated'
+        : latestInvStatus === 'pending'
+          ? 'Invited'
+          : 'Not Invited';
     return {
       id: m.id,
       organizationId: m.organization_id,
@@ -334,7 +359,7 @@ export async function getOrganizationBundleFromSupabase(
       joinedDate: (m.joined_at ?? m.created_at).slice(0, 10),
       status,
       approvalStatus: 'Approved',
-      accountStatus: 'Activated',
+      accountStatus,
     };
   });
 

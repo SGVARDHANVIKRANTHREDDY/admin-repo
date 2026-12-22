@@ -656,6 +656,7 @@ export function OrganizationDetailPage({
         : `Removed ${mem.name}.`,
     );
     if (selectedPerson?.id === mem.id) setSelectedPerson(null);
+    await refreshState();
   };
 
   const handleInviteLead = async (mem: OrganizationMember) => {
@@ -971,7 +972,11 @@ export function OrganizationDetailPage({
               <Button
                 type="button"
                 size="sm"
-                onClick={() => openAddMember('Domain Lead')}
+                onClick={() =>
+                  openAddMember(
+                    !mainLead ? 'Main Lead' : !coLead ? 'Co-Lead' : 'Domain Lead',
+                  )
+                }
                 className="gap-1.5 text-xs"
               >
                 <UserPlus className="h-3.5 w-3.5" />
@@ -1036,15 +1041,26 @@ export function OrganizationDetailPage({
                           </Button>
                         )}
                         {canSubmitOrEdit && (
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => openEditMember(slot.person!)}
-                            className="h-7 text-[11px]"
-                          >
-                            Edit
-                          </Button>
+                          <>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => openEditMember(slot.person!)}
+                              className="h-7 text-[11px]"
+                            >
+                              Edit
+                            </Button>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => void handleRemoveMember(slot.person!)}
+                              className="h-7 text-[11px] text-rose-600"
+                            >
+                              Remove
+                            </Button>
+                          </>
                         )}
                       </div>
                     </div>
@@ -1068,6 +1084,114 @@ export function OrganizationDetailPage({
               </Card>
             ))}
           </div>
+
+          {/* Additional & Domain Leads Roster (always visible even before domains are created) */}
+          {(() => {
+            const extraLeads = approvedLeads.filter(
+              (l) => l.id !== mainLead?.id && l.id !== coLead?.id,
+            );
+            if (extraLeads.length === 0) return null;
+            return (
+              <Card className="border-slate-200/80 shadow-xs">
+                <CardHeader className="border-b border-slate-100 pb-3">
+                  <CardTitle className="text-sm font-bold text-slate-900">
+                    Domain &amp; Additional Leadership Roster ({extraLeads.length})
+                  </CardTitle>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Assigned Domain Leads and additional chapter leads. Click Edit to link a domain or update designation.
+                  </p>
+                </CardHeader>
+                <CardContent className="p-4">
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+                    {extraLeads.map((lead) => {
+                      const linkedDomain =
+                        domains.find(
+                          (d) => d.id === lead.domainId || d.leadMemberId === lead.id,
+                        ) ?? null;
+                      return (
+                        <div
+                          key={lead.id}
+                          className="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 space-y-2.5 flex flex-col justify-between"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <AvatarMonogram name={lead.name} size="sm" tone="accent" />
+                              <div className="min-w-0">
+                                <button
+                                  type="button"
+                                  onClick={() => setSelectedPerson(lead)}
+                                  className="truncate text-xs font-bold text-slate-900 hover:text-[#1a73e8] text-left cursor-pointer block"
+                                >
+                                  {lead.name}
+                                </button>
+                                <p className="truncate text-[11px] font-medium text-[#165ec6]">
+                                  {lead.leadershipRole} · {lead.designation ?? lead.roleTitle}
+                                </p>
+                              </div>
+                            </div>
+                            {lead.accountStatus && <StatusTag status={lead.accountStatus} />}
+                          </div>
+                          <div className="text-[11px] text-slate-600 space-y-0.5">
+                            <p className="truncate">{lead.email}</p>
+                            <p>
+                              Domain:{' '}
+                              <span className="font-medium text-slate-800">
+                                {linkedDomain?.name ?? lead.domainName ?? 'Unassigned Domain'}
+                              </span>
+                            </p>
+                            <p>
+                              {lead.departmentCode} · Year {lead.academicYear ?? 3}
+                            </p>
+                          </div>
+                          <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-slate-100 pt-2">
+                            {isSuperAdmin && (
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                disabled={invitingMemberId === lead.id}
+                                onClick={() => void handleInviteLead(lead)}
+                                className="h-7 gap-1 text-[11px]"
+                              >
+                                <Send className="h-3 w-3" />
+                                {lead.accountStatus === 'Activated'
+                                  ? 'Re-send Activation'
+                                  : lead.accountStatus === 'Invited'
+                                    ? 'Resend Invite'
+                                    : 'Invite & Set Password'}
+                              </Button>
+                            )}
+                            {canSubmitOrEdit && (
+                              <div className="flex items-center gap-1 ml-auto">
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={() => openEditMember(lead)}
+                                  className="h-7 px-2 text-[11px]"
+                                >
+                                  Edit
+                                </Button>
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={() => void handleRemoveMember(lead)}
+                                  className="h-7 px-2 text-[11px] text-rose-600"
+                                >
+                                  Remove
+                                </Button>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })()}
 
           {/* Domains Directory + Designated Domain Leads */}
           <Card className="border-slate-200/80 shadow-xs">
@@ -1102,9 +1226,9 @@ export function OrganizationDetailPage({
               ) : (
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
                   {domains.map((dom) => {
-                    const dl = domainLeads.find(
-                      (m) => m.id === dom.leadMemberId || m.domainId === dom.id,
-                    );
+                    const dl =
+                      members.find((m) => m.id === dom.leadMemberId && m.status !== 'Removed') ??
+                      domainLeads.find((m) => m.domainId === dom.id);
                     return (
                       <div
                         key={dom.id}

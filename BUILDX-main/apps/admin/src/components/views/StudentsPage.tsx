@@ -96,6 +96,7 @@ export function StudentsPage() {
     setStudentStatus,
     bulkUpdateStudentStatus,
     deleteStudents,
+    refreshState,
     showToast,
     pendingCreateModal,
     setPendingCreateModal,
@@ -232,6 +233,7 @@ export function StudentsPage() {
         sendInvite: true,
       });
       setStaffLoaded(false);
+      await refreshState();
     } catch {
       showToast('Network error while provisioning account.', 'error');
     } finally {
@@ -266,6 +268,7 @@ export function StudentsPage() {
         );
       }
       showToast(data.note ?? 'Account updated.');
+      await refreshState();
     } catch {
       showToast('Network error updating account.', 'error');
     } finally {

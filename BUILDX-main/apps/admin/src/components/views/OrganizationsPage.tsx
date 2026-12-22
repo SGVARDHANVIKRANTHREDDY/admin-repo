@@ -46,6 +46,8 @@ export function OrganizationsPage() {
   const { state, showToast, refreshState } = useBuildX();
   const user = state.currentUser;
   const canManage = user?.role === 'super_admin';
+  const canSeeContacts =
+    user?.role === 'super_admin' || user?.role === 'admin';
 
   const [organizations, setOrganizations] = useState<OrganizationRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -450,7 +452,9 @@ export function OrganizationsPage() {
                       </span>
                       <span className="inline-flex items-center gap-1 shrink-0 font-mono">
                         <Phone className="h-3 w-3 shrink-0 text-slate-400" />
-                        {org.contactPhone ?? 'Restricted'}
+                        {canSeeContacts
+                          ? org.contactPhone || 'Not provided'
+                          : 'Restricted'}
                       </span>
                     </div>
                   </div>
