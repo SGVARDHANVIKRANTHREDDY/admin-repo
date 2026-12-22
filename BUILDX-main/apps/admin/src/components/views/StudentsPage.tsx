@@ -1,5 +1,6 @@
 'use client';
 
+import { StudentRecord } from '@/components/students/StudentRecord';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Download,
@@ -1099,17 +1100,17 @@ export function StudentsPage() {
       </Dialog>
 
       {/* Student Profile Drawer */}
-      <Sheet
+      <Dialog
         open={Boolean(drawerStudent)}
         onOpenChange={(open) => !open && setDrawerStudent(null)}
       >
-        <SheetContent side="right" className="sm:max-w-md">
-          <SheetHeader className="border-b border-slate-100 pb-4">
-            <SheetTitle>{drawerStudent?.name ?? 'Student profile'}</SheetTitle>
-            <SheetDescription className="font-mono text-xs">
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
+          <DialogHeader className="border-b border-slate-100 pb-4">
+            <DialogTitle>{drawerStudent?.name ?? 'Student profile'}</DialogTitle>
+            <DialogDescription className="font-mono text-xs">
               {drawerStudent?.studentId}
-            </SheetDescription>
-          </SheetHeader>
+            </DialogDescription>
+          </DialogHeader>
 
           {drawerStudent && (
             <div className="space-y-6 p-4">
@@ -1123,6 +1124,8 @@ export function StudentsPage() {
                 </div>
                 <StatusTag status={drawerStudent.status} />
               </div>
+
+              <StudentRecord key={drawerStudent.id} studentId={drawerStudent.id} />
 
               <dl className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-[#f8faff] text-xs">
                 <div className="flex justify-between gap-4 px-4 py-3">
@@ -1149,7 +1152,7 @@ export function StudentsPage() {
                 </div>
                 <div className="flex justify-between gap-4 px-4 py-3">
                   <dt className="text-slate-500">Current CGPA</dt>
-                  <dd className="font-mono font-medium text-slate-900">{drawerStudent.gpa ?? '8.5'}</dd>
+                  <dd className="font-mono font-medium text-slate-900">{drawerStudent.gpa ?? 'Not provided'}</dd>
                 </div>
                 <div className="flex justify-between gap-4 px-4 py-3">
                   <dt className="text-slate-500">Submitted Projects</dt>
@@ -1195,8 +1198,8 @@ export function StudentsPage() {
               </div>
             </div>
           )}
-        </SheetContent>
-      </Sheet>
+        </DialogContent>
+      </Dialog>
 
       {/* Staff / Institutional Account Profile Drawer */}
       <Sheet

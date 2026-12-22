@@ -1,3 +1,4 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
 import 'server-only';
 
 import crypto from 'node:crypto';
@@ -411,14 +412,16 @@ export async function sendOrganizationLeadInvitationInSupabaseAction(
     throw new Error('Organization member profile not found.');
   }
 
+  const token = crypto.randomBytes(32).toString('base64url');
   const supabase = await createSupabaseServerClient();
-  const { data: invRow, error } = await supabase
+  const { data: invRow, error } = await (supabase as unknown as SupabaseClient)
     .from('buildx_organization_invitations')
     .insert({
       organization_id: bundle.organization.id,
       invited_by: actor.id,
       invited_student_id: member.userId,
       status: 'pending',
+      token_hash: hashInviteToken(token),
     })
     .select('*')
     .single();
@@ -426,7 +429,7 @@ export async function sendOrganizationLeadInvitationInSupabaseAction(
   if (error || !invRow) throw new Error(error?.message || 'Failed to create invitation.');
 
   const baseOrigin = (input.baseUrl || '').replace(/\/$/, '');
-  const activationUrl = `${baseOrigin}/activate?token=${encodeURIComponent(invRow.id)}`;
+  const activationUrl = `${baseOrigin}/activate/${token}`;
   const state = await loadSupabaseBuildXState(actor);
 
   const relayRes = await dispatchPersonalizedEmailItems(
@@ -474,133 +477,92 @@ export async function sendOrganizationLeadInvitationInSupabaseAction(
   };
 }
 
+const INVITE_TTL_MS = 7 * 86400_000;
+
+function hashInviteToken(token: string): string {
+  return crypto.createHash('sha256').update(token).digest('hex');
+}
+
+/** Only the signed-in person who was invited can see or accept an invitation. */
 export async function inspectOrganizationInvitationTokenSupabaseAction(rawToken: string): Promise<{
   valid: boolean;
   reason?: string;
+  needsSignIn?: boolean;
   invitation?: OrganizationInvitation;
 }> {
-  const token = rawToken.trim();
-  if (!isUuid(token)) {
-    return { valid: false, reason: 'Invalid or unknown activation link.' };
+  const session = await createSupabaseServerClient();
+  const { data: auth } = await session.auth.getUser();
+  if (!auth.user) {
+    return { valid: false, needsSignIn: true, reason: 'Sign in with the invited account to continue.' };
   }
 
-  const supabase = await createSupabaseServerClient();
-  const { data: row } = await supabase
+  const invalid = { valid: false, reason: 'This activation link is invalid, expired, or for another account.' };
+  const token = rawToken.trim();
+  if (!token) return invalid;
+
+  const admin = createSupabaseAdminClient() as unknown as SupabaseClient;
+  const { data: row } = await admin
     .from('buildx_organization_invitations')
     .select('*')
-    .eq('id', token)
+    .eq('token_hash', hashInviteToken(token))
+    .eq('invited_student_id', auth.user.id)
+    .eq('status', 'pending')
     .maybeSingle();
-
-  if (!row) return { valid: false, reason: 'Invalid or unknown activation link.' };
+  if (!row) return invalid;
+  const expiresAt = Date.parse(row.created_at) + INVITE_TTL_MS;
+  if (!(expiresAt > Date.now())) return invalid;
 
   const [orgRes, profRes] = await Promise.all([
-    supabase.from('buildx_organizations').select('name').eq('id', row.organization_id).maybeSingle(),
-    supabase
-      .from('profiles')
-      .select('id, full_name, roll_number, student_registry_id')
-      .eq('id', row.invited_student_id)
-      .maybeSingle(),
+    admin.from('buildx_organizations').select('name').eq('id', row.organization_id).maybeSingle(),
+    admin.from('profiles').select('full_name').eq('id', auth.user.id).maybeSingle(),
   ]);
 
-  let email = `${(profRes.data?.roll_number || row.invited_student_id).toLowerCase()}@svce.ac.in`;
-  if (profRes.data?.student_registry_id) {
-    const { data: reg } = await supabase
-      .from('student_registry')
-      .select('college_email')
-      .eq('id', profRes.data.student_registry_id)
-      .maybeSingle();
-    if (reg?.college_email) email = reg.college_email;
-  }
-
-  const statusNormalized = (row.status ?? '').toLowerCase();
-  const inv: OrganizationInvitation = {
-    id: row.id,
-    organizationId: row.organization_id,
-    organizationName: orgRes.data?.name,
-    userId: row.invited_student_id,
-    name: profRes.data?.full_name || 'Invited Lead',
-    email,
-    leadershipRole: 'Executive Member',
-    status: statusNormalized === 'accepted' ? 'Accepted' : statusNormalized === 'declined' ? 'Revoked' : 'Pending',
-    expiresAt: new Date(Date.parse(row.created_at) + 7 * 86400_000).toISOString(),
-    invitedByName: 'BuildX Admin',
-    createdAt: row.created_at,
-    acceptedAt: row.responded_at ?? undefined,
+  return {
+    valid: true,
+    invitation: {
+      id: row.id,
+      organizationId: row.organization_id,
+      organizationName: orgRes.data?.name,
+      userId: auth.user.id,
+      name: profRes.data?.full_name || 'Invited Lead',
+      email: auth.user.email ?? '',
+      leadershipRole: 'Executive Member',
+      status: 'Pending',
+      expiresAt: new Date(expiresAt).toISOString(),
+      invitedByName: 'BuildX Admin',
+      createdAt: row.created_at,
+    },
   };
-
-  if (statusNormalized === 'accepted') {
-    return { valid: false, reason: 'This activation invitation has already been accepted.', invitation: inv };
-  }
-  if (statusNormalized === 'declined' || statusNormalized === 'revoked') {
-    return { valid: false, reason: 'This invitation is no longer active.', invitation: inv };
-  }
-  return { valid: true, invitation: inv };
 }
 
+/** Grants the lead role once. Never creates accounts or touches passwords. */
 export async function activateOrganizationLeadAccountInSupabaseAction(input: {
   token: string;
-  password: string;
-}): Promise<{ user: UserAccount; invitation: OrganizationInvitation }> {
+}): Promise<{ invitation: OrganizationInvitation }> {
   const check = await inspectOrganizationInvitationTokenSupabaseAction(input.token);
-  if (!check.valid || !check.invitation) {
-    throw new Error(check.reason ?? 'Invalid invitation link.');
-  }
-  if (!input.password || input.password.trim().length < 8) {
-    throw new Error('Password must be at least 8 characters long.');
-  }
-
   const inv = check.invitation;
-  const admin = createSupabaseAdminClient();
-  const existingAuthUser = await findSupabaseAuthUserByEmail(inv.email);
+  if (!check.valid || !inv?.userId) throw new Error(check.reason ?? 'Invalid invitation link.');
 
-  let authUserId = inv.userId ?? existingAuthUser?.id;
-  if (existingAuthUser) {
-    const { error } = await admin.auth.admin.updateUserById(existingAuthUser.id, {
-      password: input.password,
-      email_confirm: true,
-    });
-    if (error) throw new Error(error.message);
-    authUserId = existingAuthUser.id;
-  } else {
-    const { data: created, error } = await admin.auth.admin.createUser({
-      email: inv.email.toLowerCase(),
-      password: input.password,
-      email_confirm: true,
-      user_metadata: { full_name: inv.name, organization_id: inv.organizationId },
-    });
-    if (error || !created.user) throw new Error(error?.message || 'Auth activation failed.');
-    authUserId = created.user.id;
+  const admin = createSupabaseAdminClient() as unknown as SupabaseClient;
+  const acceptedAt = new Date().toISOString();
+  // Claim first, so the same link cannot be used twice.
+  const { data: claimed, error: claimError } = await admin
+    .from('buildx_organization_invitations')
+    .update({ status: 'accepted', responded_at: acceptedAt })
+    .eq('id', inv.id)
+    .eq('status', 'pending')
+    .select('id');
+  if (claimError || !claimed?.length) throw new Error('This invitation has already been used.');
+
+  const { error } = await admin
+    .from('user_roles')
+    .upsert({ user_id: inv.userId, role: 'club_lead' }, { onConflict: 'user_id,role', ignoreDuplicates: true });
+  if (error) {
+    await admin.from('buildx_organization_invitations').update({ status: 'pending', responded_at: null }).eq('id', inv.id);
+    throw new Error('Could not activate the role. Please try again.');
   }
 
-  if (!authUserId) throw new Error('Failed to resolve auth user ID.');
-
-  await admin.from('user_roles').upsert(
-    { user_id: authUserId, role: 'club_lead' },
-    { onConflict: 'user_id,role', ignoreDuplicates: true },
-  );
-
-  const nowIso = new Date().toISOString();
-  await admin
-    .from('buildx_organization_invitations')
-    .update({ status: 'accepted', responded_at: nowIso })
-    .eq('id', inv.id);
-
-  const user: UserAccount = {
-    id: authUserId,
-    name: inv.name,
-    email: inv.email.toLowerCase(),
-    role: 'organization_lead',
-    organizationId: inv.organizationId,
-    organizationName: inv.organizationName,
-    active: true,
-    hasPassword: true,
-    createdAt: nowIso,
-  };
-
-  return {
-    user,
-    invitation: { ...inv, status: 'Accepted', acceptedAt: nowIso, userId: authUserId },
-  };
+  return { invitation: { ...inv, status: 'Accepted', acceptedAt } };
 }
 
 export async function sendOfficialOrganizationEmailsInSupabaseAction(

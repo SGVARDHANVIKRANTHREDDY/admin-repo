@@ -1,3 +1,4 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
 import 'server-only';
 
 import crypto from 'node:crypto';
@@ -703,16 +704,7 @@ export async function applyProjectDecisionInSupabaseAction(
     platformName: currentState.settings.general.platformName,
   });
 
-  const relayResult =
-    planned.dispatches.length > 0
-      ? await dispatchEmailsThroughRelay(
-          planned.dispatches,
-          decisionEmail.subject,
-          currentState.settings.email,
-        )
-      : { deliveryMode: 'server_queue' as const };
-
-  const { error } = await supabase
+  const { data: saved, error } = await (supabase as unknown as SupabaseClient)
     .from('projects')
     .update({
       status: dbStatus,
@@ -721,9 +713,21 @@ export async function applyProjectDecisionInSupabaseAction(
       published_at: dbStatus === 'approved' ? new Date().toISOString() : null,
       updated_at: new Date().toISOString(),
     })
-    .eq('id', projectId);
+    .eq('id', projectId)
+    .eq('review_claimed_by', resolvedActor?.id ?? '')
+    .select('id');
 
   if (error) throw new Error(error.message);
+  if (!saved?.length) throw new Error('Click Start Review before recording a decision.');
+
+  const relayResult =
+    planned.dispatches.length > 0
+      ? await dispatchEmailsThroughRelay(
+          planned.dispatches,
+          decisionEmail.subject,
+          currentState.settings.email,
+        )
+      : { deliveryMode: 'server_queue' as const };
 
   if (isUuid(resolvedActor?.id)) {
     await supabase.from('project_review_events').insert({

@@ -4,46 +4,22 @@ import {
   activateOrganizationLeadAccount,
   inspectOrganizationInvitationToken,
 } from '@/lib/organizations';
-import { signInWithSupabasePassword } from '@/lib/supabase/auth';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
   const token = req.nextUrl.searchParams.get('token')?.trim() ?? '';
-  if (!token) {
-    return NextResponse.json({ valid: false, reason: 'Missing activation token.' }, { status: 400 });
-  }
   const result = await inspectOrganizationInvitationToken(token);
-  return NextResponse.json(result, { status: result.valid ? 200 : 400 });
+  return NextResponse.json(result, { headers: { 'Cache-Control': 'no-store' } });
 }
 
 export async function POST(req: NextRequest) {
   if (!verifyRequestOrigin(req)) {
     return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
   }
-
   try {
-    const body = (await req.json()) as { token?: string; password?: string };
-    if (!body.token?.trim() || !body.password) {
-      return NextResponse.json(
-        { error: 'Activation token and password are required.' },
-        { status: 400 },
-      );
-    }
-
-    const { user, invitation } = await activateOrganizationLeadAccount({
-      token: body.token.trim(),
-      password: body.password,
-    });
-
-    const signInResult = await signInWithSupabasePassword(user.email, body.password);
-    if (!signInResult.ok) {
-      return NextResponse.json(
-        { error: signInResult.error ?? 'Account activated, please sign in.' },
-        { status: 200 },
-      );
-    }
-    return NextResponse.json({ user: signInResult.user ?? user, invitation });
+    const body = (await req.json()) as { token?: string };
+    return NextResponse.json(await activateOrganizationLeadAccount({ token: body.token ?? '' }));
   } catch (err) {
     const msg = err instanceof Error ? err.message : 'Account activation failed.';
     return NextResponse.json({ error: msg }, { status: 400 });

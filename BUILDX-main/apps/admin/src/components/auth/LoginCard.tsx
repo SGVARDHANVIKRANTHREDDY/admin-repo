@@ -1,9 +1,9 @@
 "use client";
 
+import { PasswordInput } from '@/components/ui/password-input';
 import React, { useState } from "react";
 import Image from "next/image";
 import { KeyRound, LogIn } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input, Label } from "@/components/ui/input-primitives";
@@ -15,7 +15,6 @@ export function LoginCard({
   nextPath: string;
   portalHref?: string;
 }) {
-  const router = useRouter();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -42,8 +41,9 @@ export function LoginCard({
         setError(data.error ?? "Authentication failed.");
         return;
       }
-      router.push(nextPath);
-      router.refresh();
+      // Full load: BuildXProvider keeps its first "signed out" state across client navigation.
+      const target = new URL(nextPath, window.location.origin);
+      window.location.assign(target.origin === window.location.origin ? target.href : "/");
     } catch {
       setError("Network error while signing in.");
     } finally {
@@ -118,9 +118,8 @@ export function LoginCard({
                 <Label htmlFor="login-password" className="text-xs">
                   Password
                 </Label>
-                <Input
+                <PasswordInput
                   id="login-password"
-                  type="password"
                   autoComplete="current-password"
                   placeholder="Enter password"
                   value={password}

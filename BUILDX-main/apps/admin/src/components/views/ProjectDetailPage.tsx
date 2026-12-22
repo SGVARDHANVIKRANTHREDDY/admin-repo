@@ -1,11 +1,11 @@
 'use client';
 
+import { ReviewGate } from '@/components/projects/ReviewGate';
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import {
   ArrowLeft,
   Check,
-  Clock,
   Download,
   ExternalLink,
   Eye,
@@ -434,16 +434,7 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
                   Upload Revision
                 </Button>
                 {!isStudent && (
-                  <>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => setDecisionStatus('Under Review')}
-                      className="gap-1.5 bg-white text-xs"
-                    >
-                      <Clock className="h-3.5 w-3.5" />
-                      Under Review
-                    </Button>
+                  <ReviewGate project={project}>
                     <Button
                       type="button"
                       onClick={() => setDecisionStatus('Approved')}
@@ -469,7 +460,7 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
                       <X className="h-3.5 w-3.5" />
                       Reject
                     </Button>
-                  </>
+                  </ReviewGate>
                 )}
               </div>
             </CardContent>

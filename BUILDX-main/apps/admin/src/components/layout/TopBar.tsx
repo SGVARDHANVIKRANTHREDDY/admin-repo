@@ -1,5 +1,6 @@
 'use client';
 
+import { PasswordInput } from '@/components/ui/password-input';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -702,9 +703,8 @@ export function TopBar() {
               <Label htmlFor="switch-account-password" className="text-xs">
                 Password (if configured for this account)
               </Label>
-              <Input
+              <PasswordInput
                 id="switch-account-password"
-                type="password"
                 value={switchPassword}
                 onChange={(e) => {
                   setSwitchPassword(e.target.value);

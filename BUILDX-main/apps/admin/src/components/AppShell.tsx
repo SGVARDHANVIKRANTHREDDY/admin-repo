@@ -1,5 +1,6 @@
 'use client';
 
+import { PasswordInput } from '@/components/ui/password-input';
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { KeyRound, LogIn, LogOut, ShieldAlert } from 'lucide-react';
@@ -223,9 +224,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       Forgot password?
                     </button>
                   </div>
-                  <Input
+                  <PasswordInput
                     id="signin-password"
-                    type="password"
                     autoComplete="current-password"
                     value={password}
                     onChange={(e) => {

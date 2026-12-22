@@ -4,8 +4,6 @@ import { applyProjectDecision, getPublicBuildXState } from '@/lib/server-store';
 import type { ProjectStatus } from '@/types/buildx';
 
 const ALLOWED_STATUSES: ProjectStatus[] = [
-  'Pending',
-  'Under Review',
   'Revision Required',
   'Approved',
   'Rejected',
@@ -69,7 +67,8 @@ export async function POST(
       return NextResponse.json({ error: 'Project not found.' }, { status: 404 });
     }
     return NextResponse.json(result);
-  } catch {
-    return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Invalid request body.';
+    return NextResponse.json({ error: message }, { status: 400 });
   }
 }

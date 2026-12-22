@@ -335,6 +335,10 @@ export async function loadSupabaseBuildXState(
       supervisor: 'Faculty Mentor',
       submittedDate: p.submitted_at.slice(0, 10),
       status: mapDbProjectStatus(p.status),
+      reviewClaimedById: (p as { review_claimed_by?: string | null }).review_claimed_by ?? undefined,
+      reviewClaimedByName: userById.get(
+        (p as { review_claimed_by?: string | null }).review_claimed_by ?? '',
+      )?.name,
       abstract: p.description,
       documents: [],
       comments,

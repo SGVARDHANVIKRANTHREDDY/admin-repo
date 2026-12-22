@@ -1,3 +1,4 @@
+import { currentSignerName, signEmail } from '@/lib/email-signature';
 import 'server-only';
 
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -49,11 +50,12 @@ export async function enqueueEmailOutboxRows(
   const senderIdentityId = await resolveDefaultSenderIdentityId(supabase);
   if (!senderIdentityId) return null;
 
+  const signer = await currentSignerName();
   const inserts: Database['public']['Tables']['email_outbox']['Insert'][] = rows.map((row) => ({
     sender_identity_id: senderIdentityId,
     to_email: row.toEmail,
     subject: row.subject,
-    text_body: row.textBody,
+    text_body: signEmail(row.textBody, signer),
     status: row.status,
     attempts: row.attempts ?? 1,
     last_error: row.lastError ?? null,

@@ -43,6 +43,39 @@ export async function GET(req: NextRequest) {
     });
   }
 
+  if (type === 'dept-projects' || type === 'dept-students') {
+    const wanted =
+      auth.user.role === 'hod'
+        ? (auth.user.departmentCode ?? '')
+        : (searchParams.get('department') ?? 'ALL');
+    const pick = <T extends { departmentCode: string }>(list: T[]) =>
+      list
+        .filter((x) => wanted === 'ALL' || x.departmentCode === wanted)
+        .sort((a, b) => a.departmentCode.localeCompare(b.departmentCode));
+    const body =
+      type === 'dept-projects'
+        ? formatCsv(
+            ['Department', 'Project Code', 'Title', 'Category', 'Student', 'Roll Number', 'Status', 'Submitted'],
+            pick(state.projects).map((p) => [
+              p.departmentCode, p.code, p.title, p.category, p.studentName, p.studentId, p.status, p.submittedDate,
+            ]),
+          )
+        : formatCsv(
+            ['Department', 'Roll Number', 'Name', 'Email', 'Year', 'Status', 'Projects', 'Joined'],
+            pick(state.students).map((s) => [
+              s.departmentCode, s.studentId, s.name, s.email, s.year, s.status, s.projectsCount, s.joinedDate,
+            ]),
+          );
+    const safeName = wanted.replace(/[^A-Za-z0-9_-]/g, '') || 'none';
+    return new NextResponse(body, {
+      status: 200,
+      headers: {
+        'Content-Type': 'text/csv; charset=utf-8',
+        'Content-Disposition': `attachment; filename="buildx-${type}-${safeName}.csv"`,
+      },
+    });
+  }
+
   const rows = state.departments.map((d) => {
     const inCycle = state.projects.filter((p) => p.departmentCode === d.code);
     const approved = inCycle.filter((p) => p.status === 'Approved').length;

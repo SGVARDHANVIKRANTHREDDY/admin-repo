@@ -1,5 +1,6 @@
 'use client';
 
+import { DepartmentDownload } from '@/components/reports/DepartmentDownload';
 import React, { useMemo, useState, useSyncExternalStore } from 'react';
 import {
   BarChart3,
@@ -386,6 +387,8 @@ export function ReportsPage() {
                   Export Departments CSV
                 </Button>
               </div>
+
+              <DepartmentDownload departments={state.departments} />
 
               <div className="overflow-hidden rounded-xl border border-slate-200/80">
                 <Table>

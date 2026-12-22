@@ -183,7 +183,9 @@ export function filterProjectsByQuery(
 
 export function formatCsv(headers: string[], rows: (string | number)[][]): string {
   const escapeCell = (cell: string | number): string => {
-    const str = String(cell);
+    let str = String(cell);
+    // Stop spreadsheet apps from running user-entered text as a formula.
+    if (typeof cell === 'string' && /^[=+\-@\t\r]/.test(str)) str = `'${str}`;
     if (str.includes(',') || str.includes('"') || str.includes('\n')) {
       return `"${str.replace(/"/g, '""')}"`;
     }

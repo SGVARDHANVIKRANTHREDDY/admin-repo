@@ -235,8 +235,7 @@ export async function inspectOrganizationInvitationToken(rawToken: string): Prom
 
 export async function activateOrganizationLeadAccount(input: {
   token: string;
-  password: string;
-}): Promise<{ user: UserAccount; invitation: OrganizationInvitation }> {
+}): Promise<{ invitation: OrganizationInvitation }> {
   return activateOrganizationLeadAccountInSupabaseAction(input);
 }
 

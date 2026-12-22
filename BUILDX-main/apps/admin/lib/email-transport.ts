@@ -1,3 +1,4 @@
+import { currentSignerName, signEmail } from '@/lib/email-signature';
 import nodemailer from 'nodemailer';
 import type { DispatchedFormalEmail } from '@/lib/analytics';
 
@@ -53,12 +54,13 @@ export async function dispatchEmailsThroughRelay(
       greetingTimeout: 4000,
     });
 
+    const signer = await currentSignerName();
     for (const item of dispatches) {
       await transporter.sendMail({
         from: `"${config.senderName}" <${config.senderEmail}>`,
         to: item.email,
         subject,
-        text: item.formattedEmail,
+        text: signEmail(item.formattedEmail, signer),
         attachments:
           attachments.length > 0
             ? attachments.map((att) => ({
@@ -138,6 +140,7 @@ export async function dispatchPersonalizedEmailItems(
     greetingTimeout: 5000,
   });
 
+  const signer = await currentSignerName();
   const outcomes: PersonalizedDispatchItemOutcome[] = [];
   for (const item of items) {
     try {
@@ -145,7 +148,7 @@ export async function dispatchPersonalizedEmailItems(
         from: `"${config.senderName}" <${config.senderEmail}>`,
         to: item.recipientEmail,
         subject: item.subject,
-        text: item.text,
+        text: signEmail(item.text, signer),
         attachments:
           item.attachments && item.attachments.length > 0
             ? item.attachments.map((att) => ({

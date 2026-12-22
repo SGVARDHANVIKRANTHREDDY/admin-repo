@@ -1,5 +1,6 @@
 'use client';
 
+import { ReviewGate } from '@/components/projects/ReviewGate';
 import React, { useMemo, useState } from 'react';
 import Image from 'next/image';
 import {
@@ -122,6 +123,9 @@ export function ProjectsPage() {
     useState<'All' | Exclude<ProjectStatus, 'Pending'>>('All');
   const [verifiedQuery, setVerifiedQuery] = useState('');
   const [verifiedPage, setVerifiedPage] = useState(1);
+  const [verifiedDept, setVerifiedDept] = useState('all');
+  const [verifiedCat, setVerifiedCat] = useState('all');
+  const [verifiedSort, setVerifiedSort] = useState<SortOrder>('latest');
 
   const categories = useMemo(
     () => Array.from(new Set(state.projects.map((p) => p.category))).sort(),
@@ -169,9 +173,29 @@ export function ProjectsPage() {
   }, [allVerificationRecords]);
 
   const filteredVerified = useMemo(
-    () => filterVerifiedProjects(allVerificationRecords, verifiedTab, verifiedQuery),
-    [allVerificationRecords, verifiedTab, verifiedQuery],
+    () =>
+      filterVerifiedProjects(allVerificationRecords, verifiedTab, verifiedQuery)
+        .filter(
+          (r) =>
+            (verifiedDept === 'all' || r.project.departmentCode === verifiedDept) &&
+            (verifiedCat === 'all' || r.project.category === verifiedCat),
+        )
+        .sort((a, b) => {
+          if (verifiedSort === 'title') return a.project.title.localeCompare(b.project.title);
+          const order = String(a.verifiedAt).localeCompare(String(b.verifiedAt));
+          return verifiedSort === 'oldest' ? order : -order;
+        }),
+    [allVerificationRecords, verifiedTab, verifiedQuery, verifiedDept, verifiedCat, verifiedSort],
   );
+
+  const resetVerifiedFilters = () => {
+    setVerifiedTab('All');
+    setVerifiedQuery('');
+    setVerifiedDept('all');
+    setVerifiedCat('all');
+    setVerifiedSort('latest');
+    setVerifiedPage(1);
+  };
 
   const verifiedTotalPages = Math.max(
     1,
@@ -436,7 +460,6 @@ export function ProjectsPage() {
               </TableHeader>
               <TableBody>
                 {paginated.map((p) => {
-                  const canQuickDecide = p.status === 'Pending' || p.status === 'Under Review';
                   const thumb = resolveProjectThumbnail(p.category, p.title);
                   return (
                     <TableRow key={p.id}>
@@ -495,8 +518,8 @@ export function ProjectsPage() {
                       </TableCell>
                       <TableCell className="px-5 py-3 text-right">
                         <div className="inline-flex items-center justify-end gap-1">
-                          {canQuickDecide && !isStudent && (
-                            <>
+                          {!isStudent && (
+<ReviewGate project={p}>
                               <Button
                                 type="button"
                                 variant="outline"
@@ -521,7 +544,7 @@ export function ProjectsPage() {
                               >
                                 <X className="h-3.5 w-3.5" />
                               </Button>
-                            </>
+                            </ReviewGate>
                           )}
 
                           <DropdownMenu>
@@ -546,18 +569,8 @@ export function ProjectsPage() {
                               </DropdownMenuItem>
                               {!isStudent && (
                                 <>
-                                  <DropdownMenuItem
-                                    onClick={() =>
-                                      setDecisionState({
-                                        project: p,
-                                        status: 'Under Review',
-                                      })
-                                    }
-                                    className="text-xs"
-                                  >
-                                    Mark Under Review
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem
+                                  {p.reviewClaimedById === state.currentUser?.id && (
+<DropdownMenuItem
                                     onClick={() =>
                                       setDecisionState({
                                         project: p,
@@ -568,6 +581,7 @@ export function ProjectsPage() {
                                   >
                                     Request revision
                                   </DropdownMenuItem>
+)}
                                 </>
                               )}
                             </DropdownMenuContent>
@@ -655,7 +669,7 @@ export function ProjectsPage() {
             </Tabs>
           </div>
 
-          <div className="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
             <div className="relative max-w-md flex-1">
               <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <Input
@@ -670,6 +684,42 @@ export function ProjectsPage() {
                 className="h-9 rounded-xl border-slate-200 bg-[#f8faff] pl-9 text-xs"
               />
             </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Select value={verifiedDept} onValueChange={(v) => { if (v) { setVerifiedDept(v); setVerifiedPage(1); } }}>
+                <SelectTrigger aria-label="Filter verified projects by department" className="h-9 w-36 rounded-xl bg-white text-xs">
+                  <SelectValue>{verifiedDept === 'all' ? 'All Departments' : verifiedDept}</SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Departments</SelectItem>
+                  {state.departments.map((d) => (<SelectItem key={d.id} value={d.code}>{d.code}</SelectItem>))}
+                </SelectContent>
+              </Select>
+              <Select value={verifiedCat} onValueChange={(v) => { if (v) { setVerifiedCat(v); setVerifiedPage(1); } }}>
+                <SelectTrigger aria-label="Filter verified projects by category" className="h-9 w-36 rounded-xl bg-white text-xs">
+                  <SelectValue>{verifiedCat === 'all' ? 'All Categories' : verifiedCat}</SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Categories</SelectItem>
+                  {categories.map((c) => (<SelectItem key={c} value={c}>{c}</SelectItem>))}
+                </SelectContent>
+              </Select>
+              <Select value={verifiedSort} onValueChange={(v) => { if (v) { setVerifiedSort(v as SortOrder); setVerifiedPage(1); } }}>
+                <SelectTrigger aria-label="Sort verified projects" className="h-9 w-32 rounded-xl bg-white text-xs">
+                  <SelectValue>{verifiedSort === 'latest' ? 'Sort: Latest' : verifiedSort === 'oldest' ? 'Sort: Oldest' : 'Sort: Title'}</SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="latest">Sort: Latest</SelectItem>
+                  <SelectItem value="oldest">Sort: Oldest</SelectItem>
+                  <SelectItem value="title">Sort: Title</SelectItem>
+                </SelectContent>
+              </Select>
+              {(verifiedTab !== 'All' || verifiedQuery || verifiedDept !== 'all' || verifiedCat !== 'all' || verifiedSort !== 'latest') && (
+                <Button type="button" variant="outline" size="sm" onClick={resetVerifiedFilters} className="h-9 gap-1.5 text-xs">
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  Reset
+                </Button>
+              )}
+            </div>
             <span className="text-xs font-medium text-slate-500 tabular-nums">
               Showing {filteredVerified.length} verified / reviewed record(s)
             </span>
@@ -680,10 +730,7 @@ export function ProjectsPage() {
               title="No verified or reviewed projects match"
               description="Approved, rejected, revision-required, and under-review projects will appear here with the verifier admin's name."
               actionLabel="Reset filter"
-              onAction={() => {
-                setVerifiedTab('All');
-                setVerifiedQuery('');
-              }}
+              onAction={resetVerifiedFilters}
             />
           ) : (
             <Table>

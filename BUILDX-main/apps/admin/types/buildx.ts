@@ -174,6 +174,8 @@ export interface ProjectSubmission {
   supervisor: string;
   submittedDate: string; // ISO YYYY-MM-DD
   status: ProjectStatus;
+  reviewClaimedById?: string;
+  reviewClaimedByName?: string;
   verifiedBy?: string;
   verifiedByRole?: AuditActorRole;
   verifiedAt?: string;
