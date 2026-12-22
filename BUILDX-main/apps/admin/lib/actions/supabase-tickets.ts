@@ -9,7 +9,10 @@ import {
 import {
   getTicketDetailFromSupabase,
   listTicketsFromSupabase,
+  readTicketExtensions,
+  TICKET_EXTENSIONS_KEY,
 } from '@/lib/queries/tickets';
+import type { Json } from '@/types/database';
 import { loadSupabaseBuildXState } from '@/lib/queries/supabase-state';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { enqueueEmailOutboxRows } from '@/lib/supabase/outbox';
@@ -288,6 +291,32 @@ export async function createTicketInSupabase(
   if (error || !created) {
     return { ok: false, status: 500, error: error?.message || 'Failed to create ticket.' };
   }
+
+  const existingExt = await readTicketExtensions(supabase);
+  const nextExt = {
+    ...existingExt,
+    [created.id]: {
+      ticketType: input.ticketType,
+      source: input.source,
+      requesterName: input.requesterName.trim() || undefined,
+      requesterEmail: input.requesterEmail.trim().toLowerCase() || undefined,
+      requesterRole: input.requesterRole,
+      studentId: input.studentId?.trim() || undefined,
+      departmentCode: input.departmentCode?.trim() || undefined,
+      contactInfo: input.contactInfo?.trim() || undefined,
+      projectId: input.projectId,
+      teamDetails: input.teamDetails,
+    },
+  };
+  await supabase.from('buildx_platform_settings').upsert(
+    {
+      setting_key: TICKET_EXTENSIONS_KEY,
+      setting_value: nextExt as unknown as NonNullable<Json>,
+      updated_by: actorUser.id,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: 'setting_key' },
+  );
 
   await supabase.from('buildx_audit_logs').insert({
     actor_id: actorUser.id,

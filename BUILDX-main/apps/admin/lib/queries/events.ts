@@ -8,15 +8,66 @@ import type {
   EventActivityLog,
   EventAttendanceStatus,
   EventCategory,
+  EventCoordinatorAssignment,
+  EventCustomFieldDef,
   EventEligibilityMode,
+  EventOrganizerType,
   EventRecord,
   EventRegistration,
   EventRegistrationStatus,
+  EventReminderConfig,
   EventStatus,
   EventTask,
+  EventTaskActivity,
   EventType,
   UserAccount,
 } from '@/types/buildx';
+
+export const EVENT_EXTENSIONS_SETTINGS_KEY = 'event_extensions';
+
+export interface EventMetaExtension {
+  associationName?: string;
+  eligibleDepartments?: string[];
+  eligibleBranches?: string[];
+  eligibilityMode?: EventEligibilityMode;
+  eligibilityNotes?: string;
+  posterFileName?: string;
+  requireApproval?: boolean;
+  organizerName?: string;
+  organizerEmail?: string;
+  primaryOrganizerUserId?: string;
+  primaryOrganizerMemberId?: string;
+  primaryOrganizerType?: EventOrganizerType;
+  coordinators?: EventCoordinatorAssignment[];
+  contactInfo?: string;
+  instructions?: string;
+  assignedAdminIds?: string[];
+  assignedAdminNames?: string[];
+  certificateEligibilityRule?: 'present_only' | 'registered_or_present';
+  defaultCertificateTemplateId?: string;
+  customFields?: EventCustomFieldDef[];
+  reminderConfig?: EventReminderConfig;
+}
+
+export interface EventExtensionsStore {
+  meta?: Record<string, EventMetaExtension>;
+  tasks?: Record<string, EventTask[]>;
+  taskActivities?: Record<string, EventTaskActivity[]>;
+}
+
+export async function readEventExtensionsStore(
+  supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
+): Promise<EventExtensionsStore> {
+  const { data } = await supabase
+    .from('buildx_platform_settings')
+    .select('setting_value')
+    .eq('setting_key', EVENT_EXTENSIONS_SETTINGS_KEY)
+    .maybeSingle();
+  if (!data?.setting_value || typeof data.setting_value !== 'object' || Array.isArray(data.setting_value)) {
+    return {};
+  }
+  return data.setting_value as EventExtensionsStore;
+}
 
 export function mapDbEventStatus(status: string | null | undefined): EventStatus {
   switch ((status ?? '').toLowerCase()) {
@@ -127,7 +178,7 @@ function mapRoleToActorLabel(role: string | null | undefined): AuditActorRole {
 export async function listEventsFromSupabase(user: UserAccount): Promise<EventRecord[]> {
   const supabase = await createSupabaseServerClient();
 
-  const [eventsRes, regsRes, attRes, certsRes, orgsRes, deptsRes, profilesRes, regLookupRes] =
+  const [eventsRes, regsRes, attRes, certsRes, orgsRes, deptsRes, profilesRes, regLookupRes, extStore] =
     await Promise.all([
       supabase.from('buildx_events').select('*').order('starts_at', { ascending: false }),
       supabase.from('buildx_event_registrations').select('event_id, registration_status'),
@@ -137,6 +188,7 @@ export async function listEventsFromSupabase(user: UserAccount): Promise<EventRe
       supabase.from('departments').select('id, department_code'),
       supabase.from('profiles').select('id, full_name, phone_number, student_registry_id'),
       supabase.from('student_registry').select('id, college_email'),
+      readEventExtensionsStore(supabase),
     ]);
 
   const regAgg = new Map<string, number>();
@@ -177,11 +229,14 @@ export async function listEventsFromSupabase(user: UserAccount): Promise<EventRe
       const eventDate = (row.starts_at ?? row.created_at).slice(0, 10);
       const startTime = row.starts_at?.slice(11, 16) || '09:00';
       const endTime = row.ends_at?.slice(11, 16) || '17:00';
-      const eligibilityMode: EventEligibilityMode = deptCode
-        ? 'departments'
-        : row.organizer_id
-          ? 'branches_associations'
-          : 'all';
+      const ext = extStore.meta?.[row.id];
+      const eligibilityMode: EventEligibilityMode =
+        ext?.eligibilityMode ??
+        (deptCode
+          ? 'departments'
+          : row.organizer_id
+            ? 'branches_associations'
+            : 'all');
 
       return {
         id: row.id,
@@ -192,13 +247,17 @@ export async function listEventsFromSupabase(user: UserAccount): Promise<EventRe
         eventType: mapDbEventType(row.event_type),
         status: mapDbEventStatus(row.status),
         departmentCode: deptCode,
-        eligibleDepartments: deptCode ? [deptCode] : [],
+        eligibleDepartments:
+          ext?.eligibleDepartments ?? (deptCode ? [deptCode] : []),
         organizationId: row.organizer_id ?? undefined,
         organizationName: orgName,
-        associationName: orgName,
-        eligibleBranches: deptCode ? [deptCode] : [],
+        associationName: ext?.associationName ?? orgName,
+        eligibleBranches:
+          ext?.eligibleBranches ?? (deptCode ? [deptCode] : []),
         eligibilityMode,
+        eligibilityNotes: ext?.eligibilityNotes,
         posterUrl: row.cover_image_path ?? undefined,
+        posterFileName: ext?.posterFileName,
         eventDate,
         startTime,
         endTime,
@@ -206,17 +265,31 @@ export async function listEventsFromSupabase(user: UserAccount): Promise<EventRe
         registrationOpenDate: (row.registration_starts_at ?? row.created_at).slice(0, 10),
         registrationCloseDate: (row.registration_ends_at ?? row.starts_at).slice(0, 10),
         maxCapacity: row.max_participants ?? 200,
-        requireApproval: false,
-        organizerName: orgName || creatorProfile?.full_name || 'BuildX Organizer',
-        organizerEmail: creatorEmail || 'events@buildx.svce.ac.in',
-        primaryOrganizerUserId: row.created_by,
-        coordinators: [],
-        contactInfo: creatorProfile?.phone_number ?? '',
-        assignedAdminIds: row.created_by ? [row.created_by] : [],
-        assignedAdminNames: creatorProfile?.full_name ? [creatorProfile.full_name] : [],
-        certificateEligibilityRule: 'present_only',
-        customFields: [],
-        reminderConfig: {
+        requireApproval: ext?.requireApproval ?? false,
+        organizerName: ext?.organizerName || orgName || creatorProfile?.full_name || 'BuildX Organizer',
+        organizerEmail: ext?.organizerEmail || creatorEmail || 'events@buildx.svce.ac.in',
+        primaryOrganizerUserId: ext?.primaryOrganizerUserId ?? row.created_by,
+        primaryOrganizerMemberId: ext?.primaryOrganizerMemberId,
+        primaryOrganizerType: ext?.primaryOrganizerType,
+        coordinators: ext?.coordinators ?? [],
+        contactInfo: ext?.contactInfo ?? creatorProfile?.phone_number ?? '',
+        instructions: ext?.instructions,
+        assignedAdminIds:
+          ext?.assignedAdminIds && ext.assignedAdminIds.length > 0
+            ? ext.assignedAdminIds
+            : row.created_by
+              ? [row.created_by]
+              : [],
+        assignedAdminNames:
+          ext?.assignedAdminNames && ext.assignedAdminNames.length > 0
+            ? ext.assignedAdminNames
+            : creatorProfile?.full_name
+              ? [creatorProfile.full_name]
+              : [],
+        certificateEligibilityRule: ext?.certificateEligibilityRule ?? 'present_only',
+        defaultCertificateTemplateId: ext?.defaultCertificateTemplateId,
+        customFields: ext?.customFields ?? [],
+        reminderConfig: ext?.reminderConfig ?? {
           hours24: true,
           hours2: true,
           onRegistrationOpen: true,
@@ -287,9 +360,20 @@ export async function listEventRegistrationsFromSupabase(
 export async function listEventTasksFromSupabase(
   eventId?: string,
 ): Promise<EventTask[]> {
-  void eventId;
-  // BUILDX-main schema does not define an event_tasks table.
-  return [];
+  const supabase = await createSupabaseServerClient();
+  const store = await readEventExtensionsStore(supabase);
+  if (eventId) {
+    return store.tasks?.[eventId] ?? [];
+  }
+  return Object.values(store.tasks ?? {}).flat();
+}
+
+export async function listEventTaskActivitiesFromSupabase(
+  eventId: string,
+): Promise<EventTaskActivity[]> {
+  const supabase = await createSupabaseServerClient();
+  const store = await readEventExtensionsStore(supabase);
+  return store.taskActivities?.[eventId] ?? [];
 }
 
 export async function listEventActivitiesFromSupabase(

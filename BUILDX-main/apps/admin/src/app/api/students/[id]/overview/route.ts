@@ -14,13 +14,27 @@ export async function GET(req: NextRequest, context: { params: Promise<{ id: str
   if (auth.errorResponse) return auth.errorResponse;
   const { id } = await context.params;
 
-  // Only students this viewer can already list.
-  const student = (await getPublicBuildXState(auth.user)).students.find((s) => s.id === id);
+  const db = (await createSupabaseServerClient()) as unknown as SupabaseClient;
+  const students = (await getPublicBuildXState(auth.user)).students;
+  let student = students.find((s) => s.id === id);
+
+  if (!student) {
+    const { data: matchedProfile } = await db
+      .from('profiles')
+      .select('id, student_registry_id')
+      .or(`id.eq.${id},student_registry_id.eq.${id}`)
+      .maybeSingle();
+    if (matchedProfile) {
+      student = students.find(
+        (s) => s.id === matchedProfile.id || s.id === matchedProfile.student_registry_id,
+      );
+    }
+  }
+
   if (!student || (auth.user.role === 'hod' && student.departmentCode !== auth.user.departmentCode)) {
     return NextResponse.json({ error: 'Student not found.' }, { status: 404 });
   }
 
-  const db = (await createSupabaseServerClient()) as unknown as SupabaseClient;
   const { data: profile } = await db
     .from('profiles')
     .select('*')

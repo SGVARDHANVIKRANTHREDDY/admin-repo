@@ -29,6 +29,7 @@ import {
 } from '@/lib/queries/organizations';
 import { loadSupabaseBuildXState } from '@/lib/queries/supabase-state';
 import { appendBuildXNotificationAndAuditInSupabaseAction } from '@/lib/actions/supabase-state';
+import { findSupabaseAuthUserByEmail } from '@/lib/supabase/auth';
 import { hasSupabaseAdminEnv } from '@/lib/supabase/env';
 import { createSupabaseAdminClient, createSupabaseServerClient } from '@/lib/supabase/server';
 import type { Json } from '@buildx/db/types';
@@ -418,7 +419,7 @@ export async function updateOrSubmitDomainInSupabaseAction(
 
 async function resolveStudentProfileId(
   supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
-  input: { studentId?: string; email?: string },
+  input: { studentId?: string; email?: string; name?: string; phone?: string },
 ): Promise<string | null> {
   if (isUuid(input.studentId)) return input.studentId!.trim();
   if (input.studentId?.trim()) {
@@ -429,21 +430,74 @@ async function resolveStudentProfileId(
       .maybeSingle();
     if (byRoll?.id) return byRoll.id;
   }
+
+  let regRow: { id: string; roll_number: string; college_email: string } | null = null;
   if (input.email?.trim()) {
     const { data: reg } = await supabase
       .from('student_registry')
-      .select('id')
+      .select('id, roll_number, college_email')
       .ilike('college_email', input.email.trim())
       .maybeSingle();
-    if (reg?.id) {
-      const { data: prof } = await supabase
-        .from('profiles')
+    if (reg) regRow = reg;
+  }
+  if (!regRow && input.studentId?.trim()) {
+    const { data: regByRoll } = await supabase
+      .from('student_registry')
+      .select('id, roll_number, college_email')
+      .ilike('roll_number', input.studentId.trim())
+      .maybeSingle();
+    if (regByRoll) regRow = regByRoll;
+  }
+
+  if (regRow?.id) {
+    const { data: prof } = await supabase
+      .from('profiles')
+      .select('id')
+      .eq('student_registry_id', regRow.id)
+      .maybeSingle();
+    if (prof?.id) return prof.id;
+  }
+
+  // If the student exists in student_registry or Auth without a linked profiles row yet,
+  // provision/link their profile cleanly using the Admin client so organization membership FK succeeds.
+  const targetEmail = (regRow?.college_email ?? input.email ?? '').trim().toLowerCase();
+  if (targetEmail && hasSupabaseAdminEnv()) {
+    const adminClient = createSupabaseAdminClient();
+    let authUser = await findSupabaseAuthUserByEmail(targetEmail);
+    if (!authUser) {
+      const { data: created, error: createErr } = await adminClient.auth.admin.createUser({
+        email: targetEmail,
+        email_confirm: false,
+        user_metadata: {
+          full_name: input.name?.trim() || targetEmail.split('@')[0] || 'BuildX Student',
+        },
+      });
+      if (!createErr && created.user) {
+        authUser = created.user;
+      }
+    }
+    if (authUser) {
+      await adminClient.from('profiles').upsert({
+        id: authUser.id,
+        full_name: input.name?.trim() || targetEmail.split('@')[0] || 'BuildX Student',
+        roll_number: (regRow?.roll_number ?? input.studentId?.trim()) || null,
+        phone_number: input.phone?.trim() || null,
+        student_registry_id: regRow?.id ?? null,
+        updated_at: new Date().toISOString(),
+      });
+      const { data: existingRole } = await adminClient
+        .from('user_roles')
         .select('id')
-        .eq('student_registry_id', reg.id)
+        .eq('user_id', authUser.id)
+        .limit(1)
         .maybeSingle();
-      if (prof?.id) return prof.id;
+      if (!existingRole) {
+        await adminClient.from('user_roles').insert({ user_id: authUser.id, role: 'student' });
+      }
+      return authUser.id;
     }
   }
+
   return null;
 }
 
@@ -464,6 +518,8 @@ export async function addOrSubmitOrganizationMemberInSupabaseAction(
   const profileId = await resolveStudentProfileId(supabase, {
     studentId: input.studentId,
     email: input.email,
+    name: input.name,
+    phone: input.phone,
   });
   if (!profileId) {
     throw new Error(`No BuildX student profile found for "${input.studentId || input.email}".`);

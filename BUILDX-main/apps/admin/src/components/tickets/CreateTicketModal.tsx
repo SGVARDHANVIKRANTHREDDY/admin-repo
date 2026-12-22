@@ -19,6 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { DirectoryPersonPicker } from '@/components/common/DirectoryPersonPicker';
 import { useBuildX } from '@/context/BuildXContext';
 import { formatAttachmentSize } from '@/lib/analytics';
 import {
@@ -372,32 +373,21 @@ function CreateTicketModalInner({
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="tkt-student-lookup" className="text-xs">
-                  Prefill from student directory
-                </Label>
-                <Select
-                  value={requesterId}
-                  onValueChange={(v) => v && handleSelectStudentFromDirectory(v)}
-                >
-                  <SelectTrigger id="tkt-student-lookup" className="w-full bg-white text-xs">
-                    <SelectValue>
-                      {requesterId === 'custom'
-                        ? 'Enter requester manually'
-                        : (() => {
-                            const s = state.students.find((st) => st.id === requesterId);
-                            return s ? `${s.name} (${s.studentId})` : 'Choose student';
-                          })()}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="custom">Enter requester manually</SelectItem>
-                    {state.students.map((s) => (
-                      <SelectItem key={s.id} value={s.id}>
-                        {s.name} · {s.studentId} ({s.departmentCode})
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <DirectoryPersonPicker
+                  label="Search Student Directory"
+                  placeholder="Search student by name, roll no, email, or dept..."
+                  students={state.students}
+                  selectedHint={
+                    requesterId !== 'custom'
+                      ? (() => {
+                          const s = state.students.find((st) => st.id === requesterId);
+                          return s ? `${s.name} (${s.studentId})` : null;
+                        })()
+                      : null
+                  }
+                  onSelectStudent={(stu) => handleSelectStudentFromDirectory(stu.id)}
+                  onClear={() => handleSelectStudentFromDirectory('custom')}
+                />
               </div>
             </div>
           )}

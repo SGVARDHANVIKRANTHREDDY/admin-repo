@@ -31,6 +31,7 @@ import {
   Users,
   XCircle,
 } from 'lucide-react';
+import { DirectoryPersonPicker } from '@/components/common/DirectoryPersonPicker';
 import {
   AvatarMonogram,
   EmptyState,
@@ -116,6 +117,7 @@ export function OrganizationDetailPage({
   // Add / Edit Member dialog
   const [memberDialogOpen, setMemberDialogOpen] = useState(false);
   const [editingMember, setEditingMember] = useState<OrganizationMember | null>(null);
+  const [pickedMemberHint, setPickedMemberHint] = useState<string | null>(null);
   const [memberForm, setMemberForm] = useState({
     name: '',
     email: '',
@@ -529,6 +531,7 @@ export function OrganizationDetailPage({
 
   const openAddMember = (defaultRole: OrganizationLeadershipRole = 'Executive Member') => {
     setEditingMember(null);
+    setPickedMemberHint(null);
     setMemberForm({
       name: '',
       email: '',
@@ -550,6 +553,7 @@ export function OrganizationDetailPage({
 
   const openEditMember = (mem: OrganizationMember) => {
     setEditingMember(mem);
+    setPickedMemberHint(null);
     setMemberForm({
       name: mem.name,
       email: mem.email,
@@ -1873,6 +1877,37 @@ export function OrganizationDetailPage({
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSaveMember} className="space-y-3 text-xs">
+            {!editingMember && (
+              <DirectoryPersonPicker
+                label="Search Existing Student (Optional Quick Fill)"
+                placeholder="Search by student name, roll no, email, or dept..."
+                students={state.students}
+                selectedHint={pickedMemberHint}
+                onSelectStudent={(stu) => {
+                  setPickedMemberHint(`${stu.name} (${stu.studentId})`);
+                  setMemberForm((f) => ({
+                    ...f,
+                    name: stu.name,
+                    email: stu.email,
+                    studentId: stu.studentId,
+                    departmentCode: stu.departmentCode,
+                    academicYear: stu.year,
+                    ...(canSeeContacts && stu.phone ? { phone: stu.phone } : {}),
+                  }));
+                  setMemberErrors({});
+                }}
+                onClear={() => {
+                  setPickedMemberHint(null);
+                  setMemberForm((f) => ({
+                    ...f,
+                    name: '',
+                    email: '',
+                    studentId: '',
+                    phone: '',
+                  }));
+                }}
+              />
+            )}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <Label>Full Name</Label>
@@ -1987,7 +2022,7 @@ export function OrganizationDetailPage({
                   ))}
                 </select>
               </div>
-              {isSuperAdmin && (
+              {canSeeContacts && (
                 <div>
                   <Label>Contact Number</Label>
                   <Input
@@ -2082,7 +2117,7 @@ export function OrganizationDetailPage({
                   }
                 />
               </div>
-              {isSuperAdmin && (
+              {canSeeContacts && (
                 <div>
                   <Label>Contact Phone</Label>
                   <Input

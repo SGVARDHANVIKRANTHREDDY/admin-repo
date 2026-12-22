@@ -26,6 +26,7 @@ import {
   UserPlus,
   Users,
 } from 'lucide-react';
+import { DirectoryPersonPicker } from '@/components/common/DirectoryPersonPicker';
 import {
   PageHeroBanner,
   StatusTag,
@@ -106,6 +107,7 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
   const [selectedAttIds, setSelectedAttIds] = useState<string[]>([]);
   const [qrInput, setQrInput] = useState('');
   const [manualRegOpen, setManualRegOpen] = useState(false);
+  const [pickedManualStudent, setPickedManualStudent] = useState<string | null>(null);
   const [manualRegForm, setManualRegForm] = useState({
     studentName: '',
     studentEmail: '',
@@ -262,6 +264,7 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
     }
     showToast(`Added registration ${data.registration?.registrationRef}.`, 'success');
     setManualRegOpen(false);
+    setPickedManualStudent(null);
     setManualRegForm({
       studentName: '',
       studentEmail: '',
@@ -1364,13 +1367,47 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
       </Dialog>
 
       {/* Admin Manual Add Registration Modal */}
-      <Dialog open={manualRegOpen} onOpenChange={setManualRegOpen}>
-        <DialogContent className="sm:max-w-md">
+      <Dialog
+        open={manualRegOpen}
+        onOpenChange={(open) => {
+          setManualRegOpen(open);
+          if (!open) setPickedManualStudent(null);
+        }}
+      >
+        <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Register Participant Manually</DialogTitle>
             <DialogDescription>Add an eligible student into {event.eventCode}.</DialogDescription>
           </DialogHeader>
           <div className="space-y-3 text-xs">
+            <DirectoryPersonPicker
+              label="Search Existing Student (Optional Quick Fill)"
+              placeholder="Search student by name, roll number, email, or dept..."
+              students={state.students}
+              selectedHint={pickedManualStudent}
+              onSelectStudent={(stu) => {
+                setPickedManualStudent(`${stu.name} (${stu.studentId})`);
+                setManualRegForm((f) => ({
+                  ...f,
+                  studentName: stu.name,
+                  studentEmail: stu.email,
+                  studentRollNumber: stu.studentId,
+                  departmentCode: stu.departmentCode,
+                  academicYear: stu.year,
+                  phone: stu.phone ?? f.phone,
+                }));
+              }}
+              onClear={() => {
+                setPickedManualStudent(null);
+                setManualRegForm((f) => ({
+                  ...f,
+                  studentName: '',
+                  studentEmail: '',
+                  studentRollNumber: '',
+                  phone: '',
+                }));
+              }}
+            />
             <Input
               placeholder="Student Full Name"
               value={manualRegForm.studentName}
@@ -1385,7 +1422,7 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                 setManualRegForm((f) => ({ ...f, studentEmail: e.target.value }))
               }
             />
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-3 gap-2">
               <Input
                 placeholder="Roll Number (e.g. 24CSE011)"
                 value={manualRegForm.studentRollNumber}
@@ -1403,6 +1440,22 @@ export function EventDetailPage({ eventId }: { eventId: string }) {
                 {state.departments.map((d) => (
                   <option key={d.id} value={d.code}>
                     {d.code}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={manualRegForm.academicYear}
+                onChange={(e) =>
+                  setManualRegForm((f) => ({
+                    ...f,
+                    academicYear: Number(e.target.value),
+                  }))
+                }
+                className="h-9 rounded-lg border border-slate-200 bg-white px-2 text-xs"
+              >
+                {[1, 2, 3, 4].map((y) => (
+                  <option key={y} value={y}>
+                    Year {y}
                   </option>
                 ))}
               </select>

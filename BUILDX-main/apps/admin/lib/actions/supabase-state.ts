@@ -13,10 +13,12 @@ import { dispatchEmailsThroughRelay } from '@/lib/email-transport';
 import { roleIdToAuditRole } from '@/lib/permissions';
 import { loadSupabaseBuildXState } from '@/lib/queries/supabase-state';
 import {
+  findSupabaseAuthUserByEmail,
   requestSupabasePasswordResetEmail,
   resolveSupabaseSession,
 } from '@/lib/supabase/auth';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { hasSupabaseAdminEnv } from '@/lib/supabase/env';
+import { createSupabaseAdminClient, createSupabaseServerClient } from '@/lib/supabase/server';
 import { enqueueEmailOutboxRows } from '@/lib/supabase/outbox';
 import type { Database, Json } from '@/types/database';
 import type {
@@ -425,23 +427,32 @@ export async function updateDepartmentInSupabaseAction(
 
   if (input.mode === 'assign_hod') {
     const emailLower = input.hodEmail.trim().toLowerCase();
-    const { data: reg } = await supabase
-      .from('student_registry')
-      .select('id')
-      .ilike('college_email', emailLower)
-      .maybeSingle();
-    if (reg?.id) {
-      const { data: prof } = await supabase
-        .from('profiles')
+    let linkedProfileId: string | null = null;
+    if (hasSupabaseAdminEnv()) {
+      const authUser = await findSupabaseAuthUserByEmail(emailLower);
+      if (authUser?.id) linkedProfileId = authUser.id;
+    }
+    if (!linkedProfileId) {
+      const { data: reg } = await supabase
+        .from('student_registry')
         .select('id')
-        .eq('student_registry_id', reg.id)
+        .ilike('college_email', emailLower)
         .maybeSingle();
-      if (prof?.id) {
-        await supabase.from('user_roles').upsert(
-          { user_id: prof.id, role: 'hod' },
-          { onConflict: 'user_id,role', ignoreDuplicates: true },
-        );
+      if (reg?.id) {
+        const { data: prof } = await supabase
+          .from('profiles')
+          .select('id')
+          .eq('student_registry_id', reg.id)
+          .maybeSingle();
+        if (prof?.id) linkedProfileId = prof.id;
       }
+    }
+    if (linkedProfileId) {
+      const dbWriter = hasSupabaseAdminEnv() ? createSupabaseAdminClient() : supabase;
+      await dbWriter.from('user_roles').upsert(
+        { user_id: linkedProfileId, role: 'hod' },
+        { onConflict: 'user_id,role', ignoreDuplicates: true },
+      );
     }
     hodDir[dept.department_code] = {
       ...curMeta,
@@ -1151,7 +1162,7 @@ export async function saveOrUpdateDraftInSupabaseAction(input: {
     }
   }
 
-  await enqueueEmailOutboxRows(supabase, [
+  const outboxId = await enqueueEmailOutboxRows(supabase, [
     {
       toEmail: input.to[0]?.email || currentState.settings.email.senderEmail,
       subject: draft.subject,
@@ -1168,7 +1179,10 @@ export async function saveOrUpdateDraftInSupabaseAction(input: {
     },
   ]);
 
-  return { state: await loadSupabaseBuildXState(actorCtx.user), draft };
+  return {
+    state: await loadSupabaseBuildXState(actorCtx.user),
+    draft: outboxId ? { ...draft, id: outboxId } : draft,
+  };
 }
 
 export async function sendMailComposeInSupabaseAction(input: {
@@ -1210,8 +1224,9 @@ export async function sendMailComposeInSupabaseAction(input: {
     relayPayloads,
   );
 
+  let sentOutboxId: string | null = null;
   if (planned.dispatches.length > 0) {
-    await enqueueEmailOutboxRows(
+    sentOutboxId = await enqueueEmailOutboxRows(
       supabase,
       planned.dispatches.map((d) => ({
         toEmail: d.email,
@@ -1235,7 +1250,7 @@ export async function sendMailComposeInSupabaseAction(input: {
   }
 
   const message: MailMessage = {
-    id: crypto.randomUUID(),
+    id: sentOutboxId ?? crypto.randomUUID(),
     folder: 'sent',
     fromName: currentState.settings.email.senderName,
     fromEmail: currentState.settings.email.senderEmail,

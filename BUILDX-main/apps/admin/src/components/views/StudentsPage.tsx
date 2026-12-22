@@ -72,7 +72,7 @@ import {
   StatusTag,
   SummaryStatCard,
 } from '@/components/common/UiPrimitives';
-import type { AccountStatus, RoleId, Student, UserAccount } from '@/types/buildx';
+import type { AccountStatus, OrganizationRecord, RoleId, Student, UserAccount } from '@/types/buildx';
 
 const PAGE_SIZE = 10;
 
@@ -116,6 +116,7 @@ export function StudentsPage() {
 
   const [staffAccounts, setStaffAccounts] = useState<UserAccount[]>([]);
   const [staffLoaded, setStaffLoaded] = useState(false);
+  const [organizationsList, setOrganizationsList] = useState<OrganizationRecord[]>([]);
   const [provisionOpen, setProvisionOpen] = useState(false);
   const [provisioning, setProvisioning] = useState(false);
   const [provisionForm, setProvisionForm] = useState({
@@ -124,6 +125,7 @@ export function StudentsPage() {
     role: 'admin' as RoleId,
     title: '',
     departmentCode: 'none',
+    organizationId: 'none',
     phone: '',
     sendInvite: true,
   });
@@ -141,8 +143,25 @@ export function StudentsPage() {
     year: 1 as 1 | 2 | 3 | 4,
     status: 'Active' as AccountStatus,
     phone: '',
+    gpa: '8.5',
   });
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    if (!provisionOpen || organizationsList.length > 0) return;
+    let active = true;
+    fetch('/api/organizations', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : { organizations: [] }))
+      .then((data: { organizations?: OrganizationRecord[] }) => {
+        if (active && Array.isArray(data.organizations)) {
+          setOrganizationsList(data.organizations);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [provisionOpen, organizationsList.length]);
 
   useEffect(() => {
     if (activeTab !== 'admins' || staffLoaded) return;
@@ -167,6 +186,10 @@ export function StudentsPage() {
     e.preventDefault();
     setProvisioning(true);
     try {
+      const selectedOrg =
+        provisionForm.organizationId !== 'none'
+          ? organizationsList.find((o) => o.id === provisionForm.organizationId)
+          : undefined;
       const res = await fetch('/api/auth/accounts', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -177,6 +200,8 @@ export function StudentsPage() {
           title: provisionForm.title.trim() || undefined,
           departmentCode:
             provisionForm.departmentCode !== 'none' ? provisionForm.departmentCode : undefined,
+          organizationId: selectedOrg?.id,
+          organizationName: selectedOrg?.name,
           phone: provisionForm.phone.trim() || undefined,
           sendInvite: provisionForm.sendInvite,
         }),
@@ -202,6 +227,7 @@ export function StudentsPage() {
         role: 'admin',
         title: '',
         departmentCode: 'none',
+        organizationId: 'none',
         phone: '',
         sendInvite: true,
       });
@@ -319,6 +345,7 @@ export function StudentsPage() {
       year: 1,
       status: 'Active',
       phone: '',
+      gpa: '8.5',
     });
     setFormErrors({});
     setAddModalOpen(true);
@@ -334,6 +361,7 @@ export function StudentsPage() {
       year: stu.year,
       status: stu.status,
       phone: stu.phone ?? '',
+      gpa: stu.gpa ?? '8.5',
     });
     setFormErrors({});
     setAddModalOpen(true);
@@ -363,6 +391,7 @@ export function StudentsPage() {
         departmentCode: formState.departmentCode,
         year: formState.year,
         status: formState.status,
+        gpa: formState.gpa.trim() || editingStudent.gpa || '8.5',
         ...(canSeePhone ? { phone: formState.phone.trim() } : {}),
       });
     } else {
@@ -374,7 +403,7 @@ export function StudentsPage() {
         year: formState.year,
         status: formState.status,
         phone: formState.phone.trim(),
-        gpa: '8.5',
+        gpa: formState.gpa.trim() || '8.5',
       });
       if (ok) setPage(1);
     }
@@ -1068,19 +1097,33 @@ export function StudentsPage() {
               </div>
             </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="stu-phone" className="text-xs">
-                Phone number <span className="text-rose-600">*</span>
-              </Label>
-              <Input
-                id="stu-phone"
-                type="tel"
-                required
-                value={formState.phone}
-                onChange={(e) => setFormState((f) => ({ ...f, phone: e.target.value }))}
-                placeholder="+91 98450 00000"
-              />
-              {formErrors.phone && <p className="text-xs text-rose-600">{formErrors.phone}</p>}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="stu-phone" className="text-xs">
+                  Phone number <span className="text-rose-600">*</span>
+                </Label>
+                <Input
+                  id="stu-phone"
+                  type="tel"
+                  required
+                  value={formState.phone}
+                  onChange={(e) => setFormState((f) => ({ ...f, phone: e.target.value }))}
+                  placeholder="+91 98450 00000"
+                />
+                {formErrors.phone && <p className="text-xs text-rose-600">{formErrors.phone}</p>}
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="stu-gpa" className="text-xs">
+                  Current CGPA
+                </Label>
+                <Input
+                  id="stu-gpa"
+                  type="text"
+                  value={formState.gpa}
+                  onChange={(e) => setFormState((f) => ({ ...f, gpa: e.target.value }))}
+                  placeholder="8.5"
+                />
+              </div>
             </div>
 
             <DialogFooter>
@@ -1411,6 +1454,29 @@ export function StudentsPage() {
                   placeholder="+91 ..."
                 />
               </div>
+              {(provisionForm.role === 'organization_lead' ||
+                provisionForm.role === 'domain_lead') && (
+                <div className="space-y-1.5 sm:col-span-2">
+                  <Label htmlFor="prov-org" className="text-xs">
+                    Organization Assignment (Optional)
+                  </Label>
+                  <select
+                    id="prov-org"
+                    value={provisionForm.organizationId}
+                    onChange={(e) =>
+                      setProvisionForm((f) => ({ ...f, organizationId: e.target.value }))
+                    }
+                    className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-xs"
+                  >
+                    <option value="none">Select Organization Later</option>
+                    {organizationsList.map((org) => (
+                      <option key={org.id} value={org.id}>
+                        {org.code} — {org.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
             </div>
             <label className="flex items-center gap-2 text-xs text-slate-700">
               <Checkbox

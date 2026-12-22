@@ -12,13 +12,20 @@ import {
 } from '@/lib/permissions';
 import { enqueueEmailOutboxRows } from '@/lib/supabase/outbox';
 import {
+  EVENT_EXTENSIONS_SETTINGS_KEY,
   listEventActivitiesFromSupabase,
   listEventRegistrationsFromSupabase,
   listEventsFromSupabase,
+  listEventTaskActivitiesFromSupabase,
+  listEventTasksFromSupabase,
+  readEventExtensionsStore,
+  type EventExtensionsStore,
 } from '@/lib/queries/events';
 import { loadSupabaseBuildXState } from '@/lib/queries/supabase-state';
 import { appendBuildXNotificationAndAuditInSupabaseAction } from '@/lib/actions/supabase-state';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { findSupabaseAuthUserByEmail } from '@/lib/supabase/auth';
+import { hasSupabaseAdminEnv } from '@/lib/supabase/env';
+import { createSupabaseAdminClient, createSupabaseServerClient } from '@/lib/supabase/server';
 import type {
   CertificateCategory,
   EventActivityLog,
@@ -34,7 +41,7 @@ import type {
   EventTaskStatus,
   UserAccount,
 } from '@/types/buildx';
-import type { Database } from '@/types/database';
+import type { Database, Json } from '@/types/database';
 
 function toDbEventStatus(status: EventStatus | undefined): string {
   switch (status) {
@@ -93,6 +100,22 @@ function buildIsoTimestamp(dateStr: string, timeStr: string | undefined, fallbac
   return `${datePart}T${timePart}:00Z`;
 }
 
+async function writeEventExtensionsStore(
+  supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
+  store: EventExtensionsStore,
+  actorId?: string,
+): Promise<void> {
+  await supabase.from('buildx_platform_settings').upsert(
+    {
+      setting_key: EVENT_EXTENSIONS_SETTINGS_KEY,
+      setting_value: store as unknown as NonNullable<Json>,
+      updated_by: actorId ?? null,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: 'setting_key' },
+  );
+}
+
 async function resolveDepartmentId(
   supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
   departmentCode?: string,
@@ -127,7 +150,17 @@ export async function getEventByIdSupabaseAction(
 export async function getEventSummaryStatsSupabaseAction(
   user: UserAccount,
 ): Promise<EventSummaryStats> {
-  const events = await listEventsFromSupabase(user);
+  const [events, allTasks] = await Promise.all([
+    listEventsFromSupabase(user),
+    listEventTasksFromSupabase(),
+  ]);
+  const visibleEventIds = new Set(events.map((e) => e.id));
+  const visibleTasks = allTasks.filter((t) => visibleEventIds.has(t.eventId));
+  const today = new Date().toISOString().slice(0, 10);
+  const openTasks = visibleTasks.filter((t) => t.status !== 'Completed').length;
+  const overdueTasks = visibleTasks.filter(
+    (t) => t.status !== 'Completed' && t.dueDate && t.dueDate < today,
+  ).length;
   const registrationsTotal = events.reduce((acc, e) => acc + (e.registrationCount ?? 0), 0);
   const certsIssued = events.reduce((acc, e) => acc + (e.certificatesIssuedCount ?? 0), 0);
   const published = events.filter((e) => e.status === 'Published' || e.status === 'Ongoing').length;
@@ -142,8 +175,8 @@ export async function getEventSummaryStatsSupabaseAction(
     activeRegistrations: registrationsTotal,
     completedEvents: completed,
     cancelledEvents: cancelled,
-    openTasks: 0,
-    overdueTasks: 0,
+    openTasks,
+    overdueTasks,
     certificatesIssued: certsIssued,
   };
 }
@@ -189,6 +222,43 @@ export async function createEventInSupabaseAction(
     .single();
 
   if (error || !data) throw new Error(error?.message || 'Failed to create event.');
+
+  const extStore = await readEventExtensionsStore(supabase);
+  const assignedAdminIds = Array.from(
+    new Set([...(input.assignedAdminIds ?? []), actor.id].filter(Boolean)),
+  );
+  await writeEventExtensionsStore(
+    supabase,
+    {
+      ...extStore,
+      meta: {
+        ...(extStore.meta ?? {}),
+        [data.id]: {
+          associationName: input.associationName?.trim() || undefined,
+          eligibleDepartments: input.eligibleDepartments,
+          eligibleBranches: input.eligibleBranches,
+          eligibilityMode: input.eligibilityMode,
+          eligibilityNotes: input.eligibilityNotes?.trim() || undefined,
+          posterFileName: input.posterFileName?.trim() || undefined,
+          requireApproval: input.requireApproval ?? false,
+          organizerName: input.organizerName?.trim() || actor.name,
+          organizerEmail: input.organizerEmail?.trim() || actor.email,
+          primaryOrganizerUserId: input.primaryOrganizerUserId ?? actor.id,
+          primaryOrganizerMemberId: input.primaryOrganizerMemberId,
+          primaryOrganizerType: input.primaryOrganizerType,
+          coordinators: input.coordinators ?? [],
+          contactInfo: input.contactInfo?.trim() || '',
+          instructions: input.instructions?.trim() || undefined,
+          assignedAdminIds,
+          certificateEligibilityRule: input.certificateEligibilityRule ?? 'present_only',
+          defaultCertificateTemplateId: input.defaultCertificateTemplateId || undefined,
+          customFields: input.customFields ?? [],
+          reminderConfig: input.reminderConfig,
+        },
+      },
+    },
+    actor.id,
+  );
 
   await supabase.from('buildx_audit_logs').insert({
     actor_id: actor.id,
@@ -272,6 +342,46 @@ export async function updateEventInSupabaseAction(
   const { error } = await supabase.from('buildx_events').update(payload).eq('id', eventId);
   if (error) throw new Error(error.message);
 
+  const extStore = await readEventExtensionsStore(supabase);
+  const curMeta = extStore.meta?.[eventId] ?? {};
+  await writeEventExtensionsStore(
+    supabase,
+    {
+      ...extStore,
+      meta: {
+        ...(extStore.meta ?? {}),
+        [eventId]: {
+          ...curMeta,
+          ...(patch.associationName !== undefined ? { associationName: patch.associationName } : {}),
+          ...(patch.eligibleDepartments !== undefined ? { eligibleDepartments: patch.eligibleDepartments } : {}),
+          ...(patch.eligibleBranches !== undefined ? { eligibleBranches: patch.eligibleBranches } : {}),
+          ...(patch.eligibilityMode !== undefined ? { eligibilityMode: patch.eligibilityMode } : {}),
+          ...(patch.eligibilityNotes !== undefined ? { eligibilityNotes: patch.eligibilityNotes } : {}),
+          ...(patch.posterFileName !== undefined ? { posterFileName: patch.posterFileName } : {}),
+          ...(patch.requireApproval !== undefined ? { requireApproval: patch.requireApproval } : {}),
+          ...(patch.organizerName !== undefined ? { organizerName: patch.organizerName } : {}),
+          ...(patch.organizerEmail !== undefined ? { organizerEmail: patch.organizerEmail } : {}),
+          ...(patch.primaryOrganizerUserId !== undefined ? { primaryOrganizerUserId: patch.primaryOrganizerUserId } : {}),
+          ...(patch.primaryOrganizerMemberId !== undefined ? { primaryOrganizerMemberId: patch.primaryOrganizerMemberId } : {}),
+          ...(patch.primaryOrganizerType !== undefined ? { primaryOrganizerType: patch.primaryOrganizerType } : {}),
+          ...(patch.coordinators !== undefined ? { coordinators: patch.coordinators } : {}),
+          ...(patch.contactInfo !== undefined ? { contactInfo: patch.contactInfo } : {}),
+          ...(patch.instructions !== undefined ? { instructions: patch.instructions } : {}),
+          ...(patch.assignedAdminIds !== undefined ? { assignedAdminIds: patch.assignedAdminIds } : {}),
+          ...(patch.certificateEligibilityRule !== undefined
+            ? { certificateEligibilityRule: patch.certificateEligibilityRule }
+            : {}),
+          ...(patch.defaultCertificateTemplateId !== undefined
+            ? { defaultCertificateTemplateId: patch.defaultCertificateTemplateId }
+            : {}),
+          ...(patch.customFields !== undefined ? { customFields: patch.customFields } : {}),
+          ...(patch.reminderConfig !== undefined ? { reminderConfig: patch.reminderConfig } : {}),
+        },
+      },
+    },
+    actor.id,
+  );
+
   await supabase.from('buildx_audit_logs').insert({
     actor_id: actor.id,
     action: 'Event Updated',
@@ -311,9 +421,18 @@ export async function listEventTasksForUserSupabaseAction(
   user: UserAccount,
   eventId?: string,
 ): Promise<EventTask[]> {
-  void user;
-  void eventId;
-  return [];
+  const [events, tasks] = await Promise.all([
+    listEventsFromSupabase(user),
+    listEventTasksFromSupabase(eventId),
+  ]);
+  const visibleEventIds = new Set(events.map((e) => e.id));
+  return tasks.filter(
+    (t) =>
+      visibleEventIds.has(t.eventId) &&
+      (user.role === 'super_admin' ||
+        t.assignedAdminId === user.id ||
+        t.createdById === user.id),
+  );
 }
 
 export async function transitionEventLifecycleInSupabaseAction(
@@ -420,19 +539,70 @@ export async function registerStudentForEventInSupabaseAction(input: {
     }
   }
 
-  if (!studentProfileId && input.studentEmail.trim()) {
-    const { data: regEntry } = await supabase
+  let regEntry: { id: string; roll_number: string; college_email: string } | null = null;
+  if (input.studentEmail.trim()) {
+    const { data } = await supabase
       .from('student_registry')
-      .select('id')
+      .select('id, roll_number, college_email')
       .ilike('college_email', input.studentEmail.trim())
       .maybeSingle();
-    if (regEntry) {
-      const { data: prof } = await supabase
-        .from('profiles')
-        .select('id')
-        .eq('student_registry_id', regEntry.id)
-        .maybeSingle();
-      studentProfileId = prof?.id;
+    if (data) regEntry = data;
+  }
+  if (!regEntry && input.studentRollNumber.trim()) {
+    const { data } = await supabase
+      .from('student_registry')
+      .select('id, roll_number, college_email')
+      .ilike('roll_number', input.studentRollNumber.trim())
+      .maybeSingle();
+    if (data) regEntry = data;
+  }
+
+  if (!studentProfileId && regEntry) {
+    const { data: prof } = await supabase
+      .from('profiles')
+      .select('id')
+      .eq('student_registry_id', regEntry.id)
+      .maybeSingle();
+    studentProfileId = prof?.id;
+  }
+
+  if (!studentProfileId) {
+    const targetEmail = (regEntry?.college_email ?? input.studentEmail ?? '').trim().toLowerCase();
+    if (targetEmail && hasSupabaseAdminEnv()) {
+      const adminClient = createSupabaseAdminClient();
+      let authUser = await findSupabaseAuthUserByEmail(targetEmail);
+      if (!authUser && regEntry) {
+        const { data: created, error: createErr } = await adminClient.auth.admin.createUser({
+          email: targetEmail,
+          email_confirm: false,
+          user_metadata: {
+            full_name: input.studentName.trim() || targetEmail.split('@')[0] || 'BuildX Student',
+          },
+        });
+        if (!createErr && created.user) {
+          authUser = created.user;
+        }
+      }
+      if (authUser) {
+        await adminClient.from('profiles').upsert({
+          id: authUser.id,
+          full_name: input.studentName.trim() || targetEmail.split('@')[0] || 'BuildX Student',
+          roll_number: (regEntry?.roll_number ?? input.studentRollNumber.trim()) || null,
+          phone_number: input.phone?.trim() || null,
+          student_registry_id: regEntry?.id ?? null,
+          updated_at: new Date().toISOString(),
+        });
+        const { data: existingRole } = await adminClient
+          .from('user_roles')
+          .select('id')
+          .eq('user_id', authUser.id)
+          .limit(1)
+          .maybeSingle();
+        if (!existingRole) {
+          await adminClient.from('user_roles').insert({ user_id: authUser.id, role: 'student' });
+        }
+        studentProfileId = authUser.id;
+      }
     }
   }
 
@@ -615,13 +785,94 @@ export async function createEventTaskInSupabaseAction(
   },
   actor: UserAccount,
 ): Promise<EventTask> {
-  void eventId;
-  void input;
   const evt = await getEventByIdSupabaseAction(eventId, actor);
   if (!evt || !canManageEventTasks(actor, evt)) {
     throw new Error('Permission denied.');
   }
-  throw new Error('Event task management is not enabled in the BuildX main database schema.');
+  const title = input.title.trim();
+  if (!title) throw new Error('Task title is required.');
+
+  const supabase = await createSupabaseServerClient();
+  let assignedAdminName: string | undefined;
+  if (input.assignedAdminId) {
+    const { data: prof } = await supabase
+      .from('profiles')
+      .select('full_name')
+      .eq('id', input.assignedAdminId)
+      .maybeSingle();
+    assignedAdminName = prof?.full_name ?? undefined;
+  }
+
+  const actorRole: EventTaskActivity['actorRole'] =
+    actor.role === 'super_admin'
+      ? 'Super Admin'
+      : actor.role === 'principal'
+        ? 'Principal'
+        : actor.role === 'hod'
+          ? 'HOD'
+          : actor.role === 'organization_lead'
+            ? 'Organization Lead'
+            : actor.role === 'domain_lead'
+              ? 'Domain Lead'
+              : 'Admin';
+
+  const now = new Date().toISOString();
+  const task: EventTask = {
+    id: crypto.randomUUID(),
+    eventId: evt.id,
+    eventName: evt.name,
+    title,
+    description: input.description.trim(),
+    assignedAdminId: input.assignedAdminId || undefined,
+    assignedAdminName,
+    priority: input.priority ?? 'Normal',
+    status: input.assignedAdminId ? 'Assigned' : 'Pending',
+    startDate: input.startDate || now.slice(0, 10),
+    dueDate: input.dueDate || evt.eventDate,
+    createdById: actor.id,
+    createdByName: actor.name,
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  const summaryMsg = `Assigned "${task.title}"${assignedAdminName ? ` to ${assignedAdminName}` : ''}.`;
+  const activity: EventTaskActivity = {
+    id: crypto.randomUUID(),
+    taskId: task.id,
+    eventId: evt.id,
+    actorName: actor.name,
+    actorRole,
+    action: 'Task Assigned',
+    newValue: task.status,
+    note: summaryMsg,
+    createdAt: now,
+  };
+
+  const store = await readEventExtensionsStore(supabase);
+  const existingTasks = store.tasks?.[evt.id] ?? [];
+  const existingActs = store.taskActivities?.[evt.id] ?? [];
+  await writeEventExtensionsStore(
+    supabase,
+    {
+      ...store,
+      tasks: { ...(store.tasks ?? {}), [evt.id]: [task, ...existingTasks] },
+      taskActivities: {
+        ...(store.taskActivities ?? {}),
+        [evt.id]: [activity, ...existingActs].slice(0, 100),
+      },
+    },
+    actor.id,
+  );
+
+  await supabase.from('buildx_audit_logs').insert({
+    actor_id: actor.id,
+    action: 'Event Task Assigned',
+    entity_table: 'buildx_events',
+    entity_id: evt.id,
+    metadata: { summary: summaryMsg },
+  });
+
+  return task;
 }
 
 export async function updateEventTaskInSupabaseAction(
@@ -636,11 +887,87 @@ export async function updateEventTaskInSupabaseAction(
   },
   actor: UserAccount,
 ): Promise<EventTask> {
-  void eventId;
-  void taskId;
-  void patch;
-  void actor;
-  throw new Error('Event task management is not enabled in the BuildX main database schema.');
+  const evt = await getEventByIdSupabaseAction(eventId, actor);
+  if (!evt || !canManageEventTasks(actor, evt)) {
+    throw new Error('Permission denied.');
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const store = await readEventExtensionsStore(supabase);
+  const list = store.tasks?.[evt.id] ?? [];
+  const idx = list.findIndex((t) => t.id === taskId);
+  if (idx < 0) throw new Error('Event task not found.');
+
+  const cur = list[idx]!;
+  let assignedAdminName = cur.assignedAdminName;
+  if (patch.assignedAdminId !== undefined) {
+    if (!patch.assignedAdminId) {
+      assignedAdminName = undefined;
+    } else {
+      const { data: prof } = await supabase
+        .from('profiles')
+        .select('full_name')
+        .eq('id', patch.assignedAdminId)
+        .maybeSingle();
+      assignedAdminName = prof?.full_name ?? undefined;
+    }
+  }
+
+  const actorRole: EventTaskActivity['actorRole'] =
+    actor.role === 'super_admin'
+      ? 'Super Admin'
+      : actor.role === 'principal'
+        ? 'Principal'
+        : actor.role === 'hod'
+          ? 'HOD'
+          : actor.role === 'organization_lead'
+            ? 'Organization Lead'
+            : actor.role === 'domain_lead'
+              ? 'Domain Lead'
+              : 'Admin';
+
+  const now = new Date().toISOString();
+  const updated: EventTask = {
+    ...cur,
+    ...(patch.status !== undefined ? { status: patch.status } : {}),
+    ...(patch.assignedAdminId !== undefined
+      ? { assignedAdminId: patch.assignedAdminId || undefined, assignedAdminName }
+      : {}),
+    ...(patch.priority !== undefined ? { priority: patch.priority } : {}),
+    ...(patch.dueDate !== undefined ? { dueDate: patch.dueDate } : {}),
+    ...(patch.completionNotes !== undefined ? { completionNotes: patch.completionNotes } : {}),
+    updatedAt: now,
+  };
+  const nextList = [...list];
+  nextList[idx] = updated;
+
+  const activity: EventTaskActivity = {
+    id: crypto.randomUUID(),
+    taskId: updated.id,
+    eventId: evt.id,
+    actorName: actor.name,
+    actorRole,
+    action: patch.status ? `Status → ${patch.status}` : 'Task Updated',
+    previousValue: cur.status,
+    newValue: updated.status,
+    note: `Updated task "${updated.title}"${patch.status ? ` (${patch.status})` : ''}.`,
+    createdAt: now,
+  };
+
+  await writeEventExtensionsStore(
+    supabase,
+    {
+      ...store,
+      tasks: { ...(store.tasks ?? {}), [evt.id]: nextList },
+      taskActivities: {
+        ...(store.taskActivities ?? {}),
+        [evt.id]: [activity, ...(store.taskActivities?.[evt.id] ?? [])].slice(0, 100),
+      },
+    },
+    actor.id,
+  );
+
+  return updated;
 }
 
 export async function dispatchEventNotificationsAndRemindersInSupabaseAction(
@@ -731,16 +1058,18 @@ export async function getEventDetailBundleSupabaseAction(
   const event = await getEventByIdSupabaseAction(eventId, user);
   if (!event || !canViewEvent(user, event)) return null;
 
-  const [registrations, activities] = await Promise.all([
+  const [registrations, activities, tasks, taskActivities] = await Promise.all([
     listEventRegistrationsFromSupabase(eventId, user),
     listEventActivitiesFromSupabase(eventId),
+    listEventTasksFromSupabase(eventId),
+    listEventTaskActivitiesFromSupabase(eventId),
   ]);
 
   return {
     event,
     registrations,
-    tasks: [],
-    taskActivities: [],
+    tasks,
+    taskActivities,
     activities,
   };
 }

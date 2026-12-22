@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Building2,
   CheckCircle2,
@@ -55,6 +55,7 @@ import {
 } from '@/components/ui/table';
 import { useBuildX } from '@/context/BuildXContext';
 import { validateDepartmentInput } from '@/lib/analytics';
+import { DirectoryPersonPicker } from '@/components/common/DirectoryPersonPicker';
 import {
   AvatarMonogram,
   EmptyState,
@@ -62,7 +63,7 @@ import {
   StatusTag,
   SummaryStatCard,
 } from '@/components/common/UiPrimitives';
-import type { Department, DepartmentStatus } from '@/types/buildx';
+import type { Department, DepartmentStatus, UserAccount } from '@/types/buildx';
 
 export function DepartmentsPage() {
   const { state, addDepartment, assignHod, toggleDepartmentStatus } = useBuildX();
@@ -89,6 +90,26 @@ export function DepartmentsPage() {
   const [deptErrors, setDeptErrors] = useState<Record<string, string>>({});
   const [hodForm, setHodForm] = useState({ hodName: '', hodEmail: '' });
   const [hodError, setHodError] = useState('');
+  const [staffAccounts, setStaffAccounts] = useState<UserAccount[]>([]);
+  const [staffLoaded, setStaffLoaded] = useState(false);
+
+  useEffect(() => {
+    if ((!hodTarget && !addOpen) || staffLoaded) return;
+    let active = true;
+    fetch('/api/auth/accounts?mode=all', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : { accounts: [] }))
+      .then((data: { accounts?: UserAccount[] }) => {
+        if (!active) return;
+        setStaffAccounts((data.accounts ?? []).filter((a) => a.role !== 'student'));
+        setStaffLoaded(true);
+      })
+      .catch(() => {
+        if (active) setStaffLoaded(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [hodTarget, addOpen, staffLoaded]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -620,6 +641,19 @@ export function DepartmentsPage() {
               </div>
             </div>
 
+            <DirectoryPersonPicker
+              label="Select Existing Faculty / Account (Optional)"
+              placeholder="Search staff by name, email, role, or dept..."
+              accounts={staffAccounts}
+              selectedHint={deptForm.hodEmail ? `${deptForm.hodName} (${deptForm.hodEmail})` : null}
+              onSelectAccount={(acc) => {
+                setDeptForm((f) => ({ ...f, hodName: acc.name, hodEmail: acc.email }));
+              }}
+              onClear={() => {
+                setDeptForm((f) => ({ ...f, hodName: '', hodEmail: '' }));
+              }}
+            />
+
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="dep-hod" className="text-xs font-semibold">
@@ -672,6 +706,17 @@ export function DepartmentsPage() {
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleAssignHod} className="space-y-4">
+            <DirectoryPersonPicker
+              label="Select Existing Faculty / HOD Account (Optional)"
+              placeholder="Search faculty or HOD by name, email, or dept..."
+              accounts={staffAccounts}
+              selectedHint={hodForm.hodEmail ? `${hodForm.hodName} (${hodForm.hodEmail})` : null}
+              onSelectAccount={(acc) => {
+                setHodForm({ hodName: acc.name, hodEmail: acc.email });
+                setHodError('');
+              }}
+              onClear={() => setHodForm({ hodName: '', hodEmail: '' })}
+            />
             <div className="space-y-1.5">
               <Label htmlFor="hod-name" className="text-xs font-semibold">
                 Faculty Name

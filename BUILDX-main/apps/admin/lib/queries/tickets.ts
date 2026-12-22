@@ -115,6 +115,34 @@ function mapRoleToActorLabel(role: string | null | undefined): AuditActorRole {
   }
 }
 
+export const TICKET_EXTENSIONS_KEY = 'ticket_extensions';
+
+export interface TicketExtensionMeta {
+  ticketType?: TicketType;
+  source?: TicketRecord['source'];
+  requesterName?: string;
+  requesterEmail?: string;
+  requesterRole?: TicketRecord['requesterRole'];
+  studentId?: string;
+  departmentCode?: string;
+  contactInfo?: string;
+  projectId?: string;
+  teamDetails?: TicketRecord['teamDetails'];
+}
+
+export async function readTicketExtensions(
+  supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
+): Promise<Record<string, TicketExtensionMeta>> {
+  const { data } = await supabase
+    .from('buildx_platform_settings')
+    .select('setting_value')
+    .eq('setting_key', TICKET_EXTENSIONS_KEY)
+    .maybeSingle();
+  return data?.setting_value && typeof data.setting_value === 'object' && !Array.isArray(data.setting_value)
+    ? (data.setting_value as Record<string, TicketExtensionMeta>)
+    : {};
+}
+
 interface TicketLookupMaps {
   profileById: Map<
     string,
@@ -129,6 +157,7 @@ interface TicketLookupMaps {
   regById: Map<string, { id: string; college_email: string; department_id: string | null }>;
   deptById: Map<string, string>;
   roleByUserId: Map<string, string>;
+  extByTicketId?: Record<string, TicketExtensionMeta>;
 }
 
 function mapSupportTicketRow(
@@ -156,6 +185,7 @@ function mapSupportTicketRow(
     ? maps.regById.get(assignee.student_registry_id)
     : undefined;
   const category = mapDbTicketCategory(row.category);
+  const ext = maps.extByTicketId?.[row.id];
 
   return {
     id: row.id,
@@ -163,20 +193,25 @@ function mapSupportTicketRow(
     title: row.subject,
     description: row.description,
     category,
-    ticketType: inferTicketType(category),
-    source: 'Student Portal',
+    ticketType: ext?.ticketType ?? inferTicketType(category),
+    source: ext?.source ?? 'Student Portal',
     status: mapDbTicketStatus(row.status),
     priority: mapDbTicketPriority(row.priority),
     requesterId: row.submitted_by,
-    requesterName: requester?.full_name || 'BuildX User',
+    requesterName: ext?.requesterName || requester?.full_name || 'BuildX User',
     requesterEmail:
+      ext?.requesterEmail ||
       requesterReg?.college_email ||
       `${(requester?.roll_number || row.submitted_by).toLowerCase()}@svce.ac.in`,
-    requesterRole: mapRoleToActorLabel(maps.roleByUserId.get(row.submitted_by)),
-    studentId: requester?.roll_number ?? undefined,
+    requesterRole: ext?.requesterRole ?? mapRoleToActorLabel(maps.roleByUserId.get(row.submitted_by)),
+    studentId: ext?.studentId || requester?.roll_number || undefined,
     departmentCode:
-      (requesterReg?.department_id && maps.deptById.get(requesterReg.department_id)) || undefined,
-    contactInfo: requester?.phone_number ?? undefined,
+      ext?.departmentCode ||
+      (requesterReg?.department_id && maps.deptById.get(requesterReg.department_id)) ||
+      undefined,
+    contactInfo: ext?.contactInfo || requester?.phone_number || undefined,
+    projectId: ext?.projectId,
+    teamDetails: ext?.teamDetails,
     projectRevisionCount: 0,
     assignedAdminId: row.assigned_to ?? undefined,
     assignedAdminName: assignee?.full_name ?? undefined,
@@ -191,7 +226,7 @@ function mapSupportTicketRow(
 
 export async function listTicketsFromSupabase(user: UserAccount): Promise<TicketRecord[]> {
   const supabase = await createSupabaseServerClient();
-  const [ticketsRes, profilesRes, regRes, deptsRes, rolesRes] = await Promise.all([
+  const [ticketsRes, profilesRes, regRes, deptsRes, rolesRes, extByTicketId] = await Promise.all([
     supabase
       .from('buildx_support_tickets')
       .select('*')
@@ -200,6 +235,7 @@ export async function listTicketsFromSupabase(user: UserAccount): Promise<Ticket
     supabase.from('student_registry').select('id, college_email, department_id'),
     supabase.from('departments').select('id, department_code'),
     supabase.from('user_roles').select('user_id, role'),
+    readTicketExtensions(supabase),
   ]);
 
   const maps: TicketLookupMaps = {
@@ -207,6 +243,7 @@ export async function listTicketsFromSupabase(user: UserAccount): Promise<Ticket
     regById: new Map((regRes.data ?? []).map((r) => [r.id, r])),
     deptById: new Map((deptsRes.data ?? []).map((d) => [d.id, d.department_code])),
     roleByUserId: new Map((rolesRes.data ?? []).map((r) => [r.user_id, r.role])),
+    extByTicketId,
   };
 
   return (ticketsRes.data ?? [])
@@ -221,7 +258,7 @@ export async function getTicketDetailFromSupabase(
 ): Promise<TicketDetailBundle | null> {
   const supabase = await createSupabaseServerClient();
 
-  const [ticketRes, msgsRes, auditRes, profilesRes, regRes, deptsRes, rolesRes] =
+  const [ticketRes, msgsRes, auditRes, profilesRes, regRes, deptsRes, rolesRes, extByTicketId] =
     await Promise.all([
       supabase.from('buildx_support_tickets').select('*').eq('id', ticketId).maybeSingle(),
       supabase
@@ -239,6 +276,7 @@ export async function getTicketDetailFromSupabase(
       supabase.from('student_registry').select('id, college_email, department_id'),
       supabase.from('departments').select('id, department_code'),
       supabase.from('user_roles').select('user_id, role'),
+      readTicketExtensions(supabase),
     ]);
 
   if (!ticketRes.data) return null;
@@ -248,6 +286,7 @@ export async function getTicketDetailFromSupabase(
     regById: new Map((regRes.data ?? []).map((r) => [r.id, r])),
     deptById: new Map((deptsRes.data ?? []).map((d) => [d.id, d.department_code])),
     roleByUserId: new Map((rolesRes.data ?? []).map((r) => [r.user_id, r.role])),
+    extByTicketId,
   };
 
   const ticket = mapSupportTicketRow(ticketRes.data, maps);

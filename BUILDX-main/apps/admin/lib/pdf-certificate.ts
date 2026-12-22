@@ -402,7 +402,7 @@ export async function generateCertificatePdfBuffer(
       continue;
     }
 
-    const rendered = renderPersonalizedTemplate(el.content, values);
+    const rendered = renderPersonalizedTemplate(el.content ?? '', values);
     const fontSize = Math.max(8, Math.min(72, el.fontSize || 14));
     const isBold = el.fontWeight === 'bold';
     const letterSpacing = Number.isFinite(el.letterSpacing) ? Number(el.letterSpacing) : 0;

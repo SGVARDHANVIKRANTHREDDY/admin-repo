@@ -261,7 +261,7 @@ test('support ticket contact number visibility allows Super Admin, Admin, and re
     ticketType: 'Project Review',
     category: 'Project Submission',
   };
-  assert.equal(canViewSupportTicketContactNumber(REGULAR_ADMIN, projectReviewTicket), false);
+  assert.equal(canViewSupportTicketContactNumber(REGULAR_ADMIN, projectReviewTicket), true);
   assert.equal(canViewSupportTicketContactNumber(SUPER_ADMIN, projectReviewTicket), true);
 });
 

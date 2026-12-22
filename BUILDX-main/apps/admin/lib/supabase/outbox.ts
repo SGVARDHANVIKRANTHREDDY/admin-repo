@@ -55,7 +55,7 @@ export async function enqueueEmailOutboxRows(
     sender_identity_id: senderIdentityId,
     to_email: row.toEmail,
     subject: row.subject,
-    text_body: signEmail(row.textBody, signer),
+    text_body: row.status === 'draft' ? row.textBody : signEmail(row.textBody, signer),
     status: row.status,
     attempts: row.attempts ?? 1,
     last_error: row.lastError ?? null,
