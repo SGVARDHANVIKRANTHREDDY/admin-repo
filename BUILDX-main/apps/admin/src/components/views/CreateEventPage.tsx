@@ -127,10 +127,13 @@ export function CreateEventPage({
   );
 
   const [organizerName, setOrganizerName] = useState(
-    existingEvent?.organizerName ?? state.currentUser?.name ?? 'Surya',
+    existingEvent?.organizerName ?? state.currentUser?.name ?? '',
   );
   const [organizerEmail, setOrganizerEmail] = useState(
-    existingEvent?.organizerEmail ?? state.currentUser?.email ?? 'superadmin@buildx.edu',
+    existingEvent?.organizerEmail ??
+      state.currentUser?.email ??
+      state.settings.general.supportEmail ??
+      '',
   );
   const [primaryOrganizerType, setPrimaryOrganizerType] = useState<EventOrganizerType>(
     existingEvent?.primaryOrganizerType ?? 'admin',
@@ -147,7 +150,7 @@ export function CreateEventPage({
   const [orgMembers, setOrgMembers] = useState<OrganizationMember[]>([]);
   const [assignableCoordinators, setAssignableCoordinators] = useState<UserAccount[]>([]);
   const [contactInfo, setContactInfo] = useState(
-    existingEvent?.contactInfo ?? '+91 98490 11220',
+    existingEvent?.contactInfo ?? state.currentUser?.phone ?? '',
   );
   const [instructions, setInstructions] = useState(existingEvent?.instructions ?? '');
 

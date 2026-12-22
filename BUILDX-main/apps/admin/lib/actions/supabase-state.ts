@@ -1117,18 +1117,56 @@ export async function saveOrUpdateDraftInSupabaseAction(input: {
     attachments: verifiedAttachments.length > 0 ? verifiedAttachments : undefined,
   };
 
-  if (input.to[0]?.email) {
-    await enqueueEmailOutboxRows(supabase, [
-      {
-        toEmail: input.to[0].email,
-        subject: draft.subject,
-        textBody: draft.body,
-        status: 'draft',
-        createdBy: isUuid(actorCtx.user?.id) ? actorCtx.user!.id : null,
-        payload: { draft_id: draft.id, recipients: input.to as unknown as Json },
-      },
-    ]);
+  if (isUuid(input.draftId)) {
+    const existingRes = await supabase
+      .from('email_outbox')
+      .select('id, payload')
+      .eq('id', input.draftId!)
+      .maybeSingle();
+    if (existingRes.data) {
+      const prevPayload =
+        existingRes.data.payload &&
+        typeof existingRes.data.payload === 'object' &&
+        !Array.isArray(existingRes.data.payload)
+          ? (existingRes.data.payload as Record<string, unknown>)
+          : {};
+      await supabase
+        .from('email_outbox')
+        .update({
+          to_email: input.to[0]?.email || currentState.settings.email.senderEmail,
+          subject: draft.subject,
+          text_body: draft.body,
+          status: 'draft',
+          payload: {
+            ...prevPayload,
+            draft_id: draft.id,
+            recipients: input.to,
+            project_code: input.projectCode,
+            attachments: verifiedAttachments,
+            read: true,
+          } as unknown as NonNullable<Json>,
+        })
+        .eq('id', input.draftId!);
+      return { state: await loadSupabaseBuildXState(actorCtx.user), draft };
+    }
   }
+
+  await enqueueEmailOutboxRows(supabase, [
+    {
+      toEmail: input.to[0]?.email || currentState.settings.email.senderEmail,
+      subject: draft.subject,
+      textBody: draft.body,
+      status: 'draft',
+      createdBy: isUuid(actorCtx.user?.id) ? actorCtx.user!.id : null,
+      payload: {
+        draft_id: draft.id,
+        recipients: input.to as unknown as Json,
+        project_code: input.projectCode,
+        attachments: verifiedAttachments as unknown as Json,
+        read: true,
+      },
+    },
+  ]);
 
   return { state: await loadSupabaseBuildXState(actorCtx.user), draft };
 }
@@ -1182,9 +1220,18 @@ export async function sendMailComposeInSupabaseAction(input: {
         status: relayResult.deliveryMode === 'smtp' ? 'sent' : 'queued',
         sentAt: relayResult.deliveryMode === 'smtp' ? new Date().toISOString() : null,
         createdBy: isUuid(actorCtx.user?.id) ? actorCtx.user!.id : null,
-        payload: { category: input.category ?? 'Direct Message', project_code: input.projectCode },
+        payload: {
+          category: input.category ?? 'Direct Message',
+          project_code: input.projectCode,
+          recipients: input.to as unknown as Json,
+          attachments: verifiedAttachments as unknown as Json,
+          read: true,
+        },
       })),
     );
+  }
+  if (isUuid(input.draftId)) {
+    await supabase.from('email_outbox').delete().eq('id', input.draftId!).eq('status', 'draft');
   }
 
   const message: MailMessage = {
@@ -1240,6 +1287,25 @@ export async function mutateSingleMailInSupabaseAction(
     await supabase.from('email_outbox').update({ status: 'archived' }).eq('id', id);
   } else if (action === 'restore') {
     await supabase.from('email_outbox').update({ status: 'sent' }).eq('id', id);
+  } else {
+    const { data: row } = await supabase
+      .from('email_outbox')
+      .select('payload')
+      .eq('id', id)
+      .maybeSingle();
+    if (!row) return null;
+    const prevPayload =
+      row.payload && typeof row.payload === 'object' && !Array.isArray(row.payload)
+        ? (row.payload as Record<string, unknown>)
+        : {};
+    const nextPayload = { ...prevPayload };
+    if (action === 'mark_read') nextPayload.read = true;
+    else if (action === 'mark_unread') nextPayload.read = false;
+    else if (action === 'toggle_star') nextPayload.starred = !Boolean(prevPayload.starred);
+    await supabase
+      .from('email_outbox')
+      .update({ payload: nextPayload as unknown as NonNullable<Json> })
+      .eq('id', id);
   }
   return loadSupabaseBuildXState(actorCtx.user);
 }
@@ -1266,6 +1332,23 @@ export async function bulkMutateMailInSupabaseAction(
     await supabase.from('email_outbox').update({ status: 'archived' }).in('id', ids);
   } else if (action === 'restore') {
     await supabase.from('email_outbox').update({ status: 'sent' }).in('id', ids);
+  } else if (ids.length > 0) {
+    const { data: rows } = await supabase.from('email_outbox').select('id, payload').in('id', ids);
+    for (const row of rows ?? []) {
+      const prevPayload =
+        row.payload && typeof row.payload === 'object' && !Array.isArray(row.payload)
+          ? (row.payload as Record<string, unknown>)
+          : {};
+      const nextPayload = { ...prevPayload };
+      if (action === 'mark_read') nextPayload.read = true;
+      else if (action === 'mark_unread') nextPayload.read = false;
+      else if (action === 'star') nextPayload.starred = true;
+      else if (action === 'unstar') nextPayload.starred = false;
+      await supabase
+        .from('email_outbox')
+        .update({ payload: nextPayload as unknown as NonNullable<Json> })
+        .eq('id', row.id);
+    }
   }
   return loadSupabaseBuildXState(actorCtx.user);
 }

@@ -8,10 +8,12 @@ import {
   canManageCertificateTemplates,
 } from '@/lib/permissions';
 import {
+  type CertificateTemplateLayoutMeta,
   listCertificateDeliveriesFromSupabase,
   listCertificatesFromSupabase,
   listCertificateTemplatesFromSupabase,
 } from '@/lib/queries/certificates';
+import type { Json } from '@buildx/db/types';
 import { listEventRegistrationsFromSupabase } from '@/lib/queries/events';
 import { loadSupabaseBuildXState } from '@/lib/queries/supabase-state';
 import { getEventByIdSupabaseAction } from '@/lib/actions/supabase-events';
@@ -132,6 +134,53 @@ export async function getCertificateByIdSupabaseAction(id: string): Promise<Cert
   };
 }
 
+const TEMPLATE_LAYOUTS_KEY = 'certificate_template_layouts';
+
+async function upsertCertificateTemplateLayoutMeta(
+  templateId: string,
+  meta: CertificateTemplateLayoutMeta,
+  actorId?: string,
+): Promise<void> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from('buildx_platform_settings')
+    .select('setting_value')
+    .eq('setting_key', TEMPLATE_LAYOUTS_KEY)
+    .maybeSingle();
+  const existing =
+    data?.setting_value && typeof data.setting_value === 'object' && !Array.isArray(data.setting_value)
+      ? (data.setting_value as Record<string, CertificateTemplateLayoutMeta>)
+      : {};
+  const next = { ...existing, [templateId]: meta };
+  await supabase.from('buildx_platform_settings').upsert(
+    {
+      setting_key: TEMPLATE_LAYOUTS_KEY,
+      setting_value: next as unknown as NonNullable<Json>,
+      updated_by: actorId ?? null,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: 'setting_key' },
+  );
+}
+
+async function deleteCertificateTemplateLayoutMeta(templateId: string): Promise<void> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from('buildx_platform_settings')
+    .select('setting_value')
+    .eq('setting_key', TEMPLATE_LAYOUTS_KEY)
+    .maybeSingle();
+  if (!data?.setting_value || typeof data.setting_value !== 'object' || Array.isArray(data.setting_value)) {
+    return;
+  }
+  const next = { ...(data.setting_value as Record<string, CertificateTemplateLayoutMeta>) };
+  delete next[templateId];
+  await supabase
+    .from('buildx_platform_settings')
+    .update({ setting_value: next as unknown as NonNullable<Json>, updated_at: new Date().toISOString() })
+    .eq('setting_key', TEMPLATE_LAYOUTS_KEY);
+}
+
 export async function createCertificateTemplateInSupabaseAction(
   input: {
     name: string;
@@ -163,17 +212,31 @@ export async function createCertificateTemplateInSupabaseAction(
     .single();
   if (error || !data) throw new Error(error?.message || 'Failed to create template.');
 
+  const layoutMeta: CertificateTemplateLayoutMeta = {
+    backgroundFileName: input.backgroundFileName,
+    backgroundMimeType: input.backgroundMimeType,
+    backgroundPreviewUrl:
+      input.backgroundPreviewUrl ??
+      (data.template_asset_id
+        ? `/api/certificates/templates/assets?id=${encodeURIComponent(data.template_asset_id)}`
+        : undefined),
+    widthPt: input.widthPt ?? 842,
+    heightPt: input.heightPt ?? 595,
+    elements: input.elements ?? [],
+  };
+  await upsertCertificateTemplateLayoutMeta(data.id, layoutMeta, actor.id);
+
   return {
     id: data.id,
     name: data.template_name,
     description: data.description ?? '',
     backgroundAssetId: data.template_asset_id ?? undefined,
-    backgroundFileName: input.backgroundFileName,
-    backgroundMimeType: input.backgroundMimeType,
-    backgroundPreviewUrl: input.backgroundPreviewUrl,
-    widthPt: input.widthPt ?? 842,
-    heightPt: input.heightPt ?? 595,
-    elements: input.elements ?? [],
+    backgroundFileName: layoutMeta.backgroundFileName,
+    backgroundMimeType: layoutMeta.backgroundMimeType,
+    backgroundPreviewUrl: layoutMeta.backgroundPreviewUrl,
+    widthPt: layoutMeta.widthPt ?? 842,
+    heightPt: layoutMeta.heightPt ?? 595,
+    elements: layoutMeta.elements ?? [],
     createdById: data.created_by ?? undefined,
     createdByName: actor.name,
     createdAt: data.created_at,
@@ -213,14 +276,34 @@ export async function updateCertificateTemplateInSupabaseAction(
     .maybeSingle();
   if (!data) return null;
 
+  const existingTemplates = await listCertificateTemplatesFromSupabase();
+  const existing = existingTemplates.find((t) => t.id === id);
+  const nextMeta: CertificateTemplateLayoutMeta = {
+    backgroundFileName:
+      patch.backgroundFileName === null ? undefined : (patch.backgroundFileName ?? existing?.backgroundFileName),
+    backgroundMimeType:
+      patch.backgroundMimeType === null ? undefined : (patch.backgroundMimeType ?? existing?.backgroundMimeType),
+    backgroundPreviewUrl:
+      patch.backgroundPreviewUrl === null
+        ? undefined
+        : (patch.backgroundPreviewUrl ?? existing?.backgroundPreviewUrl),
+    widthPt: patch.widthPt ?? existing?.widthPt ?? 842,
+    heightPt: patch.heightPt ?? existing?.heightPt ?? 595,
+    elements: patch.elements ?? existing?.elements ?? [],
+  };
+  await upsertCertificateTemplateLayoutMeta(data.id, nextMeta, actor.id);
+
   return {
     id: data.id,
     name: data.template_name,
     description: data.description ?? '',
     backgroundAssetId: data.template_asset_id ?? undefined,
-    widthPt: patch.widthPt ?? 842,
-    heightPt: patch.heightPt ?? 595,
-    elements: patch.elements ?? [],
+    backgroundFileName: nextMeta.backgroundFileName,
+    backgroundMimeType: nextMeta.backgroundMimeType,
+    backgroundPreviewUrl: nextMeta.backgroundPreviewUrl,
+    widthPt: nextMeta.widthPt ?? 842,
+    heightPt: nextMeta.heightPt ?? 595,
+    elements: nextMeta.elements ?? [],
     createdById: data.created_by ?? undefined,
     createdByName: actor.name,
     createdAt: data.created_at,
@@ -237,6 +320,9 @@ export async function deleteCertificateTemplateInSupabaseAction(
   }
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.from('buildx_certificate_templates').delete().eq('id', id);
+  if (!error) {
+    await deleteCertificateTemplateLayoutMeta(id);
+  }
   return !error;
 }
 

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Button } from "@buildx/ui/components/button";
 
 export default function Forbidden() {
@@ -10,14 +11,14 @@ export default function Forbidden() {
         access.
       </p>
       <div className="flex gap-2">
-        <Button asChild variant="outline">
-          <a href={process.env.NEXT_PUBLIC_APP_URL ?? "/"}>Go to portal</a>
-        </Button>
-        <form action={`${process.env.NEXT_PUBLIC_APP_URL ?? ""}/auth/signout`} method="post">
-          <Button type="submit" variant="ghost">
-            Sign out
+        {process.env.NEXT_PUBLIC_APP_URL ? (
+          <Button asChild variant="outline">
+            <a href={process.env.NEXT_PUBLIC_APP_URL}>Go to portal</a>
           </Button>
-        </form>
+        ) : null}
+        <Button asChild variant="ghost">
+          <Link href="/login">Back to sign in</Link>
+        </Button>
       </div>
     </main>
   );

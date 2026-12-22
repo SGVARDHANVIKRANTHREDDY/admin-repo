@@ -18,13 +18,20 @@ import {
 } from '@/lib/permissions';
 import { enqueueEmailOutboxRows } from '@/lib/supabase/outbox';
 import {
+  mapHierarchyTierToLeadershipRole,
+  mapLeadershipRoleToHierarchyTier,
+} from '@/lib/organizations-helpers';
+import {
   getOrganizationBundleFromSupabase,
   listOrganizationsFromSupabase,
+  ORG_EXTENSIONS_SETTINGS_KEY,
+  type OrganizationExtensionsStore,
 } from '@/lib/queries/organizations';
 import { loadSupabaseBuildXState } from '@/lib/queries/supabase-state';
 import { appendBuildXNotificationAndAuditInSupabaseAction } from '@/lib/actions/supabase-state';
-import { findSupabaseAuthUserByEmail } from '@/lib/supabase/auth';
+import { hasSupabaseAdminEnv } from '@/lib/supabase/env';
 import { createSupabaseAdminClient, createSupabaseServerClient } from '@/lib/supabase/server';
+import type { Json } from '@buildx/db/types';
 import type {
   EventRecord,
   OrganizationApprovalStatus,
@@ -89,6 +96,36 @@ export async function getOrganizationBundleSupabaseAction(
   return getOrganizationBundleFromSupabase(org.id, viewer);
 }
 
+async function readOrgExtensionsStore(
+  supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
+): Promise<OrganizationExtensionsStore> {
+  const { data } = await supabase
+    .from('buildx_platform_settings')
+    .select('setting_value')
+    .eq('setting_key', ORG_EXTENSIONS_SETTINGS_KEY)
+    .maybeSingle();
+  return data?.setting_value && typeof data.setting_value === 'object' && !Array.isArray(data.setting_value)
+    ? (data.setting_value as OrganizationExtensionsStore)
+    : {};
+}
+
+async function writeOrgExtensionsStore(
+  supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
+  store: OrganizationExtensionsStore,
+  actorId?: string,
+): Promise<void> {
+  const { error } = await supabase.from('buildx_platform_settings').upsert(
+    {
+      setting_key: ORG_EXTENSIONS_SETTINGS_KEY,
+      setting_value: store as unknown as NonNullable<Json>,
+      updated_by: actorId ?? null,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: 'setting_key' },
+  );
+  if (error) throw new Error(error.message);
+}
+
 export async function createOrganizationInSupabaseAction(
   input: CreateOrUpdateOrganizationInput,
   actor: UserAccount,
@@ -118,6 +155,29 @@ export async function createOrganizationInSupabaseAction(
     .single();
 
   if (error || !data) throw new Error(error?.message || 'Failed to create organization.');
+
+  const store = await readOrgExtensionsStore(supabase);
+  await writeOrgExtensionsStore(
+    supabase,
+    {
+      ...store,
+      meta: {
+        ...(store.meta ?? {}),
+        [data.id]: {
+          tagline: input.tagline?.trim(),
+          departmentScope: input.departmentScope?.trim(),
+          facultyAdvisor: input.facultyAdvisor?.trim(),
+          contactEmail: input.contactEmail?.trim(),
+          contactPhone: input.contactPhone?.trim(),
+          location: input.location?.trim(),
+          foundedYear: input.foundedYear,
+          bannerUrl: input.bannerUrl?.trim(),
+          bannerFileName: input.bannerFileName?.trim(),
+        },
+      },
+    },
+    actor.id,
+  );
 
   await supabase.from('buildx_audit_logs').insert({
     actor_id: actor.id,
@@ -175,6 +235,33 @@ export async function updateOrganizationInSupabaseAction(
 
   if (error) throw new Error(error.message);
 
+  const store = await readOrgExtensionsStore(supabase);
+  const prevMeta = (store.meta ?? {})[existing.id] ?? {};
+  await writeOrgExtensionsStore(
+    supabase,
+    {
+      ...store,
+      meta: {
+        ...(store.meta ?? {}),
+        [existing.id]: {
+          ...prevMeta,
+          ...(input.tagline !== undefined ? { tagline: input.tagline.trim() } : {}),
+          ...(input.departmentScope !== undefined ? { departmentScope: input.departmentScope.trim() } : {}),
+          ...(input.facultyAdvisor !== undefined ? { facultyAdvisor: input.facultyAdvisor.trim() } : {}),
+          ...(input.contactEmail !== undefined ? { contactEmail: input.contactEmail.trim() } : {}),
+          ...(input.contactPhone !== undefined ? { contactPhone: input.contactPhone.trim() } : {}),
+          ...(input.location !== undefined ? { location: input.location.trim() } : {}),
+          ...(input.foundedYear !== undefined ? { foundedYear: input.foundedYear } : {}),
+          ...(input.bannerUrl !== undefined ? { bannerUrl: input.bannerUrl.trim() || undefined } : {}),
+          ...(input.bannerFileName !== undefined
+            ? { bannerFileName: input.bannerFileName.trim() || undefined }
+            : {}),
+        },
+      },
+    },
+    actor.id,
+  );
+
   await supabase.from('buildx_audit_logs').insert({
     actor_id: actor.id,
     action: 'Organization Updated',
@@ -193,11 +280,67 @@ export async function createOrSubmitDomainInSupabaseAction(
   actor: UserAccount,
   options?: { asDraft?: boolean },
 ): Promise<{ domain?: OrganizationDomain; submission?: OrganizationSubmission }> {
-  void orgId;
-  void input;
-  void actor;
-  void options;
-  throw new Error('Organization sub-domains are not stored separately in the BuildX main database schema.');
+  const bundle = await getOrganizationBundleFromSupabase(orgId, actor);
+  if (!bundle) throw new Error('Organization not found.');
+  if (!canManageOrganizations(actor) && actor.organizationId !== bundle.organization.id) {
+    throw new Error('Permission denied.');
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const store = await readOrgExtensionsStore(supabase);
+  const now = new Date().toISOString();
+  const domainId = crypto.randomUUID();
+  const leadMember = input.leadMemberId
+    ? bundle.members.find((m) => m.id === input.leadMemberId)
+    : undefined;
+
+  if (options?.asDraft) {
+    const submission: OrganizationSubmission = {
+      id: crypto.randomUUID(),
+      organizationId: bundle.organization.id,
+      organizationName: bundle.organization.name,
+      submissionType: 'domain_create',
+      targetEntityId: domainId,
+      title: `Create domain: ${input.name.trim()}`,
+      summary: input.description.trim(),
+      proposedPayload: { ...input, domainId } as Record<string, unknown>,
+      status: 'Pending Approval',
+      submittedById: actor.id,
+      submittedByName: actor.name,
+      submittedAt: now,
+    };
+    const nextSubs = [submission, ...(store.submissions ?? [])];
+    await writeOrgExtensionsStore(supabase, { ...store, submissions: nextSubs }, actor.id);
+    return { submission };
+  }
+
+  const domain: OrganizationDomain = {
+    id: domainId,
+    organizationId: bundle.organization.id,
+    name: input.name.trim(),
+    description: input.description.trim(),
+    status: input.status ?? 'Active',
+    approvalStatus: 'Approved',
+    leadMemberId: leadMember?.id,
+    leadUserId: leadMember?.userId,
+    leadName: leadMember?.name,
+    leadEmail: leadMember?.email,
+    createdAt: now,
+    updatedAt: now,
+  };
+  const existingDomains = (store.domains ?? {})[bundle.organization.id] ?? [];
+  await writeOrgExtensionsStore(
+    supabase,
+    {
+      ...store,
+      domains: {
+        ...(store.domains ?? {}),
+        [bundle.organization.id]: [...existingDomains, domain],
+      },
+    },
+    actor.id,
+  );
+  return { domain };
 }
 
 export async function updateOrSubmitDomainInSupabaseAction(
@@ -207,12 +350,70 @@ export async function updateOrSubmitDomainInSupabaseAction(
   actor: UserAccount,
   options?: { asDraft?: boolean },
 ): Promise<{ domain?: OrganizationDomain; submission?: OrganizationSubmission }> {
-  void orgId;
-  void domainId;
-  void input;
-  void actor;
-  void options;
-  throw new Error('Organization sub-domains are not stored separately in the BuildX main database schema.');
+  const bundle = await getOrganizationBundleFromSupabase(orgId, actor);
+  if (!bundle) throw new Error('Organization not found.');
+  if (!canManageOrganizations(actor) && actor.organizationId !== bundle.organization.id) {
+    throw new Error('Permission denied.');
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const store = await readOrgExtensionsStore(supabase);
+  const existingDomains = (store.domains ?? {})[bundle.organization.id] ?? [];
+  const idx = existingDomains.findIndex((d) => d.id === domainId);
+  if (idx < 0) throw new Error('Organization domain not found.');
+  const current = existingDomains[idx]!;
+  const now = new Date().toISOString();
+
+  if (options?.asDraft) {
+    const submission: OrganizationSubmission = {
+      id: crypto.randomUUID(),
+      organizationId: bundle.organization.id,
+      organizationName: bundle.organization.name,
+      submissionType: 'domain_update',
+      targetEntityId: domainId,
+      title: `Update domain: ${input.name?.trim() || current.name}`,
+      summary: input.description?.trim() || current.description,
+      previousPayload: { ...current } as unknown as Record<string, unknown>,
+      proposedPayload: { domainId, ...input } as Record<string, unknown>,
+      status: 'Pending Approval',
+      submittedById: actor.id,
+      submittedByName: actor.name,
+      submittedAt: now,
+    };
+    await writeOrgExtensionsStore(
+      supabase,
+      { ...store, submissions: [submission, ...(store.submissions ?? [])] },
+      actor.id,
+    );
+    return { submission };
+  }
+
+  const leadMember =
+    input.leadMemberId !== undefined
+      ? bundle.members.find((m) => m.id === input.leadMemberId)
+      : undefined;
+  const updated: OrganizationDomain = {
+    ...current,
+    name: input.name !== undefined ? input.name.trim() : current.name,
+    description: input.description !== undefined ? input.description.trim() : current.description,
+    status: input.status ?? current.status,
+    leadMemberId:
+      input.leadMemberId !== undefined ? (leadMember?.id ?? undefined) : current.leadMemberId,
+    leadName: input.leadMemberId !== undefined ? (leadMember?.name ?? undefined) : current.leadName,
+    leadEmail: input.leadMemberId !== undefined ? (leadMember?.email ?? undefined) : current.leadEmail,
+    updatedAt: now,
+  };
+  const nextDomains = [...existingDomains];
+  nextDomains[idx] = updated;
+  await writeOrgExtensionsStore(
+    supabase,
+    {
+      ...store,
+      domains: { ...(store.domains ?? {}), [bundle.organization.id]: nextDomains },
+    },
+    actor.id,
+  );
+  return { domain: updated };
 }
 
 async function resolveStudentProfileId(
@@ -268,37 +469,85 @@ export async function addOrSubmitOrganizationMemberInSupabaseAction(
     throw new Error(`No BuildX student profile found for "${input.studentId || input.email}".`);
   }
 
-  const position =
+  const leadershipRole =
+    input.leadershipRole ?? mapHierarchyTierToLeadershipRole(input.hierarchyTier);
+  const hierarchyTier = input.hierarchyTier ?? mapLeadershipRoleToHierarchyTier(leadershipRole);
+  const roleTitle =
     input.roleTitle?.trim() ||
     input.designation?.trim() ||
-    input.leadershipRole ||
-    input.hierarchyTier ||
-    'Member';
+    leadershipRole;
+  const position = leadershipRole;
 
-  const { data: inserted, error } = await supabase
+  const { data: existingMember } = await supabase
     .from('buildx_organization_members')
-    .insert({
-      organization_id: org.id,
-      student_id: profileId,
-      position,
-      membership_status: (input.status ?? 'Active').toLowerCase(),
-      joined_at: new Date().toISOString(),
-    })
-    .select('id')
-    .single();
+    .select('id, membership_status')
+    .eq('organization_id', org.id)
+    .eq('student_id', profileId)
+    .maybeSingle();
 
-  if (error || !inserted) throw new Error(error?.message || 'Failed to add member.');
+  let memberId: string;
+  if (existingMember) {
+    if ((existingMember.membership_status ?? '').toLowerCase() !== 'removed') {
+      throw new Error('This student is already registered in this organization.');
+    }
+    const { error: reactivateErr } = await supabase
+      .from('buildx_organization_members')
+      .update({
+        position,
+        membership_status: (input.status ?? 'Active').toLowerCase(),
+        joined_at: new Date().toISOString(),
+      })
+      .eq('id', existingMember.id);
+    if (reactivateErr) throw new Error(reactivateErr.message);
+    memberId = existingMember.id;
+  } else {
+    const { data: inserted, error } = await supabase
+      .from('buildx_organization_members')
+      .insert({
+        organization_id: org.id,
+        student_id: profileId,
+        position,
+        membership_status: (input.status ?? 'Active').toLowerCase(),
+        joined_at: new Date().toISOString(),
+      })
+      .select('id')
+      .single();
+
+    if (error || !inserted) throw new Error(error?.message || 'Failed to add member.');
+    memberId = inserted.id;
+  }
+
+  const store = await readOrgExtensionsStore(supabase);
+  await writeOrgExtensionsStore(
+    supabase,
+    {
+      ...store,
+      membersMeta: {
+        ...(store.membersMeta ?? {}),
+        [memberId]: {
+          leadershipRole,
+          hierarchyTier,
+          roleTitle,
+          designation: input.designation?.trim() || roleTitle,
+          domainId: input.domainId?.trim() || undefined,
+          linkedinUrl: input.linkedinUrl?.trim() || undefined,
+          academicYear: input.academicYear,
+        },
+      },
+    },
+    actor.id,
+  );
 
   await supabase.from('buildx_audit_logs').insert({
     actor_id: actor.id,
     action: 'Member Added',
     entity_table: 'buildx_organizations',
     entity_id: org.id,
-    metadata: { summary: `Added ${input.name} (${position}) to ${org.name}.` },
+    metadata: { summary: `Added ${input.name} (${leadershipRole}) to ${org.name}.` },
   });
 
   const bundle = await getOrganizationBundleFromSupabase(org.id, actor);
-  const member = bundle?.members.find((m) => m.id === inserted.id);
+  const member = bundle?.members.find((m) => m.id === memberId);
   return { member };
 }
 
@@ -318,22 +567,72 @@ export async function updateOrSubmitOrganizationMemberInSupabaseAction(
 
   const supabase = await createSupabaseServerClient();
   const payload: Database['public']['Tables']['buildx_organization_members']['Update'] = {};
-  if (typeof input.roleTitle === 'string' && input.roleTitle.trim()) {
+  const nextLeadershipRole =
+    typeof input.leadershipRole === 'string' && input.leadershipRole.trim()
+      ? (input.leadershipRole.trim() as OrganizationMember['leadershipRole'])
+      : undefined;
+  if (nextLeadershipRole) {
+    payload.position = nextLeadershipRole;
+  } else if (typeof input.roleTitle === 'string' && input.roleTitle.trim()) {
     payload.position = input.roleTitle.trim();
-  } else if (typeof input.leadershipRole === 'string' && input.leadershipRole.trim()) {
-    payload.position = input.leadershipRole.trim();
   }
   if (typeof input.status === 'string') {
     payload.membership_status = input.status.toLowerCase();
   }
 
-  const { error } = await supabase
-    .from('buildx_organization_members')
-    .update(payload)
-    .eq('id', memberId)
-    .eq('organization_id', org.id);
+  if (Object.keys(payload).length > 0) {
+    const { error } = await supabase
+      .from('buildx_organization_members')
+      .update(payload)
+      .eq('id', memberId)
+      .eq('organization_id', org.id);
 
-  if (error) throw new Error(error.message);
+    if (error) throw new Error(error.message);
+  }
+
+  const store = await readOrgExtensionsStore(supabase);
+  const prevMeta = (store.membersMeta ?? {})[memberId] ?? {};
+  const resolvedRole = nextLeadershipRole ?? prevMeta.leadershipRole;
+  await writeOrgExtensionsStore(
+    supabase,
+    {
+      ...store,
+      membersMeta: {
+        ...(store.membersMeta ?? {}),
+        [memberId]: {
+          ...prevMeta,
+          ...(resolvedRole
+            ? {
+                leadershipRole: resolvedRole,
+                hierarchyTier: mapLeadershipRoleToHierarchyTier(resolvedRole),
+              }
+            : {}),
+          ...(typeof input.roleTitle === 'string' && input.roleTitle.trim()
+            ? { roleTitle: input.roleTitle.trim() }
+            : {}),
+          ...(typeof input.designation === 'string' && input.designation.trim()
+            ? { designation: input.designation.trim(), roleTitle: input.designation.trim() }
+            : {}),
+          ...(input.domainId !== undefined
+            ? {
+                domainId:
+                  typeof input.domainId === 'string' && input.domainId.trim()
+                    ? input.domainId.trim()
+                    : undefined,
+              }
+            : {}),
+          ...(typeof input.linkedinUrl === 'string'
+            ? { linkedinUrl: input.linkedinUrl.trim() || undefined }
+            : {}),
+          ...(typeof input.academicYear === 'number' &&
+          [1, 2, 3, 4].includes(input.academicYear)
+            ? { academicYear: input.academicYear as 1 | 2 | 3 | 4 }
+            : {}),
+        },
+      },
+    },
+    actor.id,
+  );
 
   const bundle = await getOrganizationBundleFromSupabase(org.id, actor);
   return { member: bundle?.members.find((m) => m.id === memberId) };
@@ -374,19 +673,83 @@ export async function listOrganizationSubmissionsSupabaseAction(
   viewer: UserAccount,
   filters?: { organizationId?: string; status?: OrganizationApprovalStatus | 'All' },
 ): Promise<OrganizationSubmission[]> {
-  void viewer;
-  void filters;
-  // Approval submissions are not a separate table in the BUILDX-main schema.
-  return [];
+  const supabase = await createSupabaseServerClient();
+  const store = await readOrgExtensionsStore(supabase);
+  const all = Array.isArray(store.submissions) ? store.submissions : [];
+  return all.filter((s) => {
+    if (
+      (viewer.role === 'organization_lead' || viewer.role === 'domain_lead') &&
+      viewer.organizationId &&
+      s.organizationId !== viewer.organizationId
+    ) {
+      return false;
+    }
+    if (filters?.organizationId && s.organizationId !== filters.organizationId) return false;
+    if (filters?.status && filters.status !== 'All' && s.status !== filters.status) return false;
+    return true;
+  });
 }
 
 export async function reviewOrganizationSubmissionInSupabaseAction(
   input: { submissionId: string; decision: 'Approved' | 'Rejected'; reason?: string },
   actor: UserAccount,
 ): Promise<OrganizationSubmission> {
-  void input;
-  void actor;
-  throw new Error('Organization approval queue is not present in the BuildX main database schema.');
+  if (actor.role !== 'super_admin') {
+    throw new Error('Only Super Admin accounts can approve or reject organization submissions.');
+  }
+  const supabase = await createSupabaseServerClient();
+  const store = await readOrgExtensionsStore(supabase);
+  const submissions = [...(store.submissions ?? [])];
+  const idx = submissions.findIndex((s) => s.id === input.submissionId);
+  if (idx < 0) throw new Error('Submission not found.');
+  const target = submissions[idx]!;
+  if (target.submittedById && target.submittedById === actor.id) {
+    throw new Error('Self-approval is blocked for organization governance.');
+  }
+  const updated: OrganizationSubmission = {
+    ...target,
+    status: input.decision,
+    reviewedById: actor.id,
+    reviewedByName: actor.name,
+    reviewedAt: new Date().toISOString(),
+    rejectionReason: input.decision === 'Rejected' ? input.reason?.trim() : undefined,
+  };
+  submissions[idx] = updated;
+
+  const nextStore: OrganizationExtensionsStore = { ...store, submissions };
+  if (input.decision === 'Approved' && target.submissionType === 'domain_create') {
+    const p = target.proposedPayload as unknown as DomainUpsertInput & { domainId?: string };
+    const domain: OrganizationDomain = {
+      id: p.domainId || crypto.randomUUID(),
+      organizationId: target.organizationId,
+      name: String(p.name || 'Domain').trim(),
+      description: String(p.description || '').trim(),
+      status: p.status ?? 'Active',
+      approvalStatus: 'Approved',
+      leadMemberId: p.leadMemberId,
+      createdAt: target.submittedAt,
+      updatedAt: new Date().toISOString(),
+    };
+    const existing = (nextStore.domains ?? {})[target.organizationId] ?? [];
+    nextStore.domains = { ...(nextStore.domains ?? {}), [target.organizationId]: [...existing, domain] };
+  } else if (input.decision === 'Approved' && target.submissionType === 'domain_update') {
+    const p = target.proposedPayload as Partial<DomainUpsertInput> & { domainId?: string };
+    const existing = [...((nextStore.domains ?? {})[target.organizationId] ?? [])];
+    const dIdx = existing.findIndex((d) => d.id === (p.domainId ?? target.targetEntityId));
+    if (dIdx >= 0) {
+      existing[dIdx] = {
+        ...existing[dIdx]!,
+        ...(p.name ? { name: String(p.name).trim() } : {}),
+        ...(p.description !== undefined ? { description: String(p.description).trim() } : {}),
+        ...(p.status ? { status: p.status } : {}),
+        updatedAt: new Date().toISOString(),
+      };
+      nextStore.domains = { ...(nextStore.domains ?? {}), [target.organizationId]: existing };
+    }
+  }
+
+  await writeOrgExtensionsStore(supabase, nextStore, actor.id);
+  return updated;
 }
 
 export async function sendOrganizationLeadInvitationInSupabaseAction(
@@ -500,8 +863,10 @@ export async function inspectOrganizationInvitationTokenSupabaseAction(rawToken:
   const token = rawToken.trim();
   if (!token) return invalid;
 
-  const admin = createSupabaseAdminClient() as unknown as SupabaseClient;
-  const { data: row } = await admin
+  const reader = (
+    hasSupabaseAdminEnv() ? createSupabaseAdminClient() : session
+  ) as unknown as SupabaseClient;
+  const { data: row } = await reader
     .from('buildx_organization_invitations')
     .select('*')
     .eq('token_hash', hashInviteToken(token))
@@ -513,8 +878,8 @@ export async function inspectOrganizationInvitationTokenSupabaseAction(rawToken:
   if (!(expiresAt > Date.now())) return invalid;
 
   const [orgRes, profRes] = await Promise.all([
-    admin.from('buildx_organizations').select('name').eq('id', row.organization_id).maybeSingle(),
-    admin.from('profiles').select('full_name').eq('id', auth.user.id).maybeSingle(),
+    reader.from('buildx_organizations').select('name').eq('id', row.organization_id).maybeSingle(),
+    reader.from('profiles').select('full_name').eq('id', auth.user.id).maybeSingle(),
   ]);
 
   return {
@@ -542,6 +907,11 @@ export async function activateOrganizationLeadAccountInSupabaseAction(input: {
   const check = await inspectOrganizationInvitationTokenSupabaseAction(input.token);
   const inv = check.invitation;
   if (!check.valid || !inv?.userId) throw new Error(check.reason ?? 'Invalid invitation link.');
+  if (!hasSupabaseAdminEnv()) {
+    throw new Error(
+      'Server admin key (SUPABASE_SECRET_KEY) is required to assign organization lead roles.',
+    );
+  }
 
   const admin = createSupabaseAdminClient() as unknown as SupabaseClient;
   const acceptedAt = new Date().toISOString();

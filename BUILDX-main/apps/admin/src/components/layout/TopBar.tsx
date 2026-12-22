@@ -15,7 +15,6 @@ import {
   LogOut,
   Mail,
   Menu,
-  RotateCcw,
   Search,
   Settings,
   Ticket,
@@ -78,7 +77,6 @@ export function TopBar() {
     markNotificationRead,
     markAllNotificationsRead,
     setActiveRolePreview,
-    resetWorkspaceData,
     signOut,
     resumeSession,
   } = useBuildX();
@@ -96,18 +94,20 @@ export function TopBar() {
 
   useEffect(() => {
     if (!switchModalOpen) return;
-    fetch('/api/auth/accounts?mode=signin')
+    if (state.currentUser?.role !== 'super_admin' && state.currentUser?.role !== 'admin') return;
+    fetch('/api/auth/accounts?mode=all')
       .then((r) => (r.ok ? r.json() : { accounts: [] }))
       .then((data: { accounts?: UserAccount[] }) => {
         if (Array.isArray(data.accounts)) {
-          setAccounts(data.accounts);
-          if (!selectedAccountId && data.accounts.length > 0) {
-            setSelectedAccountId(data.accounts[0].email);
+          const withEmail = data.accounts.filter((acc) => Boolean(acc.email));
+          setAccounts(withEmail);
+          if (!selectedAccountId && withEmail.length > 0) {
+            setSelectedAccountId(withEmail[0].email);
           }
         }
       })
       .catch(() => undefined);
-  }, [switchModalOpen, selectedAccountId]);
+  }, [switchModalOpen, selectedAccountId, state.currentUser?.role]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -524,13 +524,15 @@ export function TopBar() {
                 </div>
               </div>
               <DropdownMenuSeparator />
-              <DropdownMenuItem
-                onClick={() => setSwitchModalOpen(true)}
-                className="rounded-lg text-xs font-medium text-[var(--bx-accent-soft-text)]"
-              >
-                <UserRoundCheck className="mr-2 h-4 w-4" />
-                Switch Authenticated Account…
-              </DropdownMenuItem>
+              {(currentUser?.role === 'super_admin' || currentUser?.role === 'admin') && (
+                <DropdownMenuItem
+                  onClick={() => setSwitchModalOpen(true)}
+                  className="rounded-lg text-xs font-medium text-[var(--bx-accent-soft-text)]"
+                >
+                  <UserRoundCheck className="mr-2 h-4 w-4" />
+                  Switch Authenticated Account…
+                </DropdownMenuItem>
+              )}
               {currentUser?.role === 'super_admin' && (
                 <>
                   <DropdownMenuSeparator />
@@ -579,12 +581,6 @@ export function TopBar() {
                 Admin Guide
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              {currentUser?.role === 'super_admin' && (
-                <DropdownMenuItem variant="destructive" onClick={resetWorkspaceData} className="rounded-lg text-xs">
-                  <RotateCcw className="mr-2 h-4 w-4" />
-                  Reset Workspace Data
-                </DropdownMenuItem>
-              )}
               <DropdownMenuItem variant="destructive" onClick={signOut} className="rounded-lg text-xs">
                 <LogOut className="mr-2 h-4 w-4" />
                 Sign out

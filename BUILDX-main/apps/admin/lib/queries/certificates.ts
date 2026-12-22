@@ -6,8 +6,18 @@ import type {
   CertificateDeliveryLog,
   CertificateRecord,
   CertificateTemplate,
+  CertificateTemplateElement,
   UserAccount,
 } from '@/types/buildx';
+
+export interface CertificateTemplateLayoutMeta {
+  backgroundFileName?: string;
+  backgroundMimeType?: string;
+  backgroundPreviewUrl?: string;
+  widthPt?: number;
+  heightPt?: number;
+  elements?: CertificateTemplateElement[];
+}
 
 function inferCertificateCategory(title: string | null | undefined): CertificateCategory {
   const lower = (title ?? '').toLowerCase();
@@ -21,29 +31,51 @@ function inferCertificateCategory(title: string | null | undefined): Certificate
 
 export async function listCertificateTemplatesFromSupabase(): Promise<CertificateTemplate[]> {
   const supabase = await createSupabaseServerClient();
-  const [tplRes, profilesRes] = await Promise.all([
+  const [tplRes, profilesRes, settingsRes] = await Promise.all([
     supabase
       .from('buildx_certificate_templates')
       .select('*')
       .order('created_at', { ascending: false }),
     supabase.from('profiles').select('id, full_name'),
+    supabase
+      .from('buildx_platform_settings')
+      .select('setting_value')
+      .eq('setting_key', 'certificate_template_layouts')
+      .maybeSingle(),
   ]);
 
   const profileNames = new Map((profilesRes.data ?? []).map((p) => [p.id, p.full_name]));
+  const layoutMap =
+    settingsRes.data?.setting_value &&
+    typeof settingsRes.data.setting_value === 'object' &&
+    !Array.isArray(settingsRes.data.setting_value)
+      ? (settingsRes.data.setting_value as Record<string, CertificateTemplateLayoutMeta>)
+      : {};
 
-  return (tplRes.data ?? []).map((t) => ({
-    id: t.id,
-    name: t.template_name,
-    description: t.description ?? '',
-    backgroundAssetId: t.template_asset_id ?? undefined,
-    widthPt: 842,
-    heightPt: 595,
-    elements: [],
-    createdById: t.created_by ?? undefined,
-    createdByName: (t.created_by && profileNames.get(t.created_by)) || 'BuildX Admin',
-    createdAt: t.created_at,
-    updatedAt: t.created_at,
-  }));
+  return (tplRes.data ?? []).map((t) => {
+    const meta = layoutMap[t.id] ?? {};
+    const assetPreview =
+      meta.backgroundPreviewUrl ??
+      (t.template_asset_id
+        ? `/api/certificates/templates/assets?id=${encodeURIComponent(t.template_asset_id)}`
+        : undefined);
+    return {
+      id: t.id,
+      name: t.template_name,
+      description: t.description ?? '',
+      backgroundAssetId: t.template_asset_id ?? undefined,
+      backgroundFileName: meta.backgroundFileName,
+      backgroundMimeType: meta.backgroundMimeType,
+      backgroundPreviewUrl: assetPreview,
+      widthPt: meta.widthPt ?? 842,
+      heightPt: meta.heightPt ?? 595,
+      elements: Array.isArray(meta.elements) ? meta.elements : [],
+      createdById: t.created_by ?? undefined,
+      createdByName: (t.created_by && profileNames.get(t.created_by)) || 'BuildX Admin',
+      createdAt: t.created_at,
+      updatedAt: t.created_at,
+    };
+  });
 }
 
 export async function listCertificatesFromSupabase(
@@ -121,7 +153,41 @@ export async function listCertificatesFromSupabase(
 export async function listCertificateDeliveriesFromSupabase(
   certificateId: string,
 ): Promise<CertificateDeliveryLog[]> {
-  void certificateId;
-  // BUILDX-main uses email_outbox rather than a dedicated certificate_delivery_logs table.
-  return [];
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from('email_outbox')
+    .select('id, to_email, subject, status, attempts, last_error, sent_at, created_at, payload')
+    .contains('payload', { certificate_id: certificateId })
+    .order('created_at', { ascending: false });
+
+  return (data ?? []).map((row) => {
+    const p =
+      row.payload && typeof row.payload === 'object' && !Array.isArray(row.payload)
+        ? (row.payload as Record<string, unknown>)
+        : {};
+    const statusLower = (row.status ?? '').toLowerCase();
+    return {
+      id: row.id,
+      certificateId,
+      certificateCode:
+        typeof p.certificate_code === 'string' ? p.certificate_code : row.subject,
+      recipientEmail: row.to_email,
+      deliveryMode:
+        statusLower === 'sent'
+          ? 'smtp'
+          : statusLower === 'failed'
+            ? 'failed'
+            : 'server_queue',
+      status:
+        statusLower === 'sent'
+          ? 'Sent'
+          : statusLower === 'failed'
+            ? 'Failed'
+            : 'Queued',
+      message: row.last_error || row.subject,
+      attemptCount: row.attempts ?? 0,
+      createdAt: row.created_at,
+      lastAttemptAt: row.sent_at ?? row.created_at,
+    };
+  });
 }

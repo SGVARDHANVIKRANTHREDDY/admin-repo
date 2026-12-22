@@ -28,6 +28,7 @@ import type {
   EmailTemplateCategory,
   EventSummaryStats,
   MailMessage,
+  MailRecipientRef,
   NotificationItem,
   PlatformSettings,
   Principal,
@@ -573,21 +574,48 @@ export async function loadSupabaseBuildXState(
     sampleRecipients: [o.to_email],
   }));
 
-  const mailbox: MailMessage[] = (outboxRes.data ?? []).map((o) => ({
-    id: o.id,
-    folder: 'sent',
-    fromName: settings.email.senderName,
-    fromEmail: settings.email.senderEmail,
-    fromRole: 'Admin',
-    to: [{ name: o.to_email, email: o.to_email }],
-    subject: o.subject,
-    body: o.text_body ?? o.html_body ?? '',
-    snippet: (o.text_body ?? o.subject).slice(0, 120),
-    timestamp: (o.sent_at ?? o.created_at).slice(0, 16).replace('T', ' '),
-    read: true,
-    starred: false,
-    category: 'Outbox',
-  }));
+  const mailbox: MailMessage[] = (outboxRes.data ?? []).map((o) => {
+    const p =
+      o.payload && typeof o.payload === 'object' && !Array.isArray(o.payload)
+        ? (o.payload as Record<string, unknown>)
+        : {};
+    const statusLower = (o.status ?? '').toLowerCase();
+    const folder: MailMessage['folder'] =
+      statusLower === 'draft'
+        ? 'drafts'
+        : statusLower === 'archived'
+          ? 'trash'
+          : p.folder === 'inbox'
+            ? 'inbox'
+            : 'sent';
+    const recipients: MailRecipientRef[] =
+      Array.isArray(p.recipients) && p.recipients.length > 0
+        ? (p.recipients as MailRecipientRef[])
+        : o.to_email
+          ? [{ name: o.to_email, email: o.to_email }]
+          : [];
+    const attachments = Array.isArray(p.attachments)
+      ? (p.attachments as MailMessage['attachments'])
+      : undefined;
+    return {
+      id: o.id,
+      folder,
+      fromName: settings.email.senderName,
+      fromEmail: settings.email.senderEmail,
+      fromRole: 'Admin',
+      to: recipients,
+      subject: o.subject,
+      body: o.text_body ?? o.html_body ?? '',
+      snippet: (o.text_body ?? o.subject).slice(0, 120),
+      timestamp: (o.sent_at ?? o.created_at).slice(0, 16).replace('T', ' '),
+      read: typeof p.read === 'boolean' ? p.read : folder !== 'inbox',
+      starred: Boolean(p.starred),
+      category: typeof p.category === 'string' ? p.category : folder === 'drafts' ? 'Draft' : 'Outbox',
+      projectCode: typeof p.project_code === 'string' ? p.project_code : undefined,
+      attachments,
+      deliveryMode: statusLower === 'sent' ? 'smtp' : 'server_queue',
+    };
+  });
 
   const eventRows = eventsRes.data ?? [];
   const publishedEvents = eventRows.filter((e) => e.status === 'published' || e.status === 'ongoing').length;

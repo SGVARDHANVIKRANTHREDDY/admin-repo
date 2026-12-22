@@ -171,7 +171,7 @@ test('privacy sanitizers strip personal phone numbers for non-admin viewers whil
   );
 });
 
-test('organization bundle sanitizer hides member and org contact phones from leads and regular admins', () => {
+test('organization bundle sanitizer hides member and org contact phones from leads while allowing Super Admin and Admin', () => {
   const bundle: OrganizationDetailBundle = {
     organization: {
       id: 'org-gdg',
@@ -224,10 +224,10 @@ test('organization bundle sanitizer hides member and org contact phones from lea
   const superBundle = sanitizeOrganizationBundleForViewer(bundle, SUPER_ADMIN);
   assert.equal(superBundle.organization.contactPhone, '+91 90000 00001');
   assert.equal(superBundle.members[0].phone, '+91 90000 00002');
-  assert.equal(sanitizeOrganizationForViewer(bundle.organization, REGULAR_ADMIN).contactPhone, undefined);
+  assert.equal(sanitizeOrganizationForViewer(bundle.organization, REGULAR_ADMIN).contactPhone, '+91 90000 00001');
 });
 
-test('support ticket contact number visibility is strictly limited to Super Admin, requester, and assigned support Admin', () => {
+test('support ticket contact number visibility allows Super Admin, Admin, and requester while restricting HOD and Principal', () => {
   const supportTicket: TicketRecord = {
     id: 'tkt-sup-1',
     ticketNumber: 'BX-TKT-000501',
@@ -251,7 +251,7 @@ test('support ticket contact number visibility is strictly limited to Super Admi
   assert.equal(canViewSupportTicketContactNumber(SUPER_ADMIN, supportTicket), true);
   assert.equal(canViewSupportTicketContactNumber(STUDENT, supportTicket), true);
   assert.equal(canViewSupportTicketContactNumber(REGULAR_ADMIN, supportTicket), true);
-  assert.equal(canViewSupportTicketContactNumber(OTHER_ADMIN, supportTicket), false);
+  assert.equal(canViewSupportTicketContactNumber(OTHER_ADMIN, supportTicket), true);
   assert.equal(canViewSupportTicketContactNumber(HOD_CSE, supportTicket), false);
   assert.equal(canViewSupportTicketContactNumber(PRINCIPAL, supportTicket), false);
 

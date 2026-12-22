@@ -2,6 +2,7 @@ import 'server-only';
 
 import {
   mapHierarchyTierToLeadershipRole,
+  mapLeadershipRoleToHierarchyTier,
   partitionOrganizationPeople,
 } from '@/lib/organizations-helpers';
 import {
@@ -15,13 +16,46 @@ import type {
   EventRecord,
   OrganizationActivityLog,
   OrganizationDetailBundle,
+  OrganizationDomain,
   OrganizationHierarchyTier,
   OrganizationInvitation,
   OrganizationMember,
   OrganizationRecord,
   OrganizationStatus,
+  OrganizationSubmission,
   UserAccount,
 } from '@/types/buildx';
+
+export interface OrganizationMetaExtension {
+  tagline?: string;
+  departmentScope?: string;
+  facultyAdvisor?: string;
+  contactEmail?: string;
+  contactPhone?: string;
+  location?: string;
+  foundedYear?: number;
+  bannerUrl?: string;
+  bannerFileName?: string;
+}
+
+export interface OrganizationMemberMetaExtension {
+  hierarchyTier?: OrganizationHierarchyTier;
+  leadershipRole?: OrganizationMember['leadershipRole'];
+  roleTitle?: string;
+  designation?: string;
+  domainId?: string;
+  linkedinUrl?: string;
+  academicYear?: 1 | 2 | 3 | 4;
+}
+
+export interface OrganizationExtensionsStore {
+  meta?: Record<string, OrganizationMetaExtension>;
+  domains?: Record<string, OrganizationDomain[]>;
+  membersMeta?: Record<string, OrganizationMemberMetaExtension>;
+  submissions?: OrganizationSubmission[];
+}
+
+export const ORG_EXTENSIONS_SETTINGS_KEY = 'organization_extensions';
 
 function mapDbOrgStatus(status: string | null | undefined): OrganizationStatus {
   switch ((status ?? '').toLowerCase()) {
@@ -37,10 +71,22 @@ function mapDbOrgStatus(status: string | null | undefined): OrganizationStatus {
 
 function mapPositionToHierarchyTier(position: string | null | undefined): OrganizationHierarchyTier {
   const lower = (position ?? '').toLowerCase();
-  if (lower.includes('president') && !lower.includes('vice')) return 'President';
-  if (lower.includes('vice') || lower.includes('co-lead') || lower.includes('colead')) return 'Vice President';
-  if (lower.includes('domain') || lower.includes('core') || lower.includes('lead')) return 'Core Member';
-  if (lower.includes('exec')) return 'Executive';
+  if (
+    lower === 'main lead' ||
+    lower.includes('main lead') ||
+    (lower.includes('president') && !lower.includes('vice'))
+  ) {
+    return 'President';
+  }
+  if (lower.includes('vice') || lower.includes('co-lead') || lower.includes('colead')) {
+    return 'Vice President';
+  }
+  if (lower.includes('domain') || lower.includes('core')) {
+    return 'Core Member';
+  }
+  if (lower.includes('exec')) {
+    return 'Executive';
+  }
   return 'Member';
 }
 
@@ -106,12 +152,27 @@ export async function listOrganizationsFromSupabase(
 ): Promise<OrganizationRecord[]> {
   const supabase = await createSupabaseServerClient();
 
-  const [orgsRes, membersRes, eventsRes, profilesRes] = await Promise.all([
+  const [orgsRes, membersRes, eventsRes, profilesRes, extRes] = await Promise.all([
     supabase.from('buildx_organizations').select('*').order('name'),
     supabase.from('buildx_organization_members').select('organization_id, position, membership_status'),
     supabase.from('buildx_events').select('organizer_id'),
     supabase.from('profiles').select('id, full_name'),
+    supabase
+      .from('buildx_platform_settings')
+      .select('setting_value')
+      .eq('setting_key', ORG_EXTENSIONS_SETTINGS_KEY)
+      .maybeSingle(),
   ]);
+
+  const extStore =
+    extRes.data?.setting_value &&
+    typeof extRes.data.setting_value === 'object' &&
+    !Array.isArray(extRes.data.setting_value)
+      ? (extRes.data.setting_value as OrganizationExtensionsStore)
+      : {};
+  const extMetaByOrg = extStore.meta ?? {};
+  const extDomainsByOrg = extStore.domains ?? {};
+  const extSubmissions = Array.isArray(extStore.submissions) ? extStore.submissions : [];
 
   const profileNames = new Map((profilesRes.data ?? []).map((p) => [p.id, p.full_name]));
 
@@ -139,19 +200,27 @@ export async function listOrganizationsFromSupabase(
   return (orgsRes.data ?? [])
     .map((row): OrganizationRecord => {
       const m = memberStats.get(row.id) ?? { leads: 0, execs: 0, total: 0 };
+      const meta = extMetaByOrg[row.id] ?? {};
+      const orgDomains = extDomainsByOrg[row.id] ?? [];
+      const pendingSubs = extSubmissions.filter(
+        (s) => s.organizationId === row.id && s.status === 'Pending Approval',
+      ).length;
       const code = (row.slug || row.name.replace(/[^a-zA-Z0-9]/g, '').slice(0, 8) || 'ORG').toUpperCase();
       return {
         id: row.id,
         code,
         name: row.name,
-        tagline: row.organization_type || 'Student Organization',
+        tagline: meta.tagline || row.organization_type || 'Student Organization',
         description: row.description ?? '',
         category: row.organization_type || 'Club',
-        departmentScope: 'All Departments',
-        facultyAdvisor: 'SVCE Faculty Advisor',
-        contactEmail: `${(row.slug || 'org').toLowerCase()}@buildx.svce.ac.in`,
-        location: 'SVCE Campus',
-        foundedYear: Number(row.created_at.slice(0, 4)) || 2024,
+        departmentScope: meta.departmentScope || 'All Departments',
+        facultyAdvisor: meta.facultyAdvisor || 'SVCE Faculty Advisor',
+        contactEmail: meta.contactEmail || `${(row.slug || 'org').toLowerCase()}@buildx.svce.ac.in`,
+        contactPhone: meta.contactPhone,
+        location: meta.location || 'SVCE Campus',
+        foundedYear: meta.foundedYear || Number(row.created_at.slice(0, 4)) || 2024,
+        bannerUrl: meta.bannerUrl,
+        bannerFileName: meta.bannerFileName,
         status: mapDbOrgStatus(row.status),
         approvalStatus: 'Approved',
         createdById: row.created_by ?? undefined,
@@ -159,11 +228,11 @@ export async function listOrganizationsFromSupabase(
         createdAt: row.created_at,
         updatedAt: row.updated_at,
         leadsCount: m.leads,
-        domainsCount: 0,
+        domainsCount: orgDomains.length,
         executivesCount: m.execs,
         studentsCount: m.execs,
         membersCount: m.total,
-        pendingSubmissionsCount: 0,
+        pendingSubmissionsCount: pendingSubs,
         eventsCount: eventCounts.get(row.id) ?? 0,
       };
     })
@@ -176,7 +245,7 @@ export async function getOrganizationBundleFromSupabase(
 ): Promise<OrganizationDetailBundle | null> {
   const supabase = await createSupabaseServerClient();
 
-  const [orgRes, membersRes, invitationsRes, auditRes, eventsRes, profilesRes, registryRes, deptsRes, rolesRes] =
+  const [orgRes, membersRes, invitationsRes, auditRes, eventsRes, profilesRes, registryRes, deptsRes, rolesRes, extRes] =
     await Promise.all([
       supabase.from('buildx_organizations').select('*').eq('id', orgId).maybeSingle(),
       supabase
@@ -205,7 +274,26 @@ export async function getOrganizationBundleFromSupabase(
       supabase.from('student_registry').select('id, roll_number, college_email, department_id, academic_year'),
       supabase.from('departments').select('id, department_code'),
       supabase.from('user_roles').select('user_id, role'),
+      supabase
+        .from('buildx_platform_settings')
+        .select('setting_value')
+        .eq('setting_key', ORG_EXTENSIONS_SETTINGS_KEY)
+        .maybeSingle(),
     ]);
+
+  const extStore =
+    extRes.data?.setting_value &&
+    typeof extRes.data.setting_value === 'object' &&
+    !Array.isArray(extRes.data.setting_value)
+      ? (extRes.data.setting_value as OrganizationExtensionsStore)
+      : {};
+  const meta = (extStore.meta ?? {})[orgId] ?? {};
+  const rawDomains = (extStore.domains ?? {})[orgId] ?? [];
+  const membersMeta = extStore.membersMeta ?? {};
+  const orgSubmissions = (Array.isArray(extStore.submissions) ? extStore.submissions : []).filter(
+    (s) => s.organizationId === orgId,
+  );
+  const domainNameById = new Map(rawDomains.map((d) => [d.id, d.name]));
 
   const row = orgRes.data;
   if (!row) return null;
@@ -218,8 +306,13 @@ export async function getOrganizationBundleFromSupabase(
   const members: OrganizationMember[] = (membersRes.data ?? []).map((m) => {
     const profile = profileById.get(m.student_id);
     const reg = profile?.student_registry_id ? regById.get(profile.student_registry_id) : undefined;
-    const tier = mapPositionToHierarchyTier(m.position);
+    const mMeta = membersMeta[m.id] ?? {};
+    const leadershipRole =
+      mMeta.leadershipRole ??
+      mapHierarchyTierToLeadershipRole(mMeta.hierarchyTier ?? mapPositionToHierarchyTier(m.position));
+    const tier = mMeta.hierarchyTier ?? mapLeadershipRoleToHierarchyTier(leadershipRole);
     const status = mapMembershipStatus(m.membership_status);
+    const domainId = mMeta.domainId || undefined;
     return {
       id: m.id,
       organizationId: m.organization_id,
@@ -228,16 +321,33 @@ export async function getOrganizationBundleFromSupabase(
       email: reg?.college_email || `${(profile?.roll_number || m.student_id).toLowerCase()}@svce.ac.in`,
       phone: profile?.phone_number ?? undefined,
       hierarchyTier: tier,
-      leadershipRole: mapHierarchyTierToLeadershipRole(tier),
-      roleTitle: m.position || 'Member',
+      leadershipRole,
+      roleTitle: mMeta.roleTitle || m.position || leadershipRole,
+      designation: mMeta.designation || mMeta.roleTitle || m.position || undefined,
+      domainId,
+      domainName: domainId ? domainNameById.get(domainId) : undefined,
+      linkedinUrl: mMeta.linkedinUrl || undefined,
       studentId: profile?.roll_number ?? reg?.roll_number ?? undefined,
       departmentCode: (reg?.department_id && deptById.get(reg.department_id)) || 'GEN',
-      academicYear: parseYearNumber(reg?.academic_year),
+      academicYear: mMeta.academicYear ?? parseYearNumber(reg?.academic_year),
       bio: profile?.bio ?? undefined,
       joinedDate: (m.joined_at ?? m.created_at).slice(0, 10),
       status,
       approvalStatus: 'Approved',
       accountStatus: 'Activated',
+    };
+  });
+
+  const memberById = new Map(members.map((m) => [m.id, m]));
+  const memberByUserId = new Map(members.filter((m) => m.userId).map((m) => [m.userId!, m]));
+
+  const orgDomains: OrganizationDomain[] = rawDomains.map((dom) => {
+    const lead = dom.leadMemberId ? memberById.get(dom.leadMemberId) : undefined;
+    return {
+      ...dom,
+      leadUserId: lead?.userId ?? dom.leadUserId,
+      leadName: lead?.name ?? dom.leadName,
+      leadEmail: lead?.email ?? dom.leadEmail,
     };
   });
 
@@ -247,16 +357,20 @@ export async function getOrganizationBundleFromSupabase(
       ? regById.get(invitedProfile.student_registry_id)
       : undefined;
     const inviterProfile = profileById.get(inv.invited_by);
+    const linkedMember = memberByUserId.get(inv.invited_student_id);
     return {
       id: inv.id,
       organizationId: inv.organization_id,
       organizationName: row.name,
+      memberId: linkedMember?.id,
       userId: inv.invited_student_id,
       name: invitedProfile?.full_name || 'Invited Student',
       email:
         invitedReg?.college_email ||
         `${(invitedProfile?.roll_number || inv.invited_student_id).toLowerCase()}@svce.ac.in`,
-      leadershipRole: 'Executive Member',
+      leadershipRole: linkedMember?.leadershipRole ?? 'Executive Member',
+      domainId: linkedMember?.domainId,
+      domainName: linkedMember?.domainName,
       status: mapInvitationStatus(inv.status),
       expiresAt: new Date(Date.parse(inv.created_at) + 7 * 86400_000).toISOString(),
       invitedByName: inviterProfile?.full_name || 'BuildX Admin',
@@ -286,14 +400,17 @@ export async function getOrganizationBundleFromSupabase(
     id: row.id,
     code,
     name: row.name,
-    tagline: row.organization_type || 'Student Organization',
+    tagline: meta.tagline || row.organization_type || 'Student Organization',
     description: row.description ?? '',
     category: row.organization_type || 'Club',
-    departmentScope: 'All Departments',
-    facultyAdvisor: 'SVCE Faculty Advisor',
-    contactEmail: `${(row.slug || 'org').toLowerCase()}@buildx.svce.ac.in`,
-    location: 'SVCE Campus',
-    foundedYear: Number(row.created_at.slice(0, 4)) || 2024,
+    departmentScope: meta.departmentScope || 'All Departments',
+    facultyAdvisor: meta.facultyAdvisor || 'SVCE Faculty Advisor',
+    contactEmail: meta.contactEmail || `${(row.slug || 'org').toLowerCase()}@buildx.svce.ac.in`,
+    contactPhone: meta.contactPhone,
+    location: meta.location || 'SVCE Campus',
+    foundedYear: meta.foundedYear || Number(row.created_at.slice(0, 4)) || 2024,
+    bannerUrl: meta.bannerUrl,
+    bannerFileName: meta.bannerFileName,
     status: mapDbOrgStatus(row.status),
     approvalStatus: 'Approved',
     createdById: row.created_by ?? undefined,
@@ -301,11 +418,11 @@ export async function getOrganizationBundleFromSupabase(
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     leadsCount: partitioned.leads.length,
-    domainsCount: 0,
+    domainsCount: orgDomains.length,
     executivesCount: partitioned.executives.length,
     studentsCount: partitioned.executives.length,
     membersCount: partitioned.leads.length + partitioned.executives.length,
-    pendingSubmissionsCount: 0,
+    pendingSubmissionsCount: orgSubmissions.filter((s) => s.status === 'Pending Approval').length,
     eventsCount: (eventsRes.data ?? []).length,
   };
 
@@ -362,8 +479,8 @@ export async function getOrganizationBundleFromSupabase(
     leads: partitioned.leads,
     executives: partitioned.executives,
     members: partitioned.orderedAll,
-    domains: [],
-    submissions: [],
+    domains: orgDomains,
+    submissions: orgSubmissions,
     invitations,
     events,
     activities,

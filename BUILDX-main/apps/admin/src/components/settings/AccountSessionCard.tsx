@@ -31,6 +31,15 @@ export function AccountSessionCard({
 
   const platformHandle = state.settings.general.platformName.trim().toLowerCase() || 'buildx';
 
+  const activeName = state.currentUser?.name ?? 'Admin User';
+  const activeEmail = state.currentUser?.email || `admin@${platformHandle}.edu`;
+  const activeRoleLabel = state.currentUser?.role
+    ? state.currentUser.role
+        .split('_')
+        .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+        .join(' ')
+    : 'Staff';
+
   const handlePasswordSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const validation = validateChangePasswordInput({
@@ -163,8 +172,7 @@ export function AccountSessionCard({
           <div>
             <p className="text-xs font-semibold text-slate-900">Active session</p>
             <p className="mt-0.5 text-xs text-slate-500">
-              Signed in as <span className="font-medium text-slate-700">Surya</span> (surya@
-              {platformHandle}.edu) · Super Admin
+              Signed in as <span className="font-medium text-slate-700">{activeName}</span> ({activeEmail}) · {activeRoleLabel}
             </p>
           </div>
           <Button

@@ -45,7 +45,7 @@ export async function saveUploadedAttachmentOnServer(input: {
     throw new Error(check.error ?? 'Invalid email attachment.');
   }
 
-  const id = `att-${Date.now()}-${crypto.randomBytes(6).toString('hex')}`;
+  const id = crypto.randomUUID();
   const mimeType = input.mimeType?.trim() || 'application/octet-stream';
 
   return uploadObjectToSupabaseStorage({
@@ -210,7 +210,7 @@ export async function savePrivateMediaAsset(input: {
     if (!isZip) throw new Error('Uploaded file is not a valid PowerPoint (.pptx) archive.');
   }
 
-  const id = `med-${Date.now()}-${crypto.randomBytes(6).toString('hex')}`;
+  const id = crypto.randomUUID();
   const isCertAsset = Boolean(
     input.allowPdf || input.allowPptx || input.assetKind === 'cert_background',
   );
