@@ -687,6 +687,7 @@ export async function applyProjectDecisionInSupabaseAction(
   status: ProjectStatus,
   note?: string,
   actorUser?: UserAccount | null,
+  emailOverride?: { subject?: string; body?: string; templateId?: string },
 ): Promise<{
   state: BuildXState;
   recipientsCount: number;
@@ -702,12 +703,16 @@ export async function applyProjectDecisionInSupabaseAction(
   const cleanNote = note?.trim() || undefined;
   const dbStatus = toDbProjectStatus(status);
   const recipients = getProjectAssociatedRecipients(currentState, projectId);
-  const decisionEmail = buildProjectDecisionEmail({
+  const defaultDecisionEmail = buildProjectDecisionEmail({
     projectTitle: proj.title,
     projectCode: proj.code,
     status,
     note: cleanNote,
   });
+  const decisionEmail = {
+    subject: emailOverride?.subject?.trim() || defaultDecisionEmail.subject,
+    body: emailOverride?.body?.trim() || defaultDecisionEmail.body,
+  };
   const planned = buildRoleFormattedDispatches(recipients, {
     subject: decisionEmail.subject,
     body: decisionEmail.body,

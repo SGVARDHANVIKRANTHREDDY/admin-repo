@@ -136,8 +136,9 @@ export async function applyProjectDecision(
   status: ProjectStatus,
   note?: string,
   actorUser?: UserAccount | null,
+  emailOverride?: { subject?: string; body?: string; templateId?: string },
 ) {
-  return applyProjectDecisionInSupabaseAction(projectId, status, note, actorUser);
+  return applyProjectDecisionInSupabaseAction(projectId, status, note, actorUser, emailOverride);
 }
 
 export async function appendProjectComment(

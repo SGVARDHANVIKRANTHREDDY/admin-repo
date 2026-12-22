@@ -37,7 +37,7 @@ export async function proxy(request: NextRequest) {
   }
 
   return updateSession(request, {
-    publicPaths: ["/login", "/forbidden", "/verify", "/activate"],
+    publicPaths: ["/login", "/forbidden", "/verify", "/activate", "/project-requests/respond"],
     loginPath: "/login",
     requireAdmin: false,
     studentUrl: process.env.NEXT_PUBLIC_APP_URL,

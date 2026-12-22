@@ -21,7 +21,13 @@ export async function POST(
   const { id } = await context.params;
 
   try {
-    const body = (await req.json()) as { status?: ProjectStatus; note?: string };
+    const body = (await req.json()) as {
+      status?: ProjectStatus;
+      note?: string;
+      emailSubject?: string;
+      emailBody?: string;
+      templateId?: string;
+    };
     if (!body.status || !ALLOWED_STATUSES.includes(body.status)) {
       return NextResponse.json({ error: 'Invalid project status.' }, { status: 400 });
     }
@@ -62,6 +68,11 @@ export async function POST(
       body.status,
       cleanNote || undefined,
       auth.user,
+      {
+        subject: body.emailSubject,
+        body: body.emailBody,
+        templateId: body.templateId,
+      },
     );
     if (!result) {
       return NextResponse.json({ error: 'Project not found.' }, { status: 404 });

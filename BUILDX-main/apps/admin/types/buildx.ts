@@ -191,6 +191,45 @@ export interface ProjectSubmission {
   history: ApprovalHistoryEntry[];
 }
 
+export type ProjectRequestAdminStatus = 'Pending' | 'Approved' | 'Rejected';
+export type ProjectRequestMemberResponse = 'Pending' | 'Approved' | 'Rejected';
+
+export interface ProjectRequestTeamMember {
+  id: string;
+  studentId?: string;
+  rollNumber: string;
+  name: string;
+  email: string;
+  departmentCode: string;
+  roleLabel?: string;
+  inviteToken?: string;
+  responseStatus: ProjectRequestMemberResponse;
+  respondedAt?: string;
+  responseNote?: string;
+  emailSentAt?: string;
+}
+
+export interface ProjectRequest {
+  id: string;
+  requestCode: string;
+  ideaTitle: string;
+  description: string;
+  category: string;
+  departmentCode: string;
+  requesterId?: string;
+  requesterName: string;
+  requesterEmail: string;
+  requesterStudentId: string;
+  teamMembers: ProjectRequestTeamMember[];
+  adminStatus: ProjectRequestAdminStatus;
+  adminDecisionById?: string;
+  adminDecisionByName?: string;
+  adminDecisionAt?: string;
+  adminNote?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface RoleDefinition {
   id: RoleId;
   name: string;

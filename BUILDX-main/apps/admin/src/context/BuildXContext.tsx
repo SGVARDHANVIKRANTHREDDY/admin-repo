@@ -138,7 +138,12 @@ interface BuildXContextValue {
   sendPrincipalPasswordReset: (id: string, email: string) => Promise<boolean>;
   deletePrincipal: (id: string) => Promise<boolean>;
   // Project operations
-  updateProjectStatus: (id: string, status: ProjectStatus, note?: string) => Promise<boolean>;
+  updateProjectStatus: (
+    id: string,
+    status: ProjectStatus,
+    note?: string,
+    emailOverride?: { subject?: string; body?: string; templateId?: string },
+  ) => Promise<boolean>;
   addProjectComment: (projectId: string, text: string) => Promise<boolean>;
   createProjectSubmission: (input: {
     title: string;
@@ -555,10 +560,18 @@ export function BuildXProvider({
   );
 
   const updateProjectStatus = useCallback(
-    async (id: string, status: ProjectStatus, note?: string) => {
+    async (
+      id: string,
+      status: ProjectStatus,
+      note?: string,
+      emailOverride?: { subject?: string; body?: string; templateId?: string },
+    ) => {
       const data = await mutateApi(`/api/projects/${encodeURIComponent(id)}/decision`, 'POST', {
         status,
         note,
+        emailSubject: emailOverride?.subject,
+        emailBody: emailOverride?.body,
+        templateId: emailOverride?.templateId,
       });
       if (!data) return false;
       const count = data.recipientsCount ?? 0;

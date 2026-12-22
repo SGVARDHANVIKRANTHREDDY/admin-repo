@@ -11,7 +11,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Label, Textarea } from '@/components/ui/input-primitives';
+import { Input, Label, Textarea } from '@/components/ui/input-primitives';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useBuildX } from '@/context/BuildXContext';
 import {
@@ -42,6 +49,16 @@ export function ProjectDecisionEmailModal({
   );
 }
 
+function applyProjectTemplateVariables(
+  text: string,
+  vars: Record<string, string>,
+): string {
+  return text.replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (_, key: string) => {
+    const normalized = key.toLowerCase();
+    return vars[normalized] ?? `{{${key}}}`;
+  });
+}
+
 function ProjectDecisionEmailModalInner({
   project,
   targetStatus,
@@ -52,7 +69,12 @@ function ProjectDecisionEmailModalInner({
   onClose: () => void;
 }) {
   const { state, updateProjectStatus } = useBuildX();
+  const templates = useMemo(() => state.emailTemplates ?? [], [state.emailTemplates]);
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string>('default');
   const [note, setNote] = useState('');
+  const [customSubject, setCustomSubject] = useState('');
+  const [customBody, setCustomBody] = useState('');
+  const [hasEditedEmail, setHasEditedEmail] = useState(false);
   const [error, setError] = useState('');
   const [previewRole, setPreviewRole] = useState<string>('Student');
   const [submitting, setSubmitting] = useState(false);
@@ -64,7 +86,7 @@ function ProjectDecisionEmailModalInner({
     [state, project.id],
   );
 
-  const emailContent = useMemo(
+  const defaultEmailContent = useMemo(
     () =>
       buildProjectDecisionEmail({
         projectTitle: project.title,
@@ -75,15 +97,69 @@ function ProjectDecisionEmailModalInner({
     [project.title, project.code, targetStatus, note],
   );
 
+  const templateVars = useMemo(
+    () => ({
+      student_name: project.studentName,
+      name: project.studentName,
+      student_id: project.studentId,
+      project_title: project.title,
+      project_code: project.code,
+      department: project.departmentCode,
+      category: project.category,
+      status: targetStatus,
+      reason: note.trim() || '—',
+      note: note.trim() || '—',
+      reviewer_name: state.currentUser?.name || state.settings.email.senderName,
+      platform_name: state.settings.general.platformName,
+    }),
+    [project, targetStatus, note, state.currentUser?.name, state.settings.email.senderName, state.settings.general.platformName],
+  );
+
+  const selectedTemplate = useMemo(
+    () => templates.find((t) => t.id === selectedTemplateId) ?? null,
+    [templates, selectedTemplateId],
+  );
+
+  const resolvedSubject = useMemo(() => {
+    if (hasEditedEmail && customSubject.trim()) return customSubject;
+    if (selectedTemplate) {
+      return applyProjectTemplateVariables(selectedTemplate.subject, templateVars);
+    }
+    return defaultEmailContent.subject;
+  }, [hasEditedEmail, customSubject, selectedTemplate, templateVars, defaultEmailContent.subject]);
+
+  const resolvedBody = useMemo(() => {
+    if (hasEditedEmail && customBody.trim()) return customBody;
+    if (selectedTemplate) {
+      return applyProjectTemplateVariables(selectedTemplate.body, templateVars);
+    }
+    return defaultEmailContent.body;
+  }, [hasEditedEmail, customBody, selectedTemplate, templateVars, defaultEmailContent.body]);
+
+  const handleTemplateChange = (nextId: string) => {
+    setSelectedTemplateId(nextId);
+    setHasEditedEmail(false);
+    if (nextId === 'default') {
+      setCustomSubject(defaultEmailContent.subject);
+      setCustomBody(defaultEmailContent.body);
+    } else {
+      const tpl = templates.find((t) => t.id === nextId);
+      if (tpl) {
+        setCustomSubject(applyProjectTemplateVariables(tpl.subject, templateVars));
+        setCustomBody(applyProjectTemplateVariables(tpl.body, templateVars));
+      }
+    }
+  };
+
   const planned = useMemo(
     () =>
       buildRoleFormattedDispatches(recipients, {
-        subject: emailContent.subject,
-        body: emailContent.body,
+        subject: resolvedSubject,
+        body: resolvedBody,
         senderName: state.settings.email.senderName,
         platformName: state.settings.general.platformName,
       }),
-    [recipients, emailContent, state.settings.email.senderName, state.settings.general.platformName],
+    [recipients, resolvedSubject, resolvedBody, state.settings.email.senderName, state.settings.general.platformName],
   );
 
   const titleByStatus: Record<ProjectStatus, string> = {
@@ -132,7 +208,16 @@ function ProjectDecisionEmailModalInner({
       return;
     }
     setSubmitting(true);
-    const ok = await updateProjectStatus(project.id, targetStatus, note.trim() || undefined);
+    const ok = await updateProjectStatus(
+      project.id,
+      targetStatus,
+      note.trim() || undefined,
+      {
+        subject: resolvedSubject,
+        body: resolvedBody,
+        templateId: selectedTemplateId !== 'default' ? selectedTemplateId : undefined,
+      },
+    );
     setSubmitting(false);
     if (ok) {
       onClose();
@@ -141,7 +226,7 @@ function ProjectDecisionEmailModalInner({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-2xl">
+      <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Mail className="h-4 w-4 text-[var(--bx-accent)]" />
@@ -188,6 +273,72 @@ function ProjectDecisionEmailModalInner({
             {error && <p className="text-xs font-medium text-rose-600">{error}</p>}
           </div>
 
+          <div className="space-y-3 rounded-xl border border-blue-200/80 bg-[#f8faff] p-3.5">
+            <div className="space-y-1.5">
+              <Label htmlFor="decision-email-template" className="text-xs font-semibold text-slate-900">
+                Choose Email Template (from Email Management → Templates)
+              </Label>
+              <Select
+                value={selectedTemplateId}
+                onValueChange={(v) => v && handleTemplateChange(v)}
+              >
+                <SelectTrigger id="decision-email-template" className="w-full bg-white text-xs">
+                  <SelectValue>
+                    {selectedTemplate
+                      ? `${selectedTemplate.title} (${selectedTemplate.category})`
+                      : 'Default BuildX Decision Template'}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="default">Default BuildX Decision Template</SelectItem>
+                  {templates.map((t) => (
+                    <SelectItem key={t.id} value={t.id}>
+                      {t.title} · {t.category}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {templates.length === 0 && (
+                <p className="text-[11px] text-slate-500">
+                  No custom templates created yet. Create templates under Email Management → Templates to select them here.
+                </p>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="decision-email-subject" className="text-xs">
+                Email Subject
+              </Label>
+              <Input
+                id="decision-email-subject"
+                value={hasEditedEmail ? customSubject : resolvedSubject}
+                onChange={(e) => {
+                  setHasEditedEmail(true);
+                  if (!customBody) setCustomBody(resolvedBody);
+                  setCustomSubject(e.target.value);
+                }}
+                className="bg-white text-xs"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="decision-email-body" className="text-xs">
+                Email Body (editable before sending)
+              </Label>
+              <Textarea
+                id="decision-email-body"
+                rows={4}
+                value={hasEditedEmail ? customBody : resolvedBody}
+                onChange={(e) => {
+                  setHasEditedEmail(true);
+                  if (!customSubject) setCustomSubject(resolvedSubject);
+                  setCustomBody(e.target.value);
+                }}
+                className="bg-white text-xs"
+              />
+            </div>
+          </div>
+
           {activePreview && (
             <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -196,7 +347,7 @@ function ProjectDecisionEmailModalInner({
                     Outgoing Email Preview ({activePreview.role} format)
                   </p>
                   <p className="text-[11px] text-slate-500">
-                    Subject: <span className="font-medium text-slate-700">{emailContent.subject}</span>
+                    Subject: <span className="font-medium text-slate-700">{resolvedSubject}</span>
                   </p>
                 </div>
                 {planned.rolePreviews.length > 1 && (

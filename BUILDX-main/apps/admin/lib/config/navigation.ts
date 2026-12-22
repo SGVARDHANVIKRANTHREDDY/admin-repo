@@ -49,6 +49,11 @@ export interface NavItemConfig {
   requiredPermission?: PermissionScope;
 }
 
+export const PROJECT_SUBMENU_ITEMS: NavSubItemConfig[] = [
+  { key: 'all', label: 'Approval Queue', href: '/projects' },
+  { key: 'requests', label: 'Project Requests', href: '/projects/requests' },
+];
+
 export const TICKET_SUBMENU_ITEMS: NavSubItemConfig[] = [
   { key: 'all', queue: 'all', label: 'All Tickets', href: '/tickets?queue=all' },
   {

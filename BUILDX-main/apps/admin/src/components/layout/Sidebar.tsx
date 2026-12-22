@@ -19,6 +19,7 @@ import { computeDashboardMetrics, countMailboxFolders } from '@/lib/analytics';
 import {
   EVENT_SUBMENU_ITEMS,
   getNavigationForRole,
+  PROJECT_SUBMENU_ITEMS,
   TICKET_SUBMENU_ITEMS,
   type NavBadgeKey,
 } from '@/lib/config/navigation';
@@ -64,6 +65,18 @@ function SidebarInner() {
     eventToggle && eventToggle.scopeKey === currentEventScopeKey
       ? eventToggle.open
       : isEventsRoute;
+
+  const isProjectsRoute = route === '/projects' || route.startsWith('/projects/');
+  const currentProjectScopeKey = isProjectsRoute ? 'projects' : 'other';
+  const [projectToggle, setProjectToggle] = useState<{
+    scopeKey: 'projects' | 'other';
+    open: boolean;
+  } | null>(null);
+
+  const isProjectMenuExpanded =
+    projectToggle && projectToggle.scopeKey === currentProjectScopeKey
+      ? projectToggle.open
+      : isProjectsRoute;
 
   const activeTicketQueue = (() => {
     if (route !== '/tickets') return null;
@@ -372,7 +385,126 @@ function SidebarInner() {
     );
   };
 
+  const renderProjectExpandableItem = (item: NavItem) => {
+    const active = isActive(item.path);
+    const Icon = item.icon;
+
+    return (
+      <li key={item.path}>
+        <div
+          className={`group flex items-center justify-between gap-1 rounded-xl pr-1.5 transition-colors duration-150 ${
+            active
+              ? 'bg-[#e6f0ff] text-[#1d4ed8] ring-1 ring-blue-200/70'
+              : 'text-slate-600 hover:bg-blue-50/70 hover:text-slate-900'
+          }`}
+        >
+          <Link
+            href="/projects"
+            onClick={() => {
+              setProjectToggle({ scopeKey: 'projects', open: true });
+              setMobileNavOpen(false);
+            }}
+            aria-current={active ? 'page' : undefined}
+            className="flex min-w-0 flex-1 items-center justify-between gap-2 py-2.5 pl-3 text-[13px] whitespace-nowrap"
+          >
+            <span className="flex min-w-0 items-center gap-2.5">
+              <Icon
+                className={`h-4 w-4 shrink-0 ${
+                  active ? 'text-[#1a73e8]' : 'text-slate-500 group-hover:text-slate-700'
+                }`}
+              />
+              <span className={`truncate ${active ? 'font-semibold' : 'font-medium'}`}>
+                {item.label}
+              </span>
+            </span>
+
+            {typeof item.badge === 'number' && item.badge > 0 && (
+              <span
+                className={`flex h-5 min-w-5 shrink-0 items-center justify-center rounded-md px-1.5 text-[11px] font-semibold tabular-nums ${
+                  active
+                    ? 'bg-[#1a73e8] text-white'
+                    : 'bg-slate-200/80 text-slate-700'
+                }`}
+              >
+                {item.badge}
+              </span>
+            )}
+          </Link>
+
+          <button
+            type="button"
+            onClick={() =>
+              setProjectToggle({
+                scopeKey: currentProjectScopeKey,
+                open: !isProjectMenuExpanded,
+              })
+            }
+            aria-expanded={isProjectMenuExpanded}
+            aria-controls="project-approvals-submenu"
+            aria-label={
+              isProjectMenuExpanded
+                ? 'Collapse Project Approvals submenu'
+                : 'Expand Project Approvals submenu'
+            }
+            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors cursor-pointer ${
+              active
+                ? 'text-[#1d4ed8] hover:bg-blue-200/50'
+                : 'text-slate-500 hover:bg-blue-100/60 hover:text-slate-800'
+            }`}
+          >
+            {isProjectMenuExpanded ? (
+              <ChevronDown className="h-4 w-4" />
+            ) : (
+              <ChevronRight className="h-4 w-4" />
+            )}
+          </button>
+        </div>
+
+        {isProjectMenuExpanded && (
+          <ul
+            id="project-approvals-submenu"
+            aria-label="Project Approvals sections"
+            className="mt-1 ml-5 space-y-0.5 border-l border-blue-200/80 pl-3"
+          >
+            {PROJECT_SUBMENU_ITEMS.map((sub) => {
+              const subActive =
+                sub.href === '/projects'
+                  ? route === '/projects' ||
+                    (route.startsWith('/projects/') && !route.startsWith('/projects/requests'))
+                  : route === sub.href || route.startsWith(`${sub.href}/`);
+              return (
+                <li key={sub.key}>
+                  <Link
+                    href={sub.href}
+                    onClick={() => setMobileNavOpen(false)}
+                    aria-current={subActive ? 'page' : undefined}
+                    className={`flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[12px] transition-colors duration-150 whitespace-nowrap ${
+                      subActive
+                        ? 'bg-[#e6f0ff] font-semibold text-[#1d4ed8]'
+                        : 'font-medium text-slate-600 hover:bg-blue-50/70 hover:text-slate-900'
+                    }`}
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 shrink-0 rounded-full transition-colors ${
+                        subActive ? 'bg-[#1a73e8]' : 'bg-slate-300'
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">{sub.label}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </li>
+    );
+  };
+
   const renderNavLink = (item: NavItem) => {
+    if (item.path === '/projects' && !isStudent) {
+      return renderProjectExpandableItem(item);
+    }
     if (item.path === '/tickets' && !isStudent) {
       return renderTicketExpandableItem(item);
     }
